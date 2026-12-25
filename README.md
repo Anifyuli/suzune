@@ -30,14 +30,61 @@ presets, a graphic EQ and tone controls, remembered per output device.
 
 ## 📦 Install
 
-| Distro | How |
-| --- | --- |
-| **Fedora** 43+ | `sudo dnf copr enable anifyuliansyah/suzune && sudo dnf install suzune` |
-| **openSUSE** Tumbleweed / Slowroll | [home:shukaku on OBS](https://software.opensuse.org/download/package?package=suzune&project=home:shukaku) |
-| **Debian** 13+, **Ubuntu** 26.04+ | [home:shukaku on OBS](https://software.opensuse.org/download/package?package=suzune&project=home:shukaku) |
-| **Anything else** | AppImage from [Releases](https://github.com/Anifyuli/suzune/releases) |
+### Fedora 43+
 
-It needs `pactl` at run time, and `pw-cli` as well on PipeWire.
+```sh
+sudo dnf copr enable anifyuliansyah/suzune
+sudo dnf install suzune
+```
+
+### openSUSE Tumbleweed
+
+```sh
+sudo zypper addrepo https://download.opensuse.org/repositories/home:shukaku/openSUSE_Tumbleweed/home:shukaku.repo
+sudo zypper refresh
+sudo zypper install suzune
+```
+
+On **Slowroll**, use `openSUSE_Slowroll` in place of `openSUSE_Tumbleweed`.
+`zypper refresh` asks you once to trust the repository key: answer `a` (always).
+
+### Debian 13+ and Ubuntu 26.04+
+
+Set `REPO` for your release first:
+
+| Release | `REPO` |
+| --- | --- |
+| Debian 13 (trixie) | `Debian_13` |
+| Debian testing / unstable | `Debian_Testing` / `Debian_Unstable` |
+| Ubuntu 26.04 LTS | `xUbuntu_26.04` |
+| Ubuntu 26.10 | `xUbuntu_26.10` |
+
+```sh
+REPO=Debian_13   # change this to your release
+sudo mkdir -p /etc/apt/keyrings
+curl -fsSL "https://download.opensuse.org/repositories/home:/shukaku/$REPO/Release.key" \
+  | sudo gpg --dearmor -o /etc/apt/keyrings/home_shukaku.gpg
+echo "deb [signed-by=/etc/apt/keyrings/home_shukaku.gpg] https://download.opensuse.org/repositories/home:/shukaku/$REPO/ /" \
+  | sudo tee /etc/apt/sources.list.d/home_shukaku.list
+sudo apt update
+sudo apt install suzune
+```
+
+### Any other distro: AppImage
+
+The AppImage runs on Debian 12, Ubuntu 22.04 and newer, and most distros from 2022 on.
+
+```sh
+chmod +x Suzune_Simpletune-*-x86_64.AppImage
+./Suzune_Simpletune-*-x86_64.AppImage
+```
+
+Download it from [Releases](https://github.com/Anifyuli/suzune/releases/latest).
+
+> [!NOTE]
+> Suzune needs `pactl` at run time, and `pw-cli` as well on PipeWire. The
+> packages above pull them in. With the AppImage, they come from your system:
+> they're in `pulseaudio-utils` and `pipewire-utils` / `pipewire-bin` / `pipewire-tools`.
 
 ## 🖥️ Command line
 
