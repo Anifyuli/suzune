@@ -62,7 +62,7 @@ Shell::Shell(Controller *eq, QObject *parent) : QObject(parent), eq_(eq)
     // the KDE/GNOME tray renders menus over D-Bus and may never emit that signal.
     presets_.setTitle(tr("Preset"));
     presets_.setToolTipsVisible(true);
-    presets_.setIcon(themed({"bookmarks", "starred", "favorite"}, "Star_Icon"));
+    presets_.setIcon(themed({"bookmarks", "starred", "favorite"}, "star"));
     menu_.addMenu(&presets_);
     connect(eq_, &Controller::presetsChanged, this, &Shell::rebuildPresets);
     connect(eq_, &Controller::stateChanged, this, &Shell::rebuildPresets);

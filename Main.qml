@@ -153,7 +153,7 @@ ApplicationWindow {
                 Layout.rightMargin: 4 // line up with the content cards' right edge
                 Layout.alignment: Qt.AlignVCenter
                 IconImage {
-                    source: "data/icons/Star_Icon.svg"
+                    source: "data/icons/star_fill.svg"
                     sourceSize: Qt.size(16, 16)
                     color: win.m3.primary
                     Layout.alignment: Qt.AlignVCenter
@@ -191,10 +191,11 @@ ApplicationWindow {
             spacing: 6
 
             NavItem { text: qsTr("Equalizer"); index: 0; iconName: "tune"; iconActive: "tune_fill" }
-            NavItem { text: qsTr("Presets"); index: 1; iconName: "Star_Icon" }
-            NavItem { text: qsTr("Apps"); index: 2; iconName: "speaker" }
-            NavItem { text: qsTr("Settings"); index: 3; iconName: "Settings_Icon" }
-            NavItem { text: qsTr("About"); index: 4; iconName: "info" }
+            // Material Symbols: outlined at rest, filled when active (M3 navigation).
+            NavItem { text: qsTr("Presets"); index: 1; iconName: "star"; iconActive: "star_fill" }
+            NavItem { text: qsTr("Apps"); index: 2; iconName: "speaker"; iconActive: "speaker_fill" }
+            NavItem { text: qsTr("Settings"); index: 3; iconName: "settings"; iconActive: "settings_fill" }
+            NavItem { text: qsTr("About"); index: 4; iconName: "info"; iconActive: "info_fill" }
             Item { Layout.fillHeight: true }
 
             // Current output (detected or pinned).
@@ -1367,7 +1368,7 @@ ApplicationWindow {
                               RowLayout {
                                 spacing: 12
                                 IconImage {
-                                    source: row.active ? "data/icons/Check_Icon.svg" : row.builtin ? "data/icons/Star_Icon.svg" : "data/icons/tune.svg"
+                                    source: row.active ? "data/icons/Check_Icon.svg" : row.builtin ? "data/icons/star_fill.svg" : "data/icons/tune.svg"
                                     sourceSize: Qt.size(20, 20)
                                     color: row.active ? win.m3.secondaryContainerInk : win.m3.surfaceVariantInk
                                 }
