@@ -4,7 +4,7 @@
        *-symbolic icon. The bell's outline stops short of the badge instead of being
        masked, since Qt's SVG renderer has no masks. -->
   <style id="current-color-scheme">.ColorScheme-Text { color: #232629; }</style>
-  <g class="ColorScheme-Text" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" style="color:#232629">
+  <g class="ColorScheme-Text" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
     <circle cx="7.3" cy="2.1" r="1.2"/>
     <path d="M12.7 8.4A5.4 5.4 0 1 0 8.4 13.9"/>
     <path d="M2.4 8.1Q5.4 9.2 8.3 8.9"/>
