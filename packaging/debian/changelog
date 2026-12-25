@@ -1,3 +1,9 @@
+suzune (0.1.3-1) unstable; urgency=medium
+
+  * Tray icon follows the panel colour (light on dark panels).
+
+ -- Anifyuli <anifyuli@users.noreply.github.com>  Fri, 25 Dec 2026 23:40:00 +0700
+
 suzune (0.1.2-1) unstable; urgency=medium
 
   * Translations (id, ja, zh_Hans, zh_Hant, zh_TW), AutoEQ search in the

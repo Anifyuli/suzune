@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.3 · 25 December 2026
+
+### Fixed
+- The tray icon follows the panel's colour: light on a dark panel, dark on a light one
+
 ## 0.1.2 · 25 December 2026
 
 ### New
