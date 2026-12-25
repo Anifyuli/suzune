@@ -65,3 +65,30 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: "Suzune_Simpletune-*.AppImage"
+
+  obs:
+    # Sends the release to OBS (openSUSE, Debian, Ubuntu packages). Runs only when
+    # the OBS_USER and OBS_PASSWORD secrets are set; otherwise upload by hand with
+    # packaging/obs-upload.sh.
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    env:
+      OBS_USER: ${{ secrets.OBS_USER }}
+      OBS_PASSWORD: ${{ secrets.OBS_PASSWORD }}
+    steps:
+      - if: env.OBS_USER != '' && env.OBS_PASSWORD != ''
+        uses: actions/checkout@v4
+      - if: env.OBS_USER != '' && env.OBS_PASSWORD != ''
+        run: |
+          pipx install osc
+          mkdir -p ~/.config/osc
+          cat > ~/.config/osc/oscrc <<RC
+          [general]
+          apiurl = https://api.opensuse.org
+          [https://api.opensuse.org]
+          user = $OBS_USER
+          pass = $OBS_PASSWORD
+          credentials_mgr_class = osc.credentials.PlaintextConfigFileCredentialsManager
+          RC
+          chmod 600 ~/.config/osc/oscrc
+          packaging/obs-upload.sh "$GITHUB_REF_NAME"

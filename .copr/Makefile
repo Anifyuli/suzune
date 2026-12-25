@@ -8,7 +8,7 @@ srpm:
 	dnf -y install git rpm-build
 	git config --global --add safe.directory '*'
 	version=$$(rpmspec -q --qf '%{version}\n' --srpm $(spec) 2>/dev/null || sed -n 's/^Version: *//p' $(spec)); \
-	snap=""; \
+	snap="%{nil}"; \
 	if ! git describe --exact-match --tags --match "v$$version" >/dev/null 2>&1; then \
 		snap=".$$(date -u +%Y%m%d%H%M).git$$(git rev-parse --short HEAD)"; fi; \
 	src=$$(mktemp -d); \
