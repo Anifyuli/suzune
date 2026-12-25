@@ -28,6 +28,7 @@ presets, a graphic EQ and tone controls, remembered per output device.
 - ⌨️ **Command line** with Bash, Zsh and Fish completion (`suzune help`)
 - 🔉 **Soft clip**: keep the preamp near 0 dB for full loudness, and loud peaks round off instead of crackling
 - 🧭 **Presets for everyday use**: laptop speakers, movies, gaming, late night, video calls and more, each with a one-line description
+- 🌏 **Speaks your language**: English, Indonesian, Japanese, Simplified and Traditional Chinese (incl. Taiwan)
 - 🔊 **PipeWire first**, with a PulseAudio fallback
 
 ## 📦 Install

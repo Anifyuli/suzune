@@ -173,7 +173,7 @@ int runCli(Controller &eq, Shell *shell, const QStringList &a, const QDir &cwd, 
     if (cmd == "presets") {
         for (const QString &p : eq.presets())
             out << (p == eq.preset() ? "* " : "  ") << p << (eq.isBuiltin(p) ? "  [built-in]" : "")
-                << (eq.presetHint(p).isEmpty() ? QString() : "  " + eq.presetHint(p)) << "\n";
+                << (eq.presetHint(p, false).isEmpty() ? QString() : "  " + eq.presetHint(p, false)) << "\n";
         return 0;
     }
     if (cmd == "on" || cmd == "off") {

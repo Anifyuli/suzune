@@ -576,7 +576,15 @@ ApplicationWindow {
                 }
             }
         }
-        Label { text: knob.label; Layout.alignment: Qt.AlignHCenter; color: win.m3.surfaceVariantInk; font.pixelSize: 12; font.weight: Font.Medium }
+        Label { // click the name to select the knob, like clicking the knob itself
+            text: knob.label
+            Layout.alignment: Qt.AlignHCenter
+            color: win.armed === dial ? win.m3.primary : win.m3.surfaceVariantInk
+            font.pixelSize: 12
+            font.weight: Font.Medium
+            TapHandler { onTapped: win.armed = dial }
+            HoverHandler { cursorShape: Qt.PointingHandCursor }
+        }
     }
 
     component ResponseGraph: Canvas {
@@ -737,6 +745,28 @@ ApplicationWindow {
 
     // --------------------------------------------------------------- pages
 
+    // dB scale beside the sliders, lined up with the handle's travel.
+    component DbScale: Item {
+        id: dbScale
+        property bool trailing: false // right-hand side: labels hug the sliders
+        property Slider ref: null // the first slider
+        width: 30
+        visible: ref !== null
+        Repeater {
+            model: [12, 6, 0, -6, -12]
+            delegate: Label {
+                required property int modelData
+                readonly property real hh: dbScale.ref && dbScale.ref.handle ? dbScale.ref.handle.height : 0
+                readonly property real p: (12 - modelData) / 24 // 0 at the top
+                x: dbScale.trailing ? 0 : dbScale.width - width
+                y: dbScale.ref ? dbScale.ref.y + dbScale.ref.topPadding + hh / 2 + p * (dbScale.ref.availableHeight - hh) - height / 2 : 0
+                text: (modelData > 0 ? "+" : modelData < 0 ? "−" : "") + Math.abs(modelData)
+                font.pixelSize: 10
+                color: win.m3.outline
+            }
+        }
+    }
+
     // 10-band graphic EQ (tone keys g31..g16000) with a listening guide.
     component GraphicEq: ColumnLayout {
         id: geq
@@ -755,6 +785,18 @@ ApplicationWindow {
         readonly property int colW: 64 // wide enough for one-band region names ("Presence")
         readonly property int gap: 4
         function regionOf(i) { let n = 0; for (let r = 0; r < regions.length; ++r) { n += regions[r].n; if (i < n) return r } return -1 }
+        function regionStart(r) { let n = 0; for (let k = 0; k < r; ++k) n += regions[k].n; return n }
+        // Reads count, so bindings that use it update once the Repeater has made the sliders.
+        function sliderAt(i) { return sliderRep.count > i ? sliderRep.itemAt(i).slider : null }
+        // win.armed is read first, so the binding tracks it even before the sliders exist.
+        readonly property int armedBand: { const a = win.armed; if (!a) return -1; for (let i = 0; i < freqs.length; ++i) if (a === sliderAt(i)) return i; return -1 }
+        // Click a region name: select its first slider; click again for the next one in it.
+        function pickRegion(r) {
+            const s = regionStart(r), n = regions[r].n
+            const i = regionOf(armedBand) === r ? s + (armedBand - s + 1) % n : s
+            win.armed = sliderAt(i)
+            hot = i
+        }
         spacing: 8
 
         // Keep the last tip while the pointer is anywhere over the EQ (gaps included);
@@ -770,11 +812,13 @@ ApplicationWindow {
                 delegate: Rectangle {
                     required property var modelData
                     required property int index
-                    readonly property bool lit: geq.regionOf(geq.hot) === index
+                    readonly property bool lit: geq.regionOf(geq.hot) === index || geq.regionOf(geq.armedBand) === index
                     width: modelData.n * geq.colW + (modelData.n - 1) * geq.gap
                     height: 24
                     radius: 12
-                    color: lit ? win.m3.secondaryContainer : win.alpha(win.m3.surfaceInk, 0.05)
+                    color: lit ? win.m3.secondaryContainer : chipHover.hovered ? win.alpha(win.m3.surfaceInk, 0.10) : win.alpha(win.m3.surfaceInk, 0.05)
+                    HoverHandler { id: chipHover; cursorShape: Qt.PointingHandCursor }
+                    TapHandler { onTapped: geq.pickRegion(parent.index) }
                     Label {
                         anchors.centerIn: parent
                         horizontalAlignment: Text.AlignHCenter
@@ -790,13 +834,19 @@ ApplicationWindow {
         Row {
             Layout.alignment: Qt.AlignHCenter
             spacing: geq.gap
+        DbScale { ref: geq.sliderAt(0); height: sliderRow.height }
+        Row {
+            id: sliderRow
+            spacing: geq.gap
             Repeater {
+                id: sliderRep
                 model: geq.freqs
                 delegate: Column {
                     id: gcol
                     required property int modelData
                     required property int index
                     readonly property string key: "g" + modelData
+                    readonly property Slider slider: gs
                     width: geq.colW
                     spacing: 4
                     HoverHandler { onHoveredChanged: if (hovered) geq.hot = gcol.index }
@@ -826,6 +876,8 @@ ApplicationWindow {
                     }
                 }
             }
+        }
+        DbScale { trailing: true; ref: geq.sliderAt(0); height: sliderRow.height }
         }
 
         Label {

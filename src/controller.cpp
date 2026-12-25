@@ -50,34 +50,34 @@ static const QList<QPair<QString, std::array<double, 6>>> kBuiltins = {
 
 // One line under each built-in on the Presets page: what it's good for.
 static const QHash<QString, const char *> kHints = {
-    {"Flat", QT_TR_NOOP("No change: the sound as it is")},
-    {"Acoustic", QT_TR_NOOP("Guitars and unplugged music")},
-    {"Bass Booster", QT_TR_NOOP("More bass")},
-    {"Bass Reducer", QT_TR_NOOP("Less bass")},
-    {"Classical", QT_TR_NOOP("Orchestras and classical")},
-    {"Dance", QT_TR_NOOP("Punchy beats")},
-    {"Deep", QT_TR_NOOP("Dark, full sound")},
-    {"Electronic", QT_TR_NOOP("EDM and electronic")},
-    {"Hip-Hop", QT_TR_NOOP("Hip-hop and rap")},
-    {"Jazz", QT_TR_NOOP("Jazz")},
-    {"Latin", QT_TR_NOOP("Latin music")},
-    {"Loudness", QT_TR_NOOP("Fuller sound at low volume")},
-    {"Lounge", QT_TR_NOOP("Laid-back background music")},
-    {"Piano", QT_TR_NOOP("Piano and keys")},
-    {"Pop", QT_TR_NOOP("Pop and vocals up front")},
-    {"R&B", QT_TR_NOOP("R&B and soul")},
-    {"Rock", QT_TR_NOOP("Rock and guitars")},
-    {"Small Speakers", QT_TR_NOOP("Small or portable speakers")},
-    {"Spoken Word", QT_TR_NOOP("Podcasts and audiobooks")},
-    {"Treble Booster", QT_TR_NOOP("More detail and sparkle")},
-    {"Treble Reducer", QT_TR_NOOP("Less harsh, less hiss")},
-    {"Vocal Booster", QT_TR_NOOP("Voices up front")},
-    {"Laptop Speakers", QT_TR_NOOP("Built-in laptop speakers")},
-    {"Movies", QT_TR_NOOP("Films and series: rumble and clear dialogue")},
-    {"Gaming", QT_TR_NOOP("Games: footsteps and cues stand out")},
-    {"Late Night", QT_TR_NOOP("Quiet hours: soft bass, clear voices")},
-    {"Warm", QT_TR_NOOP("Relaxed, easy on the ears")},
-    {"Video Call", QT_TR_NOOP("Meetings and calls")},
+    {"Flat", QT_TRANSLATE_NOOP("Controller", "No change: the sound as it is")},
+    {"Acoustic", QT_TRANSLATE_NOOP("Controller", "Guitars and unplugged music")},
+    {"Bass Booster", QT_TRANSLATE_NOOP("Controller", "More bass")},
+    {"Bass Reducer", QT_TRANSLATE_NOOP("Controller", "Less bass")},
+    {"Classical", QT_TRANSLATE_NOOP("Controller", "Orchestras and classical")},
+    {"Dance", QT_TRANSLATE_NOOP("Controller", "Punchy beats")},
+    {"Deep", QT_TRANSLATE_NOOP("Controller", "Dark, full sound")},
+    {"Electronic", QT_TRANSLATE_NOOP("Controller", "EDM and electronic")},
+    {"Hip-Hop", QT_TRANSLATE_NOOP("Controller", "Hip-hop and rap")},
+    {"Jazz", QT_TRANSLATE_NOOP("Controller", "Jazz")},
+    {"Latin", QT_TRANSLATE_NOOP("Controller", "Latin music")},
+    {"Loudness", QT_TRANSLATE_NOOP("Controller", "Fuller sound at low volume")},
+    {"Lounge", QT_TRANSLATE_NOOP("Controller", "Laid-back background music")},
+    {"Piano", QT_TRANSLATE_NOOP("Controller", "Piano and keys")},
+    {"Pop", QT_TRANSLATE_NOOP("Controller", "Pop and vocals up front")},
+    {"R&B", QT_TRANSLATE_NOOP("Controller", "R&B and soul")},
+    {"Rock", QT_TRANSLATE_NOOP("Controller", "Rock and guitars")},
+    {"Small Speakers", QT_TRANSLATE_NOOP("Controller", "Small or portable speakers")},
+    {"Spoken Word", QT_TRANSLATE_NOOP("Controller", "Podcasts and audiobooks")},
+    {"Treble Booster", QT_TRANSLATE_NOOP("Controller", "More detail and sparkle")},
+    {"Treble Reducer", QT_TRANSLATE_NOOP("Controller", "Less harsh, less hiss")},
+    {"Vocal Booster", QT_TRANSLATE_NOOP("Controller", "Voices up front")},
+    {"Laptop Speakers", QT_TRANSLATE_NOOP("Controller", "Built-in laptop speakers")},
+    {"Movies", QT_TRANSLATE_NOOP("Controller", "Films and series: rumble and clear dialogue")},
+    {"Gaming", QT_TRANSLATE_NOOP("Controller", "Games: footsteps and cues stand out")},
+    {"Late Night", QT_TRANSLATE_NOOP("Controller", "Quiet hours: soft bass, clear voices")},
+    {"Warm", QT_TRANSLATE_NOOP("Controller", "Relaxed, easy on the ears")},
+    {"Video Call", QT_TRANSLATE_NOOP("Controller", "Meetings and calls")},
 };
 
 static Preset builtin(const std::array<double, 6> &db)
@@ -403,10 +403,10 @@ void Controller::touched()
     if (live_) debounce_.start();
 }
 
-QString Controller::presetHint(const QString &name) const
+QString Controller::presetHint(const QString &name, bool translated) const
 {
     const char *h = kHints.value(name);
-    return h ? tr(h) : QString();
+    return !h ? QString() : translated ? tr(h) : QString::fromUtf8(h);
 }
 
 bool Controller::isBuiltin(const QString &name) const

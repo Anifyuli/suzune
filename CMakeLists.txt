@@ -4,7 +4,7 @@ project(suzune-simpletune VERSION 0.1.1 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(Qt6 6.5 REQUIRED COMPONENTS Quick QuickControls2 Network Widgets)
+find_package(Qt6 6.5 REQUIRED COMPONENTS Quick QuickControls2 Network Widgets LinguistTools)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(PULSE REQUIRED IMPORTED_TARGET libpulse-simple)
 
@@ -15,6 +15,10 @@ qt_add_executable(suzune
 file(GLOB ICONS RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} data/icons/*.svg)
 qt_add_qml_module(suzune URI Suzune QML_FILES Main.qml
     RESOURCES data/suzune.svg data/fonts/Roboto.ttf CHANGELOG.md ${ICONS})
+# UI translations, built into the binary (:/i18n/suzune_<lang>.qm). The CLI stays English.
+qt_add_translations(suzune TS_FILES i18n/suzune_id.ts i18n/suzune_ja.ts
+    i18n/suzune_zh_Hans.ts i18n/suzune_zh_Hant.ts i18n/suzune_zh_TW.ts
+    LUPDATE_OPTIONS -locations none)
 include(GNUInstallDirs)
 # Soft-clip LADSPA plugin, loaded by the PipeWire filter-chain. The app finds it next to
 # itself (build dir) or at this path relative to its own (install, AppImage).

@@ -14,6 +14,7 @@ BuildRequires:  cmake(Qt6Quick) >= 6.5
 BuildRequires:  cmake(Qt6QuickControls2)
 BuildRequires:  cmake(Qt6Network)
 BuildRequires:  cmake(Qt6Widgets)
+BuildRequires:  cmake(Qt6LinguistTools)
 BuildRequires:  desktop-file-utils
 BuildRequires:  hicolor-icon-theme
 

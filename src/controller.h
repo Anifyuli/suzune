@@ -72,7 +72,7 @@ public:
     Q_INVOKABLE bool savePreset(const QString &name);
     Q_INVOKABLE bool deletePreset(const QString &name);
     Q_INVOKABLE bool isBuiltin(const QString &name) const;
-    Q_INVOKABLE QString presetHint(const QString &name) const; // what a built-in is for; "" for user presets
+    Q_INVOKABLE QString presetHint(const QString &name, bool translated = true) const; // what a built-in is for; "" for user presets
     Q_INVOKABLE void setPinned(const QString &name, bool pinned);
     QStringList pinned() const;
     QVariantList devicePresets() const;

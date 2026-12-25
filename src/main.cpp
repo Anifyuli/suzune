@@ -16,6 +16,7 @@
 #include <QQuickStyle>
 #include <QQuickWindow>
 #include <QStandardPaths>
+#include <QTranslator>
 #include <cstdio>
 
 // Single instance: CLI commands (and a second launch) go to the running
@@ -66,6 +67,9 @@ int main(int argc, char *argv[])
     }
 
     QApplication app(argc, argv); // widgets only for the tray menu
+    // zh_TW → suzune_zh_TW, zh_HK/zh_MO → zh_Hant, zh_CN/zh_SG → zh_Hans; English otherwise.
+    QTranslator translator;
+    if (translator.load(QLocale(), "suzune", "_", ":/i18n")) app.installTranslator(&translator);
     setNames();
     if (sendToRunning({"show"}) >= 0) return 0;
 
