@@ -1,3 +1,4 @@
+#include "autoeq.h"
 #include "cli.h"
 #include "controller.h"
 #include "shell.h"
@@ -88,11 +89,13 @@ int main(int argc, char *argv[])
     QObject::connect(&eq, &Controller::stateChanged, &spectrum, [&] { spectrum.setSink(eq.sink()); });
     Shell shell(&eq);
     Streams streams(&eq);
+    AutoEqSearch autoeq(&eq);
     QQmlApplicationEngine engine;
     engine.rootContext()->setContextProperty("eq", &eq);
     engine.rootContext()->setContextProperty("spectrum", &spectrum);
     engine.rootContext()->setContextProperty("shell", &shell);
     engine.rootContext()->setContextProperty("streams", &streams);
+    engine.rootContext()->setContextProperty("autoeq", &autoeq);
     engine.addImageProvider("appicon", new AppIconProvider); // engine owns it
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app,
                      [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);

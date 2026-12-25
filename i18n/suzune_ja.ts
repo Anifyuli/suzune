@@ -1,6 +1,17 @@
 <?xml version='1.0' encoding='utf-8'?>
 <TS version="2.1" language="ja">
 <context>
+    <name>AutoEqSearch</name>
+    <message>
+        <source>Could not reach the AutoEQ list. Check your connection and try again.</source>
+        <translation>AutoEQ の一覧に接続できませんでした。接続を確認してもう一度お試しください。</translation>
+    </message>
+    <message>
+        <source>Could not download "%1". Check your connection and try again.</source>
+        <translation>「%1」をダウンロードできませんでした。接続を確認してもう一度お試しください。</translation>
+    </message>
+</context>
+<context>
     <name>Controller</name>
     <message>
         <source>No change: the sound as it is</source>
@@ -182,6 +193,30 @@
         <translation> · 自動</translation>
     </message>
     <message>
+        <source>Clipping</source>
+        <translation>クリップ</translation>
+    </message>
+    <message>
+        <source>%1 dB</source>
+        <translation>%1 dB</translation>
+    </message>
+    <message>
+        <source>Level</source>
+        <translation>レベル</translation>
+    </message>
+    <message>
+        <source>The output hit 0 dB: lower the preamp.</source>
+        <translation>出力が 0 dB に達しました：プリアンプを下げてください。</translation>
+    </message>
+    <message>
+        <source>The output hit 0 dB and crackles: lower the preamp, turn on Auto preamp, or turn on Soft clip in Settings.</source>
+        <translation>出力が 0 dB に達して音が割れています：プリアンプを下げるか、自動プリアンプ、または設定のソフトクリップを有効にしてください。</translation>
+    </message>
+    <message>
+        <source>Peak level of what you hear, after the EQ. Red means it clipped.</source>
+        <translation>EQ 適用後に聞こえる音のピークレベル。赤はクリップしたことを示します。</translation>
+    </message>
+    <message>
         <source>Sub-bass</source>
         <translation>サブベース</translation>
     </message>
@@ -232,6 +267,14 @@
     <message>
         <source>Click a slider to select it, then drag up to boost or down to cut (Ctrl = fine). Point at one to see what it changes.</source>
         <translation>スライダーをクリックして選択し、上にドラッグで強く、下にドラッグで弱くします（Ctrl で微調整）。ポインターを合わせると何が変わるか表示されます。</translation>
+    </message>
+    <message>
+        <source>Undo (Ctrl+Z)</source>
+        <translation>元に戻す（Ctrl+Z）</translation>
+    </message>
+    <message>
+        <source>Redo (Ctrl+Shift+Z)</source>
+        <translation>やり直す（Ctrl+Shift+Z）</translation>
     </message>
     <message>
         <source>Save</source>
@@ -384,10 +427,6 @@
     <message>
         <source>Import AutoEQ</source>
         <translation>AutoEQ を読み込む</translation>
-    </message>
-    <message>
-        <source>Import a ParametricEQ.txt from autoeq.app ("EqualizerAPO ParametricEq")</source>
-        <translation>autoeq.app の ParametricEQ.txt を読み込みます（「EqualizerAPO ParametricEq」）</translation>
     </message>
     <message>
         <source>Export</source>
@@ -762,6 +801,30 @@
         <translation>ファイルを選択…</translation>
     </message>
     <message>
+        <source>Find your headphones</source>
+        <translation>ヘッドホンを探す</translation>
+    </message>
+    <message>
+        <source>Headphone or earphone model, e.g. HD 650</source>
+        <translation>ヘッドホン・イヤホンの型番（例：HD 650）</translation>
+    </message>
+    <message>
+        <source>Loading…</source>
+        <translation>読み込み中…</translation>
+    </message>
+    <message>
+        <source>From the AutoEQ repository on GitHub, with its default target. autoeq.app has more targets: download from there and choose the file instead.</source>
+        <translation>GitHub の AutoEQ リポジトリから、標準のターゲットで取得します。autoeq.app ではほかのターゲットも選べます：そこでダウンロードしてファイルを選んでください。</translation>
+    </message>
+    <message>
+        <source>Nothing found. Try fewer words, or only the model number.</source>
+        <translation>見つかりません。語数を減らすか、型番だけで試してください。</translation>
+    </message>
+    <message>
+        <source>by %1</source>
+        <translation>%1 による測定</translation>
+    </message>
+    <message>
         <source>Delete this preset?</source>
         <translation>このプリセットを削除しますか？</translation>
     </message>
@@ -796,6 +859,10 @@
     <message>
         <source>Imported as "%1"</source>
         <translation>「%1」として読み込みました</translation>
+    </message>
+    <message>
+        <source>Find your headphones in AutoEQ, or import a ParametricEQ.txt</source>
+        <translation>AutoEQ でヘッドホンを探すか、ParametricEQ.txt を読み込みます</translation>
     </message>
     <message>
         <source>Not a ParametricEQ file: on autoeq.app, choose "EqualizerAPO ParametricEq"</source>
@@ -878,7 +945,8 @@
     <message numerus="yes">
         <source>%n channel(s)</source>
         <translation>
-            <numerusform>%n チャンネル</numerusform></translation>
+            <numerusform>%n チャンネル</numerusform>
+        </translation>
     </message>
 </context>
 </TS>

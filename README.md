@@ -26,6 +26,8 @@ presets, a graphic EQ and tone controls, remembered per output device.
 - 📌 **Pinned favourites** and a quick preset switch in the system tray
 - 🎨 **Your look**: light or dark theme, accent colour and visualizer style
 - ⌨️ **Command line** with Bash, Zsh and Fish completion (`suzune help`)
+- 🔎 **Find your headphones**: search AutoEQ right in the app, one click to import
+- ↩️ **Undo and redo**, a level meter and a clip light
 - 🔉 **Soft clip**: keep the preamp near 0 dB for full loudness, and loud peaks round off instead of crackling
 - 🧭 **Presets for everyday use**: laptop speakers, movies, gaming, late night, video calls and more, each with a one-line description
 - 🌏 **Speaks your language**: English, Indonesian, Japanese, Simplified and Traditional Chinese (incl. Taiwan)
@@ -125,6 +127,7 @@ suzune status              # output, preset and filters
 suzune load "Bass Booster" # switch preset
 suzune import ~/Downloads/ParametricEQ.txt
 suzune tone bass_gain 4
+suzune next                # next preset (pinned ones if any): bind it to a shortcut key
 suzune config              # list the settings
 suzune config theme light  # change one (applies at once if Suzune is running)
 suzune config softclip on

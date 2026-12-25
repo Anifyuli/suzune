@@ -6,7 +6,12 @@
 - **Translations**: Indonesian, Japanese, Simplified Chinese, Traditional Chinese and Traditional Chinese (Taiwan), picked from your system language
 - **dB scale** beside the graphic EQ sliders, like a hardware EQ
 - **Click a region name** (Sub-bass, Bass…) to select its slider; click again for the next one
-- **Click a knob's name** to select the knob
+- **Click a knob's name** to select the knob; click empty space to let go
+- **Find your headphones**: search AutoEQ from the app and import with one click
+- **Undo and redo** (Ctrl+Z, Ctrl+Shift+Z): a whole drag is one step, and preset changes are undoable too
+- **Level meter with a clip light** next to the preamp
+- **\`suzune next\` / \`suzune prev\`**: switch presets from a keyboard shortcut (your pinned ones if you have any)
+- Navigation icons all in one style
 
 ## 0.1.1 · 25 December 2026
 

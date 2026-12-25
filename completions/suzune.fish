@@ -7,7 +7,7 @@ function __suzune_sinks
     suzune devices 2>/dev/null | string match -r '\S+$'
 end
 
-set -l cmds --headless status on off config devices presets load save delete import export preamp band tone output quit help
+set -l cmds --headless status on off config devices presets load next prev undo redo save delete import export preamp band tone output quit help
 complete -c suzune -f
 complete -c suzune -n "not __fish_seen_subcommand_from $cmds" -l headless -d 'Run the equalizer without a window'
 complete -c suzune -n "not __fish_seen_subcommand_from $cmds" -a status -d 'Show output device, preset and filters'
@@ -23,6 +23,10 @@ complete -c suzune -n "__fish_seen_subcommand_from config; and __fish_seen_subco
 complete -c suzune -n "not __fish_seen_subcommand_from $cmds" -a devices -d 'List detected outputs'
 complete -c suzune -n "not __fish_seen_subcommand_from $cmds" -a presets -d 'List presets'
 complete -c suzune -n "not __fish_seen_subcommand_from $cmds" -a load -d 'Load a preset'
+complete -c suzune -n "not __fish_seen_subcommand_from $cmds" -a next -d 'Next preset (pinned ones if any)'
+complete -c suzune -n "not __fish_seen_subcommand_from $cmds" -a prev -d 'Previous preset'
+complete -c suzune -n "not __fish_seen_subcommand_from $cmds" -a undo -d 'Undo the last change'
+complete -c suzune -n "not __fish_seen_subcommand_from $cmds" -a redo -d 'Redo the last undone change'
 complete -c suzune -n "not __fish_seen_subcommand_from $cmds" -a save -d 'Save the current filters as a preset'
 complete -c suzune -n "not __fish_seen_subcommand_from $cmds" -a delete -d 'Delete a user preset'
 complete -c suzune -n "not __fish_seen_subcommand_from $cmds" -a import -d 'Import an AutoEQ ParametricEQ.txt'

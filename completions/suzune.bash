@@ -6,7 +6,7 @@ _suzune() {
     local cur=${COMP_WORDS[COMP_CWORD]} prev=${COMP_WORDS[1]}
     local IFS=$'\n'
     if (( COMP_CWORD == 1 )); then
-        COMPREPLY=($(compgen -W $'--headless\nstatus\non\noff\nconfig\ndevices\npresets\nload\nsave\ndelete\nimport\nexport\npreamp\nband\ntone\noutput\nquit\nhelp' -- "$cur"))
+        COMPREPLY=($(compgen -W $'--headless\nstatus\non\noff\nconfig\ndevices\npresets\nload\nnext\nprev\nundo\nredo\nsave\ndelete\nimport\nexport\npreamp\nband\ntone\noutput\nquit\nhelp' -- "$cur"))
         return
     fi
     case $prev in

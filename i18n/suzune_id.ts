@@ -1,6 +1,17 @@
 <?xml version='1.0' encoding='utf-8'?>
 <TS version="2.1" language="id">
 <context>
+    <name>AutoEqSearch</name>
+    <message>
+        <source>Could not reach the AutoEQ list. Check your connection and try again.</source>
+        <translation>Daftar AutoEQ tidak dapat dijangkau. Periksa koneksi Anda lalu coba lagi.</translation>
+    </message>
+    <message>
+        <source>Could not download "%1". Check your connection and try again.</source>
+        <translation>"%1" tidak dapat diunduh. Periksa koneksi Anda lalu coba lagi.</translation>
+    </message>
+</context>
+<context>
     <name>Controller</name>
     <message>
         <source>No change: the sound as it is</source>
@@ -182,6 +193,30 @@
         <translation> · otomatis</translation>
     </message>
     <message>
+        <source>Clipping</source>
+        <translation>Clipping</translation>
+    </message>
+    <message>
+        <source>%1 dB</source>
+        <translation>%1 dB</translation>
+    </message>
+    <message>
+        <source>Level</source>
+        <translation>Level</translation>
+    </message>
+    <message>
+        <source>The output hit 0 dB: lower the preamp.</source>
+        <translation>Output menyentuh 0 dB: turunkan preamp.</translation>
+    </message>
+    <message>
+        <source>The output hit 0 dB and crackles: lower the preamp, turn on Auto preamp, or turn on Soft clip in Settings.</source>
+        <translation>Output menyentuh 0 dB dan pecah: turunkan preamp, aktifkan Preamp otomatis, atau aktifkan Soft clip di Pengaturan.</translation>
+    </message>
+    <message>
+        <source>Peak level of what you hear, after the EQ. Red means it clipped.</source>
+        <translation>Level puncak yang Anda dengar, setelah EQ. Merah berarti clipping.</translation>
+    </message>
+    <message>
         <source>Sub-bass</source>
         <translation>Sub-bass</translation>
     </message>
@@ -232,6 +267,14 @@
     <message>
         <source>Click a slider to select it, then drag up to boost or down to cut (Ctrl = fine). Point at one to see what it changes.</source>
         <translation>Klik slider untuk memilihnya, lalu seret ke atas untuk menaikkan atau ke bawah untuk menurunkan (Ctrl = halus). Arahkan kursor ke slider untuk melihat apa yang diubahnya.</translation>
+    </message>
+    <message>
+        <source>Undo (Ctrl+Z)</source>
+        <translation>Urungkan (Ctrl+Z)</translation>
+    </message>
+    <message>
+        <source>Redo (Ctrl+Shift+Z)</source>
+        <translation>Ulangi (Ctrl+Shift+Z)</translation>
     </message>
     <message>
         <source>Save</source>
@@ -384,10 +427,6 @@
     <message>
         <source>Import AutoEQ</source>
         <translation>Impor AutoEQ</translation>
-    </message>
-    <message>
-        <source>Import a ParametricEQ.txt from autoeq.app ("EqualizerAPO ParametricEq")</source>
-        <translation>Impor ParametricEQ.txt dari autoeq.app ("EqualizerAPO ParametricEq")</translation>
     </message>
     <message>
         <source>Export</source>
@@ -762,6 +801,30 @@
         <translation>Pilih file…</translation>
     </message>
     <message>
+        <source>Find your headphones</source>
+        <translation>Cari headphone Anda</translation>
+    </message>
+    <message>
+        <source>Headphone or earphone model, e.g. HD 650</source>
+        <translation>Model headphone atau earphone, misalnya HD 650</translation>
+    </message>
+    <message>
+        <source>Loading…</source>
+        <translation>Memuat…</translation>
+    </message>
+    <message>
+        <source>From the AutoEQ repository on GitHub, with its default target. autoeq.app has more targets: download from there and choose the file instead.</source>
+        <translation>Dari repositori AutoEQ di GitHub, dengan target bawaannya. autoeq.app punya lebih banyak target: unduh dari sana lalu pilih filenya.</translation>
+    </message>
+    <message>
+        <source>Nothing found. Try fewer words, or only the model number.</source>
+        <translation>Tidak ditemukan. Coba dengan lebih sedikit kata, atau nomor modelnya saja.</translation>
+    </message>
+    <message>
+        <source>by %1</source>
+        <translation>oleh %1</translation>
+    </message>
+    <message>
         <source>Delete this preset?</source>
         <translation>Hapus preset ini?</translation>
     </message>
@@ -796,6 +859,10 @@
     <message>
         <source>Imported as "%1"</source>
         <translation>Diimpor sebagai "%1"</translation>
+    </message>
+    <message>
+        <source>Find your headphones in AutoEQ, or import a ParametricEQ.txt</source>
+        <translation>Cari headphone Anda di AutoEQ, atau impor ParametricEQ.txt</translation>
     </message>
     <message>
         <source>Not a ParametricEQ file: on autoeq.app, choose "EqualizerAPO ParametricEq"</source>
@@ -878,7 +945,8 @@
     <message numerus="yes">
         <source>%n channel(s)</source>
         <translation>
-            <numerusform>%n saluran</numerusform></translation>
+            <numerusform>%n saluran</numerusform>
+        </translation>
     </message>
 </context>
 </TS>

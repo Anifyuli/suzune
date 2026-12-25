@@ -1,6 +1,17 @@
 <?xml version='1.0' encoding='utf-8'?>
 <TS version="2.1" language="zh_Hans">
 <context>
+    <name>AutoEqSearch</name>
+    <message>
+        <source>Could not reach the AutoEQ list. Check your connection and try again.</source>
+        <translation>无法连接 AutoEQ 列表。请检查网络连接后重试。</translation>
+    </message>
+    <message>
+        <source>Could not download "%1". Check your connection and try again.</source>
+        <translation>无法下载“%1”。请检查网络连接后重试。</translation>
+    </message>
+</context>
+<context>
     <name>Controller</name>
     <message>
         <source>No change: the sound as it is</source>
@@ -182,6 +193,30 @@
         <translation> · 自动</translation>
     </message>
     <message>
+        <source>Clipping</source>
+        <translation>削波</translation>
+    </message>
+    <message>
+        <source>%1 dB</source>
+        <translation>%1 dB</translation>
+    </message>
+    <message>
+        <source>Level</source>
+        <translation>电平</translation>
+    </message>
+    <message>
+        <source>The output hit 0 dB: lower the preamp.</source>
+        <translation>输出达到 0 dB：请降低前置放大。</translation>
+    </message>
+    <message>
+        <source>The output hit 0 dB and crackles: lower the preamp, turn on Auto preamp, or turn on Soft clip in Settings.</source>
+        <translation>输出达到 0 dB 并出现爆音：请降低前置放大、开启自动前置放大，或在设置中开启软削波。</translation>
+    </message>
+    <message>
+        <source>Peak level of what you hear, after the EQ. Red means it clipped.</source>
+        <translation>经过均衡器后你听到的峰值电平。红色表示已削波。</translation>
+    </message>
+    <message>
         <source>Sub-bass</source>
         <translation>超低音</translation>
     </message>
@@ -232,6 +267,14 @@
     <message>
         <source>Click a slider to select it, then drag up to boost or down to cut (Ctrl = fine). Point at one to see what it changes.</source>
         <translation>点击滑块将其选中，然后向上拖动提升、向下拖动衰减（Ctrl = 微调）。将指针悬停在滑块上可查看其作用。</translation>
+    </message>
+    <message>
+        <source>Undo (Ctrl+Z)</source>
+        <translation>撤销（Ctrl+Z）</translation>
+    </message>
+    <message>
+        <source>Redo (Ctrl+Shift+Z)</source>
+        <translation>重做（Ctrl+Shift+Z）</translation>
     </message>
     <message>
         <source>Save</source>
@@ -384,10 +427,6 @@
     <message>
         <source>Import AutoEQ</source>
         <translation>导入 AutoEQ</translation>
-    </message>
-    <message>
-        <source>Import a ParametricEQ.txt from autoeq.app ("EqualizerAPO ParametricEq")</source>
-        <translation>导入 autoeq.app 的 ParametricEQ.txt（“EqualizerAPO ParametricEq”）</translation>
     </message>
     <message>
         <source>Export</source>
@@ -762,6 +801,30 @@
         <translation>选择文件…</translation>
     </message>
     <message>
+        <source>Find your headphones</source>
+        <translation>查找你的耳机</translation>
+    </message>
+    <message>
+        <source>Headphone or earphone model, e.g. HD 650</source>
+        <translation>耳机型号，例如 HD 650</translation>
+    </message>
+    <message>
+        <source>Loading…</source>
+        <translation>正在加载…</translation>
+    </message>
+    <message>
+        <source>From the AutoEQ repository on GitHub, with its default target. autoeq.app has more targets: download from there and choose the file instead.</source>
+        <translation>来自 GitHub 上的 AutoEQ 仓库，使用默认目标曲线。autoeq.app 提供更多目标曲线：可在那里下载，然后改为选择文件。</translation>
+    </message>
+    <message>
+        <source>Nothing found. Try fewer words, or only the model number.</source>
+        <translation>未找到。请减少关键词，或只输入型号。</translation>
+    </message>
+    <message>
+        <source>by %1</source>
+        <translation>来源：%1</translation>
+    </message>
+    <message>
         <source>Delete this preset?</source>
         <translation>删除此预设？</translation>
     </message>
@@ -796,6 +859,10 @@
     <message>
         <source>Imported as "%1"</source>
         <translation>已导入为“%1”</translation>
+    </message>
+    <message>
+        <source>Find your headphones in AutoEQ, or import a ParametricEQ.txt</source>
+        <translation>在 AutoEQ 中查找你的耳机，或导入 ParametricEQ.txt</translation>
     </message>
     <message>
         <source>Not a ParametricEQ file: on autoeq.app, choose "EqualizerAPO ParametricEq"</source>
@@ -878,7 +945,8 @@
     <message numerus="yes">
         <source>%n channel(s)</source>
         <translation>
-            <numerusform>%n 个声道</numerusform></translation>
+            <numerusform>%n 个声道</numerusform>
+        </translation>
     </message>
 </context>
 </TS>

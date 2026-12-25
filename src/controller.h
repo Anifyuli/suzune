@@ -34,6 +34,9 @@ class Controller : public QObject {
     // Every output seen so far with the preset it uses (EasyEffects-style autoload):
     // {group, label, preset, modified, connected, current}; current first.
     Q_PROPERTY(QVariantList devicePresets READ devicePresets NOTIFY devicePresetsChanged)
+    // Undo/redo of the sound on this output: a drag or a burst of scrolling is one step.
+    Q_PROPERTY(bool canUndo READ canUndo NOTIFY historyChanged)
+    Q_PROPERTY(bool canRedo READ canRedo NOTIFY historyChanged)
 
 public:
     // live = false: CLI without a running instance; edits only the stored state.
@@ -62,6 +65,11 @@ public:
     void setOutput(const QString &sink);
     QString sink() const { return device_.value("sink").toString(); }
     bool live() const { return live_; }
+
+    bool canUndo() const { return !undo_.isEmpty(); }
+    bool canRedo() const { return !redo_.isEmpty(); }
+    Q_INVOKABLE bool undo();
+    Q_INVOKABLE bool redo();
 
     Q_INVOKABLE void setBand(int i, const QString &key, const QVariant &value);
     Q_INVOKABLE void addBand(const QString &type = "PK", double freq = 1000, double gain = 0, double q = 1);
@@ -92,6 +100,7 @@ signals:
     void responseChanged();
     void presetsChanged();
     void devicesChanged();
+    void historyChanged();
 
 private:
     Preset dsp() const;
@@ -104,6 +113,13 @@ private:
     QString wantedSink() const;
     bool readPreset(const QString &name, Preset &out) const;
 
+    struct Snapshot { Preset sound; QString preset; bool modified; };
+    Snapshot snapshot() const { return {cur_, preset_, modified_}; }
+    void settle();                     // ends the current burst of edits
+    void checkpoint();                 // before a one-off change (preset load)
+    void restore(const Snapshot &s);
+    void resetHistory();               // another output: its own history
+
     std::unique_ptr<Backend> backend_;
     Preset cur_;
     QString preset_ = "Flat";
@@ -111,5 +127,7 @@ private:
     bool live_, enabled_ = false, modified_ = false;
     QVariantList devices_;
     QVariantList devicePresetsSeen_; // last list QML was told about
-    QTimer debounce_, poll_;
+    QTimer debounce_, poll_, burst_;
+    QList<Snapshot> undo_, redo_;
+    Snapshot settled_; // the sound before the current burst of edits
 };

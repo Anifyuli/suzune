@@ -96,12 +96,16 @@ ApplicationWindow {
         else Qt.quit()
     }
 
-    // The visualizer only captures audio while it can be seen.
+    // Audio is only captured while it can be seen: the visualizer, or the level meter
+    // on the Equalizer page.
     Binding {
         target: spectrum
         property: "active"
-        value: shell.visualizer && win.visible && win.visibility !== Window.Minimized
+        value: (shell.visualizer || pages.currentIndex === 0) && win.visible && win.visibility !== Window.Minimized
     }
+
+    Shortcut { sequences: [StandardKey.Undo]; onActivated: eq.undo() }
+    Shortcut { sequences: [StandardKey.Redo, "Ctrl+Shift+Z"]; onActivated: eq.redo() }
 
     // ------------------------------------------------------- top app bar
     header: ToolBar {
@@ -176,6 +180,10 @@ ApplicationWindow {
             }
         }
     }
+
+    // A click on empty space lets go of the selected slider or knob (as Esc does).
+    // Controls take their own clicks first, so this only sees the ones nothing used.
+    TapHandler { onTapped: win.armed = null }
 
     RowLayout {
         anchors.fill: parent
@@ -333,6 +341,9 @@ ApplicationWindow {
         clip: true
         // Scrollbar in its own gutter at the pane's edge, never over the cards.
         ScrollBar.vertical: ScrollBar { id: vbar }
+        // The page's Flickable takes clicks on its empty space, so the
+        // "deselect on empty space" handler lives here as well as on the window.
+        TapHandler { onTapped: win.armed = null }
         ColumnLayout {
             id: col
             width: parent.width - vbar.width - 6
@@ -583,8 +594,9 @@ ApplicationWindow {
             color: win.armed === dial ? win.m3.primary : win.m3.surfaceVariantInk
             font.pixelSize: 12
             font.weight: Font.Medium
-            TapHandler { onTapped: win.armed = dial }
-            HoverHandler { cursorShape: Qt.PointingHandCursor }
+            // MouseArea, not TapHandler: it keeps the click, so the window's
+            // "click on empty space deselects" handler doesn't see it too.
+            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: win.armed = dial }
         }
     }
 
@@ -768,6 +780,43 @@ ApplicationWindow {
         }
     }
 
+    // Output level after the EQ (peak, dBFS) with a clip light: shows when the preamp
+    // is too high for what's playing.
+    component LevelMeter: ColumnLayout {
+        id: meter
+        readonly property real lo: -48
+        readonly property real fill: Math.max(0, Math.min(1, (spectrum.peak - lo) / -lo))
+        spacing: 6
+        Rectangle {
+            Layout.alignment: Qt.AlignHCenter
+            implicitWidth: 12
+            implicitHeight: 72
+            radius: 6
+            color: win.alpha(win.m3.surfaceInk, 0.08)
+            Rectangle {
+                anchors.bottom: parent.bottom
+                width: parent.width
+                height: parent.height * meter.fill
+                radius: 6
+                color: spectrum.clipped ? win.m3.error : spectrum.peak > -6 ? Qt.lighter(win.m3.primary, 1.15) : win.m3.primary
+            }
+        }
+        Label {
+            Layout.alignment: Qt.AlignHCenter
+            text: spectrum.clipped ? qsTr("Clipping") : spectrum.peak > -89 ? qsTr("%1 dB").arg(spectrum.peak.toFixed(0)) : qsTr("Level")
+            color: spectrum.clipped ? win.m3.error : win.m3.surfaceVariantInk
+            font.pixelSize: 12
+            font.weight: Font.Medium
+        }
+        HoverHandler { id: meterHover }
+        ToolTip.visible: meterHover.hovered
+        ToolTip.delay: 400
+        ToolTip.text: spectrum.clipped
+                      ? (eq.softClip ? qsTr("The output hit 0 dB: lower the preamp.")
+                                     : qsTr("The output hit 0 dB and crackles: lower the preamp, turn on Auto preamp, or turn on Soft clip in Settings."))
+                      : qsTr("Peak level of what you hear, after the EQ. Red means it clipped.")
+    }
+
     // 10-band graphic EQ (tone keys g31..g16000) with a listening guide.
     component GraphicEq: ColumnLayout {
         id: geq
@@ -819,7 +868,7 @@ ApplicationWindow {
                     radius: 12
                     color: lit ? win.m3.secondaryContainer : chipHover.hovered ? win.alpha(win.m3.surfaceInk, 0.10) : win.alpha(win.m3.surfaceInk, 0.05)
                     HoverHandler { id: chipHover; cursorShape: Qt.PointingHandCursor }
-                    TapHandler { onTapped: geq.pickRegion(parent.index) }
+                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: geq.pickRegion(parent.index) }
                     Label {
                         anchors.centerIn: parent
                         horizontalAlignment: Text.AlignHCenter
@@ -920,6 +969,22 @@ ApplicationWindow {
             RowLayout {
                 Layout.fillWidth: true
                 SectionLabel { text: qsTr("Equalizer"); Layout.fillWidth: true }
+                ToolButton {
+                    icon.source: "data/icons/undo.svg"
+                    enabled: eq.canUndo
+                    onClicked: eq.undo()
+                    ToolTip.visible: hovered
+                    ToolTip.delay: 600
+                    ToolTip.text: qsTr("Undo (Ctrl+Z)")
+                }
+                ToolButton {
+                    icon.source: "data/icons/redo.svg"
+                    enabled: eq.canRedo
+                    onClicked: eq.redo()
+                    ToolTip.visible: hovered
+                    ToolTip.delay: 600
+                    ToolTip.text: qsTr("Redo (Ctrl+Shift+Z)")
+                }
                 // Save the whole sound (sliders, tone knobs, filters, preamp) as a preset.
                 Button {
                     visible: !eq.isBuiltin(eq.preset)
@@ -1091,6 +1156,7 @@ ApplicationWindow {
                             }
                             Label { text: qsTr("Auto preamp"); color: win.m3.surfaceVariantInk; font.pixelSize: 12; font.weight: Font.Medium; Layout.alignment: Qt.AlignHCenter }
                         }
+                        LevelMeter { Layout.alignment: Qt.AlignVCenter }
                     }
 
                     Label {
@@ -1281,12 +1347,12 @@ ApplicationWindow {
             }
             Button {
                 text: qsTr("Import AutoEQ")
-                icon.source: "data/icons/file_open.svg"
+                icon.source: "data/icons/search.svg"
                 icon.width: 18; icon.height: 18
-                onClicked: hints.importHelpSeen ? importDialog.open() : importHelp.open()
+                onClicked: autoeqDialog.open()
                 ToolTip.visible: hovered
                 ToolTip.delay: 600
-                ToolTip.text: qsTr("Import a ParametricEQ.txt from autoeq.app (\"EqualizerAPO ParametricEq\")")
+                ToolTip.text: qsTr("Find your headphones in AutoEQ, or import a ParametricEQ.txt")
             }
             Button {
                 text: qsTr("Export")
@@ -1976,6 +2042,81 @@ ApplicationWindow {
             }
         }
         onAccepted: { if (seenBox.checked) hints.importHelpSeen = true; importDialog.open() }
+    }
+
+    // Find headphones in the AutoEQ repository and import their ParametricEQ in one click.
+    Dialog {
+        id: autoeqDialog
+        title: qsTr("Find your headphones")
+        anchors.centerIn: parent
+        modal: true
+        width: Math.min(520, win.width - 48)
+        height: Math.min(560, win.height - 48)
+        onOpened: { searchField.forceActiveFocus(); searchField.selectAll() }
+        Connections {
+            target: autoeq
+            function onImported(preset, ok) {
+                if (!ok) return // the error shows in the dialog
+                autoeqDialog.close()
+                win.toast(qsTr("Imported as \"%1\"").arg(preset))
+            }
+        }
+        ColumnLayout {
+            anchors.fill: parent
+            spacing: 8
+            TextField {
+                id: searchField
+                Layout.fillWidth: true
+                placeholderText: qsTr("Headphone or earphone model, e.g. HD 650")
+                onTextChanged: searchDelay.restart()
+                Timer { id: searchDelay; interval: 250; onTriggered: autoeq.search(searchField.text) }
+            }
+            Label {
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                visible: text !== ""
+                color: autoeq.error ? win.m3.error : win.m3.surfaceVariantInk
+                font.pixelSize: 12
+                text: autoeq.error ? autoeq.error
+                     : autoeq.busy ? qsTr("Loading…")
+                     : searchField.text.trim() === "" ? qsTr("From the AutoEQ repository on GitHub, with its default target. autoeq.app has more targets: download from there and choose the file instead.")
+                     : autoeq.results.length === 0 ? qsTr("Nothing found. Try fewer words, or only the model number.")
+                     : ""
+            }
+            ListView {
+                id: results
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                clip: true
+                model: autoeq.results
+                boundsBehavior: Flickable.StopAtBounds
+                delegate: ItemDelegate {
+                    required property var modelData
+                    width: ListView.view.width
+                    enabled: !autoeq.busy
+                    onClicked: autoeq.importEntry(modelData.index)
+                    contentItem: ColumnLayout {
+                        spacing: 0
+                        Label { text: modelData.name; font.pixelSize: 14; Layout.fillWidth: true; elide: Text.ElideRight }
+                        Label { text: qsTr("by %1").arg(modelData.source); color: win.m3.surfaceVariantInk; font.pixelSize: 12; Layout.fillWidth: true; elide: Text.ElideRight }
+                    }
+                }
+                BusyIndicator { anchors.centerIn: parent; running: autoeq.busy; visible: running }
+            }
+        }
+        footer: DialogButtonBox {
+            Button {
+                text: qsTr("Choose file…")
+                flat: true
+                DialogButtonBox.buttonRole: DialogButtonBox.HelpRole
+                onClicked: { autoeqDialog.close(); hints.importHelpSeen ? importDialog.open() : importHelp.open() }
+            }
+            Button {
+                text: qsTr("Cancel")
+                flat: true
+                DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
+            }
+        }
     }
 
     Dialog {

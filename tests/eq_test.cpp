@@ -1,4 +1,5 @@
 #include "../src/eq.h"
+#include "../src/autoeq.h"
 #include <cassert>
 #include <cmath>
 #include <cstdio>
@@ -7,6 +8,24 @@ static bool near(double a, double b, double eps = 0.05) { return std::fabs(a - b
 
 int main()
 {
+    { // AutoEQ INDEX.md: names and paths with brackets and spaces; search order
+        const QString md = "# Index\n\n"
+            "- [1MORE Aero (ANC Off)](./HypetheSonics/GRAS%20RA0045%20in-ear/1MORE%20Aero%20(ANC%20Off)) by HypetheSonics on GRAS RA0045\n"
+            "- [QKZ AK6](./crinacle/711%20in-ear/QKZ%20AK6) by crinacle on 711\n"
+            "- [Moondrop x QKZ](./oratory1990/in-ear/Moondrop%20x%20QKZ) by oratory1990\n"
+            "not a list line\n";
+        const auto all = parseAutoEqIndex(md);
+        assert(all.size() == 3);
+        assert(all[0].name == "1MORE Aero (ANC Off)");
+        assert(all[0].path == "HypetheSonics/GRAS%20RA0045%20in-ear/1MORE%20Aero%20(ANC%20Off)");
+        assert(all[0].source == "HypetheSonics on GRAS RA0045");
+        assert(all[1].path.section('/', -1) == "QKZ%20AK6");
+        const auto hits = searchAutoEq(all, "qkz");
+        assert(hits.size() == 2 && hits[0] == 1 && hits[1] == 2); // "QKZ…" before "…QKZ"
+        assert(searchAutoEq(all, "aero anc").size() == 1);
+        assert(searchAutoEq(all, "  ").isEmpty());
+    }
+
     // Real AutoEQ output style, plus EqualizerAPO aliases and an unsupported type.
     const Preset p = parseAutoEq(
         "Preamp: -6.2 dB\r\n"

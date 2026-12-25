@@ -21,6 +21,9 @@ Without a command the window opens (or an open window is raised).
   devices                       list detected outputs
   presets                       list presets (* = active)
   load <preset>                 load a preset for the current output
+  next | prev                   switch to the next/previous preset: your pinned
+                                ones if any, else all (bind it to a shortcut key)
+  undo | redo                   undo or redo the last change (running instance)
   save <name>                   save the current filters as a preset
   delete <preset>               delete a user preset
   import <ParametricEQ.txt>     import an AutoEQ preset and load it
@@ -186,6 +189,21 @@ int runCli(Controller &eq, Shell *shell, const QStringList &a, const QDir &cwd, 
         if (!eq.live()) return fail("Suzune is not running");
         QMetaObject::invokeMethod(qApp, &QCoreApplication::quit, Qt::QueuedConnection);
         return 0;
+    }
+    if (a.size() == 1 && (cmd == "next" || cmd == "prev")) {
+        const QStringList ring = eq.pinned().isEmpty() ? eq.presets() : eq.pinned();
+        if (ring.isEmpty()) return fail("no presets");
+        const int at = ring.indexOf(eq.preset()); // -1 (not in the ring): next = first
+        const int n = ring.size();
+        const int to = cmd == "next" ? (at + 1) % n : (at < 0 ? n - 1 : (at - 1 + n) % n);
+        if (!eq.loadPreset(ring[to])) return fail("could not load '" + ring[to] + "'");
+        out << ring[to] << "\n";
+        return 0;
+    }
+    if (a.size() == 1 && (cmd == "undo" || cmd == "redo")) {
+        if (!eq.live()) return fail("Suzune is not running (undo history lives in the running instance)");
+        if (!(cmd == "undo" ? eq.undo() : eq.redo())) return fail("nothing to " + cmd);
+        return changed();
     }
     if (a.size() == 2 && cmd == "load")
         return eq.loadPreset(a[1]) ? changed() : fail("no preset named '" + a[1] + "'");

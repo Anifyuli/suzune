@@ -14,6 +14,10 @@ class Spectrum : public QObject {
     Q_OBJECT
     Q_PROPERTY(bool active READ active WRITE setActive NOTIFY activeChanged)
     Q_PROPERTY(QList<qreal> bars READ bars NOTIFY barsChanged)
+    // Post-EQ peak level in dBFS (falls back slowly), and whether it reached 0 dBFS
+    // in the last moments (held so a single clip is still seen).
+    Q_PROPERTY(qreal peak READ peak NOTIFY barsChanged)
+    Q_PROPERTY(bool clipped READ clipped NOTIFY barsChanged)
 
 public:
     explicit Spectrum(QObject *parent = nullptr);
@@ -22,6 +26,8 @@ public:
     bool active() const { return active_; }
     void setActive(bool on);
     QList<qreal> bars() const { return bars_; }
+    qreal peak() const { return peak_; }
+    bool clipped() const { return clipHold_ > 0; }
     void setSink(const QString &sink);
 
 signals:
@@ -39,6 +45,9 @@ private:
     std::string source_;
     std::vector<float> ring_ = std::vector<float>(kSize);
     size_t pos_ = 0;
+    float rawPeak_ = 0; // max |sample| since the last tick, either channel
+    qreal peak_ = -90;
+    int clipHold_ = 0; // ticks left to show the clip light
     bool active_ = false;
     QList<qreal> bars_ = QList<qreal>(kBars, 0.0);
     QTimer timer_;

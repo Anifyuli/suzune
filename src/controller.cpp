@@ -109,6 +109,11 @@ Controller::Controller(bool live, QObject *parent)
         QVariantList now = devicePresets();
         if (now != devicePresetsSeen_) { devicePresetsSeen_ = std::move(now); emit devicePresetsChanged(); }
     });
+    // Edits closer together than this are one undo step (a drag, a scroll).
+    burst_.setSingleShot(true);
+    burst_.setInterval(700);
+    connect(&burst_, &QTimer::timeout, this, [this] { settled_ = snapshot(); });
+
     QDir().mkpath(presetDir());
     refreshDevices();
     QVariantMap dev = findDevice(wantedSink());
@@ -230,6 +235,7 @@ void Controller::setDevice(const QVariantMap &dev)
     }
     s.endGroup();
     saveState(); // also records the device label
+    resetHistory();
 
     emit bandsChanged();
     emit responseChanged();
@@ -395,6 +401,13 @@ double Controller::effectivePreamp() const { return effective(cur_).preamp; }
 
 void Controller::touched()
 {
+    if (!burst_.isActive()) { // first edit of a burst: what came before is the undo step
+        undo_ << settled_;
+        if (undo_.size() > 100) undo_.removeFirst();
+        redo_.clear();
+        emit historyChanged();
+    }
+    burst_.start();
     emit valuesChanged();
     modified_ = true;
     saveState();
@@ -439,13 +452,70 @@ bool Controller::readPreset(const QString &name, Preset &out) const
     return true;
 }
 
+void Controller::settle()
+{
+    if (burst_.isActive()) { burst_.stop(); settled_ = snapshot(); }
+}
+
+void Controller::checkpoint()
+{
+    settle();
+    undo_ << snapshot();
+    if (undo_.size() > 100) undo_.removeFirst();
+    redo_.clear();
+    emit historyChanged();
+}
+
+void Controller::restore(const Snapshot &s)
+{
+    cur_ = s.sound;
+    preset_ = s.preset;
+    modified_ = s.modified;
+    settled_ = s;
+    saveState();
+    emit bandsChanged();
+    emit responseChanged();
+    emit stateChanged();
+    emit historyChanged();
+    if (live_) debounce_.start();
+}
+
+void Controller::resetHistory()
+{
+    burst_.stop();
+    undo_.clear();
+    redo_.clear();
+    settled_ = snapshot();
+    emit historyChanged();
+}
+
+bool Controller::undo()
+{
+    settle();
+    if (undo_.isEmpty()) return false;
+    redo_ << snapshot();
+    restore(undo_.takeLast());
+    return true;
+}
+
+bool Controller::redo()
+{
+    settle();
+    if (redo_.isEmpty()) return false;
+    undo_ << snapshot();
+    restore(redo_.takeLast());
+    return true;
+}
+
 bool Controller::loadPreset(const QString &name)
 {
     Preset p;
     if (!readPreset(name, p)) return false;
+    checkpoint();
     cur_ = p;
     preset_ = name;
     modified_ = false;
+    settled_ = snapshot();
     saveState();
     emit bandsChanged();
     emit responseChanged();

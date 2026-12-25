@@ -40,9 +40,9 @@ void Spectrum::setSink(const QString &sink)
 
 void Spectrum::capture()
 {
-    const pa_sample_spec ss{PA_SAMPLE_FLOAT32LE, kRate, 1};
+    const pa_sample_spec ss{PA_SAMPLE_FLOAT32LE, kRate, 2}; // stereo: the meter needs each channel's peak
     constexpr uint32_t hop = 512;
-    const pa_buffer_attr attr{uint32_t(-1), uint32_t(-1), uint32_t(-1), uint32_t(-1), hop * sizeof(float)};
+    const pa_buffer_attr attr{uint32_t(-1), uint32_t(-1), uint32_t(-1), uint32_t(-1), 2 * hop * sizeof(float)};
     while (!quit_) {
         std::string src;
         {
@@ -55,10 +55,15 @@ void Spectrum::capture()
         pa_simple *s = pa_simple_new(nullptr, "Suzune Simpletune", PA_STREAM_RECORD, src.c_str(),
                                      "Spectrum", &ss, nullptr, &attr, &err);
         if (!s) { std::this_thread::sleep_for(1s); continue; }
-        float buf[hop];
+        float buf[2 * hop];
         while (!quit_ && running_ && !reconnect_ && pa_simple_read(s, buf, sizeof buf, &err) >= 0) {
             std::lock_guard l(m_);
-            for (float v : buf) { ring_[pos_] = v; pos_ = (pos_ + 1) % kSize; }
+            for (uint32_t i = 0; i < hop; ++i) {
+                const float a = buf[2 * i], b = buf[2 * i + 1];
+                rawPeak_ = std::max({rawPeak_, std::fabs(a), std::fabs(b)});
+                ring_[pos_] = 0.5f * (a + b); // the spectrum is of the mono mix
+                pos_ = (pos_ + 1) % kSize;
+            }
         }
         pa_simple_free(s);
     }
@@ -67,8 +72,11 @@ void Spectrum::capture()
 void Spectrum::tick()
 {
     std::vector<std::complex<double>> x(kSize);
+    float raw = 0;
     if (active_) {
         std::lock_guard l(m_);
+        raw = rawPeak_;
+        rawPeak_ = 0;
         for (int i = 0; i < kSize; ++i) {
             const double hann = 0.5 - 0.5 * std::cos(2 * M_PI * i / (kSize - 1));
             x[i] = ring_[(pos_ + i) % kSize] * hann;
@@ -91,6 +99,14 @@ void Spectrum::tick()
         bar = v > bar ? bar * 0.3 + v * 0.7 : std::max(v, bar - 0.025); // fast attack, gravity fall
         any = any || bar > 0.001;
     }
+    // Meter: instant rise, ~20 dB/s fall. 0 dBFS (or the float's last step below it)
+    // means the output clipped; soft clip keeps it just under, so the light stays off.
+    const qreal db = 20 * std::log10(raw + 1e-9);
+    peak_ = db > peak_ ? db : std::max(db, peak_ - 20.0 * timer_.interval() / 1000);
+    peak_ = std::max(peak_, -90.0);
+    if (raw >= 0.9999f) clipHold_ = 1500 / std::max(1, timer_.interval());
+    else if (clipHold_ > 0) --clipHold_;
+    any = any || peak_ > -89 || clipHold_ > 0;
     emit barsChanged();
     if (!active_ && !any) timer_.stop();
 }
