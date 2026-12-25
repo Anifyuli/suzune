@@ -15,7 +15,7 @@ presets, a graphic EQ and tone controls, remembered per output device.
 | --- | --- |
 | Fedora 43+ | `sudo dnf copr enable anifyuliansyah/suzune && sudo dnf install suzune` |
 | openSUSE Tumbleweed / Slowroll | [OBS: home:shukaku](https://build.opensuse.org/package/show/home:shukaku/suzune) |
-| Debian 13+, Ubuntu 25.10+ | [OBS: home:shukaku](https://build.opensuse.org/package/show/home:shukaku/suzune) |
+| Debian 13+, Ubuntu 26.04+ | [OBS: home:shukaku](https://build.opensuse.org/package/show/home:shukaku/suzune) |
 | Anything else | AppImage from [Releases](https://github.com/Anifyuli/suzune/releases) |
 
 At run time it needs `pactl`, and for PipeWire also `pw-cli`.
