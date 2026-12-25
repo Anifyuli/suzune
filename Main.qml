@@ -1146,17 +1146,23 @@ ApplicationWindow {
                             value: eq.tone.auto_preamp > 0 ? eq.effectivePreamp : eq.preamp
                             onMoved: (v) => eq.preamp = v
                         }
-                        ColumnLayout {
+                        // One grid cell: Auto preamp and the level meter belong together, and
+                        // a cell of their own would wrap onto a row by itself.
+                        RowLayout {
                             Layout.alignment: Qt.AlignVCenter
-                            spacing: 6
-                            Switch {
-                                Layout.alignment: Qt.AlignHCenter
-                                checked: eq.tone.auto_preamp > 0
-                                onToggled: eq.setTone("auto_preamp", checked ? 1 : 0)
+                            spacing: 20
+                            ColumnLayout {
+                                Layout.alignment: Qt.AlignVCenter
+                                spacing: 6
+                                Switch {
+                                    Layout.alignment: Qt.AlignHCenter
+                                    checked: eq.tone.auto_preamp > 0
+                                    onToggled: eq.setTone("auto_preamp", checked ? 1 : 0)
+                                }
+                                Label { text: qsTr("Auto preamp"); color: win.m3.surfaceVariantInk; font.pixelSize: 12; font.weight: Font.Medium; Layout.alignment: Qt.AlignHCenter }
                             }
-                            Label { text: qsTr("Auto preamp"); color: win.m3.surfaceVariantInk; font.pixelSize: 12; font.weight: Font.Medium; Layout.alignment: Qt.AlignHCenter }
+                            LevelMeter { Layout.alignment: Qt.AlignVCenter }
                         }
-                        LevelMeter { Layout.alignment: Qt.AlignVCenter }
                     }
 
                     Label {
