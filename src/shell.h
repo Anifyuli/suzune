@@ -1,0 +1,54 @@
+#pragma once
+#include <QAction>
+#include <QMenu>
+#include <QObject>
+#include <QSystemTrayIcon>
+
+class Controller;
+
+// App-level bits around the EQ: system tray, autostart, UI preferences.
+class Shell : public QObject {
+    Q_OBJECT
+    Q_PROPERTY(bool autostart READ autostart WRITE setAutostart NOTIFY changed)
+    Q_PROPERTY(bool tray READ tray WRITE setTray NOTIFY changed)
+    Q_PROPERTY(bool trayAvailable READ trayAvailable CONSTANT)
+    Q_PROPERTY(bool visualizer READ visualizer WRITE setVisualizer NOTIFY changed)
+    Q_PROPERTY(bool advanced READ advanced WRITE setAdvanced NOTIFY changed)
+    Q_PROPERTY(bool systemFont READ systemFont WRITE setSystemFont NOTIFY changed)
+    Q_PROPERTY(QString systemFontFamily READ systemFontFamily CONSTANT)
+    // [{name, version}] of what Suzune is built with and running on, for the About page.
+    Q_PROPERTY(QVariantList techStack READ techStack CONSTANT)
+
+public:
+    explicit Shell(Controller *eq, QObject *parent = nullptr);
+
+    bool autostart() const;
+    void setAutostart(bool on);
+    bool tray() const;
+    void setTray(bool on);
+    bool trayAvailable() const { return QSystemTrayIcon::isSystemTrayAvailable(); }
+    bool visualizer() const;
+    void setVisualizer(bool on);
+    bool advanced() const;
+    void setAdvanced(bool on);
+    bool systemFont() const;
+    void setSystemFont(bool on);
+    QString systemFontFamily() const;
+    QVariantList techStack() const;
+
+signals:
+    void changed();
+    void toggleWindowRequested();
+    void showWindowRequested();
+
+private:
+    void sync();
+    void rebuildPresets();
+
+    Controller *eq_;
+    QSystemTrayIcon icon_;
+    QMenu menu_;
+    QMenu presets_;
+    QString presetsKey_;
+    QAction *enable_ = nullptr;
+};

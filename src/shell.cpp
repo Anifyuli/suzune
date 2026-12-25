@@ -1,0 +1,194 @@
+#include "shell.h"
+#include "controller.h"
+#include <QBuffer>
+#include <QCoreApplication>
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QFontDatabase>
+#include <QGuiApplication>
+#include <QImageReader>
+#include <QPixmap>
+#include <QSettings>
+#include <QProcess>
+#include <QRegularExpression>
+#include <QStandardPaths>
+#include <QSysInfo>
+#include <QVariantMap>
+#include <pulse/version.h>
+
+static QString autostartFile()
+{
+    return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + "/autostart/suzune.desktop";
+}
+
+// Tray menu icon: the first name the system icon theme has (so it matches the
+// desktop), else one of our bundled Material icons.
+static QIcon themed(std::initializer_list<const char *> names, const char *bundled)
+{
+    for (const char *n : names)
+        if (QIcon::hasThemeIcon(n)) return QIcon::fromTheme(n);
+    return bundled ? QIcon(QString(":/qt/qml/Suzune/data/icons/") + bundled + ".svg") : QIcon();
+}
+
+// Monochrome tray icon. Installed, it comes from the icon theme by name, so the panel
+// recolours it to match. Run from the build dir, the bundled copy is drawn in the
+// palette's text colour instead.
+static QIcon trayIcon()
+{
+    if (QIcon::hasThemeIcon("suzune-symbolic")) return QIcon::fromTheme("suzune-symbolic");
+    QFile f(":/qt/qml/Suzune/data/icons/suzune-symbolic.svg");
+    if (!f.open(QIODevice::ReadOnly)) return QGuiApplication::windowIcon();
+    const QByteArray svg = f.readAll().replace("#232629", QGuiApplication::palette().windowText().color().name().toLatin1());
+    QIcon icon;
+    for (int s : {16, 22, 24, 32, 48, 64}) { // rendered at each size: crisp, not upscaled
+        QBuffer buf(const_cast<QByteArray *>(&svg));
+        QImageReader r(&buf, "svg");
+        r.setScaledSize(QSize(s, s));
+        if (const QImage img = r.read(); !img.isNull()) icon.addPixmap(QPixmap::fromImage(img));
+    }
+    if (icon.isNull()) return QGuiApplication::windowIcon(); // no SVG image plugin
+    return icon;
+}
+
+Shell::Shell(Controller *eq, QObject *parent) : QObject(parent), eq_(eq)
+{
+    icon_.setIcon(trayIcon());
+    menu_.addAction(QGuiApplication::windowIcon(), tr("Show Suzune Simpletune"), this, &Shell::showWindowRequested);
+    // A plain action whose icon + text show the state (sync() swaps them); click toggles.
+    enable_ = menu_.addAction(QString(), this, [this] { eq_->setEnabled(!eq_->enabled()); });
+    // Quick preset switch, pinned ones first. Rebuilt eagerly (not on aboutToShow):
+    // the KDE/GNOME tray renders menus over D-Bus and may never emit that signal.
+    presets_.setTitle(tr("Preset"));
+    presets_.setIcon(themed({"bookmarks", "starred", "favorite"}, "Star_Icon"));
+    menu_.addMenu(&presets_);
+    connect(eq_, &Controller::presetsChanged, this, &Shell::rebuildPresets);
+    connect(eq_, &Controller::stateChanged, this, &Shell::rebuildPresets);
+    rebuildPresets();
+    menu_.addSeparator();
+    menu_.addAction(themed({"application-exit", "system-log-out"}, nullptr), tr("Quit"), qApp, &QCoreApplication::quit);
+    icon_.setContextMenu(&menu_);
+    connect(&icon_, &QSystemTrayIcon::activated, this, [this](QSystemTrayIcon::ActivationReason r) {
+        if (r == QSystemTrayIcon::Trigger) emit toggleWindowRequested();
+    });
+    connect(eq_, &Controller::stateChanged, this, &Shell::sync);
+    sync();
+    icon_.setVisible(tray());
+}
+
+void Shell::rebuildPresets()
+{
+    const QStringList pinned = eq_->pinned();
+    QStringList rest = eq_->presets();
+    // stateChanged also fires on every slider step: only redo the menu when it would differ.
+    const QString key = pinned.join('\n') + '\t' + rest.join('\n') + '\t' + eq_->preset();
+    if (key == presetsKey_) return;
+    presetsKey_ = key;
+    presets_.clear();
+    for (const QString &p : pinned) rest.removeAll(p);
+    static const QIcon pin = themed({"window-pin", "pin", "emblem-favorite"}, "push_pin");
+    auto add = [this, &pinned](const QString &name) {
+        QAction *a = presets_.addAction(name, this, [this, name] { eq_->loadPreset(name); });
+        if (pinned.contains(name)) a->setIcon(pin);
+        a->setCheckable(true);
+        a->setChecked(name == eq_->preset());
+    };
+    for (const QString &p : pinned) add(p);
+    if (!pinned.isEmpty() && !rest.isEmpty()) presets_.addSeparator();
+    for (const QString &p : rest) add(p);
+}
+
+void Shell::sync()
+{
+    static const QIcon on = themed({"view-media-equalizer", "audio-volume-high", "multimedia-volume-control"}, "tune_fill");
+    static const QIcon off = themed({"audio-volume-muted", "media-playback-pause"}, "tune");
+    enable_->setIcon(eq_->enabled() ? on : off);
+    enable_->setText(eq_->enabled() ? tr("Equalizer: on") : tr("Equalizer: off"));
+    enable_->setToolTip(eq_->enabled() ? tr("Click to turn the equalizer off") : tr("Click to turn the equalizer on"));
+    icon_.setToolTip(QString("Suzune Simpletune\n%1 · %2%3")
+                         .arg(eq_->deviceLabel(), eq_->preset(), eq_->enabled() ? "" : tr(" (off)")));
+}
+
+bool Shell::autostart() const { return QFile::exists(autostartFile()); }
+
+void Shell::setAutostart(bool on)
+{
+    if (on == autostart()) return;
+    if (on) {
+        QDir().mkpath(QFileInfo(autostartFile()).path());
+        QFile f(autostartFile());
+        if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate)) return;
+        // Starts straight into the tray; quoted so paths with spaces work.
+        f.write(QString("[Desktop Entry]\nType=Application\nName=Suzune Simpletune\n"
+                        "Comment=Start the equalizer on login\nExec=\"%1\" --headless\nIcon=suzune\n"
+                        "Terminal=false\nX-GNOME-Autostart-enabled=true\n")
+                    .arg(QCoreApplication::applicationFilePath()).toUtf8());
+    } else {
+        QFile::remove(autostartFile());
+    }
+    emit changed();
+}
+
+bool Shell::tray() const { return QSettings().value("tray", true).toBool(); }
+
+void Shell::setTray(bool on)
+{
+    QSettings().setValue("tray", on);
+    icon_.setVisible(on);
+    emit changed();
+}
+
+bool Shell::visualizer() const { return QSettings().value("visualizer", true).toBool(); }
+
+void Shell::setVisualizer(bool on)
+{
+    QSettings().setValue("visualizer", on);
+    emit changed();
+}
+
+bool Shell::advanced() const { return QSettings().value("advanced", false).toBool(); }
+
+void Shell::setAdvanced(bool on)
+{
+    QSettings().setValue("advanced", on);
+    emit changed();
+}
+
+bool Shell::systemFont() const { return QSettings().value("systemFont", false).toBool(); }
+
+void Shell::setSystemFont(bool on)
+{
+    QSettings().setValue("systemFont", on);
+    emit changed();
+}
+
+QString Shell::systemFontFamily() const { return QFontDatabase::systemFont(QFontDatabase::GeneralFont).family(); }
+
+QVariantList Shell::techStack() const
+{
+    auto item = [](const QString &name, const QString &version) { return QVariantMap{{"name", name}, {"version", version}}; };
+    QVariantList l;
+    l << item("Qt", qVersion() == QString(QT_VERSION_STR) ? QString(qVersion())
+                                                           : tr("%1 (built with %2)").arg(qVersion(), QT_VERSION_STR));
+    l << item("Qt Quick Controls", tr("Material style"));
+    // PipeWire: ask the installed binary ("Linked with libpipewire X"); empty if absent.
+    QProcess pw;
+    pw.start("pipewire", {"--version"});
+    if (pw.waitForFinished(1500)) {
+        static const QRegularExpression ver(R"(Linked with libpipewire ([\d.]+))");
+        if (const auto m = ver.match(QString::fromUtf8(pw.readAllStandardOutput())); m.hasMatch())
+            l << item("PipeWire", m.captured(1));
+    }
+    l << item("libpulse", QString::fromLatin1(pa_get_library_version()));
+#if defined(__clang__)
+    const QString compiler = QString("Clang %1.%2").arg(__clang_major__).arg(__clang_minor__);
+#elif defined(__GNUC__)
+    const QString compiler = QString("GCC %1.%2").arg(__GNUC__).arg(__GNUC_MINOR__);
+#else
+    const QString compiler = tr("unknown compiler");
+#endif
+    l << item("C++", QString("C++%1 · %2").arg(__cplusplus / 100 % 100).arg(compiler));
+    l << item("CMake", SUZUNE_CMAKE_VERSION);
+    l << item(tr("System"), QSysInfo::prettyProductName() + " · " + QSysInfo::kernelType() + " " + QSysInfo::kernelVersion());
+    return l;
+}

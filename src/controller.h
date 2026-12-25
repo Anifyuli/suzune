@@ -1,0 +1,107 @@
+#pragma once
+#include "backend.h"
+#include <QObject>
+#include <QTimer>
+#include <QUrl>
+#include <QVariant>
+
+// Owns the EQ state. The output device is detected automatically (default
+// sink + its active port), and every physical output — internal speaker,
+// wired headphones/IEM, each Bluetooth device — keeps its own EQ state.
+class Controller : public QObject {
+    Q_OBJECT
+    Q_PROPERTY(bool enabled READ enabled WRITE setEnabled NOTIFY stateChanged)
+    Q_PROPERTY(QString preset READ preset NOTIFY stateChanged)
+    Q_PROPERTY(bool modified READ modified NOTIFY stateChanged)
+    Q_PROPERTY(QString deviceLabel READ deviceLabel NOTIFY stateChanged)
+    Q_PROPERTY(QString deviceKind READ deviceKind NOTIFY stateChanged)
+    Q_PROPERTY(QString backend READ backendName CONSTANT)
+    // bandsChanged fires only on structural changes (load/add/remove), so
+    // QML delegates are not rebuilt while a slider is being dragged.
+    Q_PROPERTY(QVariantList bands READ bands NOTIFY bandsChanged)
+    // Values (tone, preamp) notify on every change: controls show them, they do not
+    // move themselves (see FineDrag in Main.qml).
+    Q_PROPERTY(double preamp READ preamp WRITE setPreamp NOTIFY valuesChanged)
+    Q_PROPERTY(QStringList presets READ presets NOTIFY presetsChanged)
+    Q_PROPERTY(QStringList pinned READ pinned NOTIFY presetsChanged) // shown first, in pin order
+    Q_PROPERTY(QVariantMap tone READ tone NOTIFY valuesChanged)
+    Q_PROPERTY(double effectivePreamp READ effectivePreamp NOTIFY responseChanged)
+    Q_PROPERTY(QVariantList devices READ devices NOTIFY devicesChanged)
+    Q_PROPERTY(QString output READ output WRITE setOutput NOTIFY stateChanged) // "" = automatic
+    Q_PROPERTY(QString sink READ sink NOTIFY stateChanged)
+    // Every output seen so far with the preset it uses (EasyEffects-style autoload):
+    // {group, label, preset, modified, connected, current}; current first.
+    Q_PROPERTY(QVariantList devicePresets READ devicePresets NOTIFY devicePresetsChanged)
+
+public:
+    // live = false: CLI without a running instance; edits only the stored state.
+    explicit Controller(bool live, QObject *parent = nullptr);
+    ~Controller() override;
+
+    bool enabled() const { return enabled_; }
+    void setEnabled(bool on);
+    QString preset() const { return preset_; }
+    bool modified() const { return modified_; }
+    QString deviceLabel() const { return device_.value("label").toString(); }
+    QString deviceKind() const { return device_.value("kind").toString(); }
+    QString backendName() const { return backend_->name(); }
+    QVariantList bands() const;
+    double preamp() const { return cur_.preamp; }
+    void setPreamp(double db);
+    QStringList presets() const;
+    QVariantList devices() const { return devices_; }
+    const Preset &current() const { return cur_; }
+    QVariantMap tone() const;
+    double effectivePreamp() const;
+    QString output() const;
+    void setOutput(const QString &sink);
+    QString sink() const { return device_.value("sink").toString(); }
+    bool live() const { return live_; }
+
+    Q_INVOKABLE void setBand(int i, const QString &key, const QVariant &value);
+    Q_INVOKABLE void addBand(const QString &type = "PK", double freq = 1000, double gain = 0, double q = 1);
+    Q_INVOKABLE void removeBand(int i);
+    Q_INVOKABLE bool setTone(const QString &key, double value);
+    Q_INVOKABLE bool loadPreset(const QString &name);
+    Q_INVOKABLE bool savePreset(const QString &name);
+    Q_INVOKABLE bool deletePreset(const QString &name);
+    Q_INVOKABLE bool isBuiltin(const QString &name) const;
+    Q_INVOKABLE void setPinned(const QString &name, bool pinned);
+    QStringList pinned() const;
+    QVariantList devicePresets() const;
+    // Assign a preset to an output; it loads now if that output is in use, else when it shows up.
+    Q_INVOKABLE bool setDevicePreset(const QString &group, const QString &preset);
+    Q_INVOKABLE void forgetDevice(const QString &group); // not for the output in use
+    Q_INVOKABLE bool importFile(const QUrl &url);
+    Q_INVOKABLE bool exportFile(const QUrl &url) const;
+    Q_INVOKABLE QVariantList bandsNow() const { return bands(); } // live values, for painting
+    Q_INVOKABLE QVariantList response(int points, const QString &preset = {}) const; // dB, 20 Hz..20 kHz log-spaced; preset "" = current
+
+signals:
+    void stateChanged();
+    void bandsChanged();
+    void valuesChanged(); // tone/preamp; also follows bandsChanged
+    void devicePresetsChanged(); // only when the list would differ (not on every slider step)
+    void responseChanged();
+    void presetsChanged();
+    void devicesChanged();
+
+private:
+    void touched();
+    void saveState() const;
+    void poll();
+    void refreshDevices();
+    void setDevice(const QVariantMap &dev);
+    QVariantMap findDevice(const QString &sink) const;
+    QString wantedSink() const;
+    bool readPreset(const QString &name, Preset &out) const;
+
+    std::unique_ptr<Backend> backend_;
+    Preset cur_;
+    QString preset_ = "Flat";
+    QVariantMap device_; // key, sink, label, kind
+    bool live_, enabled_ = false, modified_ = false;
+    QVariantList devices_;
+    QVariantList devicePresetsSeen_; // last list QML was told about
+    QTimer debounce_, poll_;
+};

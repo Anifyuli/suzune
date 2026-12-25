@@ -1,0 +1,83 @@
+#include "../src/eq.h"
+#include <cassert>
+#include <cmath>
+#include <cstdio>
+
+static bool near(double a, double b, double eps = 0.05) { return std::fabs(a - b) < eps; }
+
+int main()
+{
+    // Real AutoEQ output style, plus EqualizerAPO aliases and an unsupported type.
+    const Preset p = parseAutoEq(
+        "Preamp: -6.2 dB\r\n"
+        "Filter 1: ON LSC Fc 105 Hz Gain 5.5 dB Q 0.70\n"
+        "Filter 2: ON PK Fc 2000 Hz Gain -3.0 dB Q 1.41\n"
+        "Filter 3: OFF PK Fc 3000 Hz Gain 9 dB Q 1\n"
+        "Filter 4: ON LP Fc 18000 Hz\n"
+        "Filter: ON HS Fc 10000 Hz Gain 2 dB Q 0.7\n");
+    assert(near(p.preamp, -6.2));
+    assert(p.bands.size() == 3);
+    assert(p.bands[0].type == "LSC" && near(p.bands[0].freq, 105) && near(p.bands[0].q, 0.7));
+    assert(p.bands[2].type == "HSC");
+
+    // Round trip.
+    const Preset r = parseAutoEq(toAutoEq(p));
+    assert(r.bands.size() == p.bands.size() && near(r.bands[1].gain, -3.0));
+
+    // Peaking: exact gain at its centre frequency.
+    assert(near(responseDb({0, {{"PK", 1000, 6, 1}}}, 1000), 6));
+    // Shelves: full gain far inside the shelf, ~0 far outside.
+    assert(near(responseDb({0, {{"LSC", 100, 6, 0.7}}}, 20), 6, 0.2));
+    assert(near(responseDb({0, {{"LSC", 100, 6, 0.7}}}, 10000), 0, 0.1));
+    assert(near(responseDb({0, {{"HSC", 5000, -4, 0.7}}}, 20000), -4, 0.3));
+    // Flat + preamp.
+    assert(near(responseDb({-3, {}}, 440), -3));
+
+    // Garbage input never yields bands, and values are clamped.
+    assert(parseAutoEq("hello\nFilter 1: ON PK Fc abc").bands.isEmpty());
+    assert(near(parseAutoEq("Filter 1: ON PK Fc 99999 Hz Gain 80 dB Q 0").bands[0].freq, 20000));
+
+    // Tone layer: survives a round trip, is clamped, ignores unknown keys.
+    Preset t;
+    assert(setToneValue(t, "bass_gain", 6) && setToneValue(t, "tilt", 9) && !setToneValue(t, "nope", 1));
+    assert(near(toneValue(t, "tilt"), 2) && near(toneValue(t, "bass_freq"), 105));
+    const Preset t2 = parseAutoEq(toAutoEq(t));
+    assert(near(toneValue(t2, "bass_gain"), 6) && t2.tone.size() == 2);
+    // Bass boost = low shelf: +6 dB deep bass, ~0 at 5 kHz (tilt off).
+    setToneValue(t, "tilt", 0);
+    assert(near(responseDb(effective(t), 20), 6, 0.3) && near(responseDb(effective(t), 5000), 0, 0.2));
+    // Tilt 1 dB/oct: ~10 dB between 20 Hz and 20 kHz.
+    Preset tl;
+    setToneValue(tl, "tilt", 1);
+    const double span = responseDb(effective(tl), 20000) - responseDb(effective(tl), 20);
+    assert(span > 8.5 && span < 10.5);
+    // toGraphic: a bass shelf moves the low sliders, keeps the curve close, leaves no bands.
+    const Preset shelf = parseAutoEq("Preamp: -6 dB\nFilter: ON LSC Fc 105 Hz Gain 6 dB Q 0.7");
+    const Preset gs = toGraphic(shelf);
+    assert(gs.bands.isEmpty() && near(gs.preamp, -6) && toneValue(gs, "g31") > 4 && near(toneValue(gs, "g4000"), 0, 0.5));
+    for (double f : {31.0, 125.0, 1000.0, 8000.0})
+        assert(near(responseDb(effective(gs), f), responseDb(effective(shelf), f), 0.6));
+    // fromPoints: the curve passes near each point (preamp aside) and the preamp prevents clipping.
+    const Preset fp = fromPoints({{60, 5.3}, {150, 4}, {400, 1.5}, {1000, 3}, {2400, 4.1}, {15000, 0}});
+    for (auto [f, db] : QList<QPair<double, double>>{{60, 5.3}, {400, 1.5}, {1000, 3}, {2400, 4.1}})
+        assert(near(responseDb(effective(fp), f) - fp.preamp, db, 0.8));
+    assert(fp.preamp <= -5);
+    // Graphic EQ: +6 dB at 1 kHz peaks there and leaves 31 Hz alone.
+    Preset g;
+    assert(setToneValue(g, "g1000", 6));
+    assert(near(responseDb(effective(g), 1000), 6, 0.2) && near(responseDb(effective(g), 31), 0, 0.3));
+    // Auto preamp cancels the peak; baked() drops the 0 dB tone filters.
+    setToneValue(t, "auto_preamp", 1);
+    assert(near(effective(t).preamp, -6, 0.2));
+    assert(baked(t).bands.size() == 1 && baked(t).tone.isEmpty());
+
+    // FFT: a sine on bin 37 peaks exactly there.
+    std::vector<std::complex<double>> x(1024);
+    for (size_t i = 0; i < x.size(); ++i) x[i] = std::sin(2 * M_PI * 37 * i / 1024.0);
+    fft(x);
+    size_t peak = 1;
+    for (size_t k = 1; k < 512; ++k) if (std::abs(x[k]) > std::abs(x[peak])) peak = k;
+    assert(peak == 37 && near(std::abs(x[37]), 512, 1e-6));
+
+    std::puts("eq_test: ok");
+}

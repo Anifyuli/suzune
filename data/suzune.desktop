@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Suzune Simpletune
+GenericName=Equalizer
+Comment=Simple parametric EQ for your audio output
+Exec=suzune
+Icon=suzune
+Terminal=false
+Categories=AudioVideo;Audio;Mixer;Qt;
+Keywords=equalizer;eq;audio;autoeq;pipewire;pulseaudio;
+StartupWMClass=suzune

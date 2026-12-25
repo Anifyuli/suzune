@@ -1,0 +1,96 @@
+#include "spectrum.h"
+#include "eq.h"
+#include <pulse/simple.h>
+#include <algorithm>
+#include <chrono>
+#include <cmath>
+
+using namespace std::chrono_literals;
+
+Spectrum::Spectrum(QObject *parent) : QObject(parent)
+{
+    timer_.setInterval(33); // ~30 fps
+    connect(&timer_, &QTimer::timeout, this, &Spectrum::tick);
+    worker_ = std::thread(&Spectrum::capture, this);
+}
+
+Spectrum::~Spectrum()
+{
+    quit_ = true;
+    worker_.join();
+}
+
+void Spectrum::setActive(bool on)
+{
+    if (on == active_) return;
+    active_ = on;
+    running_ = on; // no capture while hidden: saves CPU and lets the sink suspend
+    if (on) timer_.start(); // when off, tick() lets the bars fall, then stops
+    emit activeChanged();
+}
+
+void Spectrum::setSink(const QString &sink)
+{
+    std::lock_guard l(m_);
+    const std::string src = sink.toStdString() + ".monitor";
+    if (src == source_) return;
+    source_ = src;
+    reconnect_ = true;
+}
+
+void Spectrum::capture()
+{
+    const pa_sample_spec ss{PA_SAMPLE_FLOAT32LE, kRate, 1};
+    constexpr uint32_t hop = 512;
+    const pa_buffer_attr attr{uint32_t(-1), uint32_t(-1), uint32_t(-1), uint32_t(-1), hop * sizeof(float)};
+    while (!quit_) {
+        std::string src;
+        {
+            std::lock_guard l(m_);
+            src = source_;
+            reconnect_ = false;
+        }
+        if (!running_ || src.empty()) { std::this_thread::sleep_for(100ms); continue; }
+        int err = 0;
+        pa_simple *s = pa_simple_new(nullptr, "Suzune Simpletune", PA_STREAM_RECORD, src.c_str(),
+                                     "Spectrum", &ss, nullptr, &attr, &err);
+        if (!s) { std::this_thread::sleep_for(1s); continue; }
+        float buf[hop];
+        while (!quit_ && running_ && !reconnect_ && pa_simple_read(s, buf, sizeof buf, &err) >= 0) {
+            std::lock_guard l(m_);
+            for (float v : buf) { ring_[pos_] = v; pos_ = (pos_ + 1) % kSize; }
+        }
+        pa_simple_free(s);
+    }
+}
+
+void Spectrum::tick()
+{
+    std::vector<std::complex<double>> x(kSize);
+    if (active_) {
+        std::lock_guard l(m_);
+        for (int i = 0; i < kSize; ++i) {
+            const double hann = 0.5 - 0.5 * std::cos(2 * M_PI * i / (kSize - 1));
+            x[i] = ring_[(pos_ + i) % kSize] * hann;
+        }
+    }
+    fft(x);
+
+    bool any = false;
+    const double binHz = double(kRate) / kSize, lo = 30, hi = 16000;
+    for (int b = 0; b < kBars; ++b) {
+        const double f0 = lo * std::pow(hi / lo, double(b) / kBars);
+        const double f1 = lo * std::pow(hi / lo, double(b + 1) / kBars);
+        const int k0 = std::max(1, int(f0 / binHz));
+        const int k1 = std::max(k0 + 1, int(f1 / binHz));
+        double mag = 0;
+        for (int k = k0; k < k1 && k < kSize / 2; ++k) mag = std::max(mag, std::abs(x[k]));
+        const double db = 20 * std::log10(mag * 4 / kSize + 1e-9); // hann gain 0.5, one-sided x2
+        const double v = std::clamp((db + 70) / 70, 0.0, 1.0);    // -70..0 dBFS -> 0..1
+        double &bar = bars_[b];
+        bar = v > bar ? bar * 0.3 + v * 0.7 : std::max(v, bar - 0.025); // fast attack, gravity fall
+        any = any || bar > 0.001;
+    }
+    emit barsChanged();
+    if (!active_ && !any) timer_.stop();
+}

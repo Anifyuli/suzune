@@ -1,0 +1,459 @@
+#include "controller.h"
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QSettings>
+#include <QStandardPaths>
+#include <algorithm>
+#include <array>
+#include <cmath>
+
+// Read-only starter presets: dB at 60, 150, 400, 1k, 2.4k and 15k Hz (Spotify-style
+// 6-point curves), spread over the 10-band graphic EQ by fromPoints() so the
+// sliders show them. Names stay stable: devices remember presets by name.
+static const double kPointHz[6] = {60, 150, 400, 1000, 2400, 15000};
+static const QList<QPair<QString, std::array<double, 6>>> kBuiltins = {
+    {"Flat", {0, 0, 0, 0, 0, 0}},
+    {"Acoustic", {3.9, 3.2, 1.7, 1.4, 2.9, 1.7}},
+    {"Bass Booster", {3.5, 2.9, 1.1, 0, 0, 0}},
+    {"Bass Reducer", {-3.4, -2.8, -1, 0, 0, 0}},
+    {"Classical", {3.1, 2.4, -1.2, -1.2, 0, 3.1}},
+    {"Dance", {5.3, 4, 1.5, 3, 4.1, 0}},
+    {"Deep", {2.9, 1.4, 2.3, 2, 1.2, -1.6}},
+    {"Electronic", {3.1, 1, -1.6, 1.8, 0.7, 3.9}},
+    {"Hip-Hop", {3.5, 1.2, -0.8, -0.8, 1.2, 2.4}},
+    {"Jazz", {2.4, 1.2, -1.2, -1.2, 0, 3.1}},
+    {"Latin", {2.4, 0, -1.2, -1.2, -1.2, 3.6}},
+    {"Loudness", {3.3, 0, -1.5, 0, -0.8, 0.9}},
+    {"Lounge", {-1.2, -0.4, 3.3, 2, 0, 0.9}},
+    {"Piano", {1.6, 0, 2.4, 1.2, 2.9, 2.9}},
+    {"Pop", {-0.8, 0, 3.3, 3.3, 1.6, -1.2}},
+    {"R&B", {5.6, 4.5, -1.7, -1.2, 1.8, 3.1}},
+    {"Rock", {3.3, 2.4, -0.4, -0.8, 0.5, 3.6}},
+    {"Small Speakers", {3.5, 2.9, 1.1, 0, -1, -3.4}},
+    {"Spoken Word", {-0.4, 0, 2.8, 3.7, 3.9, 0}},
+    {"Treble Booster", {0, 0, 0, 1.1, 2, 4.4}},
+    {"Treble Reducer", {0, 0, 0, -1, -1.9, -4.3}},
+    {"Vocal Booster", {-2.3, -2.3, 3.1, 3.1, 2.4, -1.2}},
+};
+
+static Preset builtin(const std::array<double, 6> &db)
+{
+    QList<QPair<double, double>> pts;
+    for (int i = 0; i < 6; ++i) pts << qMakePair(kPointHz[i], db[i]);
+    return fromPoints(pts);
+}
+
+static const QStringList kTypes{"PK", "LSC", "HSC"};
+
+static QString presetDir()
+{
+    return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + "/presets";
+}
+
+static QString groupOf(const QVariantMap &dev)
+{
+    return "devices/" + dev.value("key").toString().replace('/', '_');
+}
+
+Controller::Controller(bool live, QObject *parent)
+    : QObject(parent), backend_(makeBackend()), live_(live)
+{
+    connect(this, &Controller::bandsChanged, this, &Controller::valuesChanged); // a load/add/remove changes values too
+    // stateChanged fires on every tweak; the per-output list (a Repeater of combo
+    // boxes in Settings) is only re-sent when it actually changed.
+    connect(this, &Controller::stateChanged, this, [this] {
+        QVariantList now = devicePresets();
+        if (now != devicePresetsSeen_) { devicePresetsSeen_ = std::move(now); emit devicePresetsChanged(); }
+    });
+    QDir().mkpath(presetDir());
+    refreshDevices();
+    QVariantMap dev = findDevice(wantedSink());
+    if (dev.isEmpty() && !devices_.isEmpty()) dev = devices_.first().toMap(); // stale suzune_eq default
+    if (!dev.isEmpty()) setDevice(dev);
+
+    if (!live_) {
+        enabled_ = QSettings().value("enabled").toBool();
+        return;
+    }
+
+    debounce_.setSingleShot(true);
+    debounce_.setInterval(60);
+    connect(&debounce_, &QTimer::timeout, this, [this] { if (enabled_) backend_->update(effective(cur_)); });
+
+    // Follow outputs like EasyEffects does: default sink changes, headphones
+    // plugged into the jack (port change), Bluetooth devices coming and going.
+    poll_.setInterval(1500);
+    connect(&poll_, &QTimer::timeout, this, &Controller::poll);
+    poll_.start();
+
+    if (QSettings().value("enabled").toBool()) setEnabled(true);
+}
+
+Controller::~Controller() = default; // backend dtor restores the default sink
+
+void Controller::refreshDevices()
+{
+    QVariantList l;
+    const auto sinks = QJsonDocument::fromJson(run("pactl", {"-f", "json", "list", "sinks"}).toUtf8()).array();
+    for (const auto &v : sinks) {
+        const auto o = v.toObject();
+        const QString name = o["name"].toString();
+        if (name == kSink) continue;
+        const auto props = o["properties"].toObject();
+        const auto ports = o["ports"].toArray();
+        const QString active = o["active_port"].toString();
+        QString portDesc, portType;
+        for (const auto &p : ports)
+            if (p.toObject()["name"].toString() == active) {
+                portDesc = p.toObject()["description"].toString();
+                portType = p.toObject()["type"].toString();
+            }
+        const bool bt = props["device.bus"].toString() == "bluetooth" || props["device.api"].toString() == "bluez5";
+        const QString desc = o["description"].toString();
+
+        QString kind = "Output";
+        if (bt) kind = "Bluetooth";
+        else if (!portType.isEmpty() && portType != "Unknown") kind = portType; // Speaker, Headphones, HDMI...
+        else if (props["device.bus"].toString() == "usb") kind = "USB";
+
+        const QString label = (!bt && ports.size() > 1 && !portDesc.isEmpty()) ? portDesc + " — " + desc : desc;
+        l << QVariantMap{{"key", active.isEmpty() ? name : name + "#" + active},
+                         {"sink", name}, {"label", label}, {"kind", kind}};
+    }
+    if (l != devices_) {
+        devices_ = l;
+        emit devicesChanged();
+    }
+}
+
+QString Controller::wantedSink() const
+{
+    const QString chosen = QSettings().value("output").toString(); // manual choice in Settings
+    if (!chosen.isEmpty() && !findDevice(chosen).isEmpty()) return chosen;
+    const QString sink = run("pactl", {"get-default-sink"});
+    if (sink.isEmpty() || sink == kSink) return device_.value("sink").toString(); // EQ on: we are the default
+    return sink;
+}
+
+void Controller::setOutput(const QString &sink)
+{
+    QSettings().setValue("output", sink);
+    emit stateChanged();
+    if (live_) poll();
+    else if (QVariantMap dev = findDevice(wantedSink()); !dev.isEmpty() && dev["key"] != device_["key"]) setDevice(dev);
+}
+
+QString Controller::output() const { return QSettings().value("output").toString(); }
+
+QVariantMap Controller::findDevice(const QString &sink) const
+{
+    for (const auto &d : devices_)
+        if (d.toMap()["sink"] == sink) return d.toMap();
+    return {};
+}
+
+void Controller::poll()
+{
+    refreshDevices();
+    QVariantMap dev = findDevice(wantedSink());
+    if (dev.isEmpty()) {
+        // Our output vanished (Bluetooth off, USB DAC unplugged): step aside and
+        // take whatever output the session manager falls back to.
+        backend_->stop();
+        device_.clear();
+        refreshDevices();
+        dev = findDevice(run("pactl", {"get-default-sink"}));
+        if (dev.isEmpty() && !devices_.isEmpty()) dev = devices_.first().toMap();
+        if (dev.isEmpty()) { emit stateChanged(); return; }
+    }
+    if (dev["key"] != device_["key"]) setDevice(dev);
+}
+
+void Controller::setDevice(const QVariantMap &dev)
+{
+    const bool sinkChanged = dev["sink"] != device_["sink"];
+    device_ = dev;
+    QSettings s;
+    s.beginGroup(groupOf(dev));
+    if (s.contains("state")) {
+        cur_ = parseAutoEq(s.value("state").toString());
+        preset_ = s.value("preset", "Flat").toString();
+        modified_ = s.value("modified").toBool();
+    } else {
+        cur_ = {};
+        preset_ = "Flat";
+        modified_ = false;
+    }
+    s.endGroup();
+    saveState(); // also records the device label
+
+    emit bandsChanged();
+    emit responseChanged();
+    emit stateChanged();
+    if (live_ && enabled_) {
+        if (sinkChanged) enabled_ = backend_->start(effective(cur_), dev["sink"].toString());
+        else debounce_.start(); // same sink, other port (jack): just swap filters
+    }
+}
+
+void Controller::saveState() const
+{
+    if (device_.isEmpty()) return;
+    QSettings s;
+    s.beginGroup(groupOf(device_));
+    s.setValue("label", device_["label"]);
+    s.setValue("state", toAutoEq(cur_));
+    s.setValue("preset", preset_);
+    s.setValue("modified", modified_);
+}
+
+QVariantList Controller::devicePresets() const
+{
+    const QString currentGroup = device_.isEmpty() ? QString() : groupOf(device_).mid(8); // drop "devices/"
+    QStringList connected;
+    for (const auto &d : devices_) connected << groupOf(d.toMap()).mid(8);
+    QSettings s;
+    s.beginGroup("devices");
+    QVariantList now, on, off;
+    for (const QString &g : s.childGroups()) {
+        const QVariantMap e{{"group", g},
+                            {"label", s.value(g + "/label", g).toString()},
+                            {"preset", s.value(g + "/preset", "Flat").toString()},
+                            {"modified", s.value(g + "/modified").toBool()},
+                            {"connected", connected.contains(g)},
+                            {"current", g == currentGroup}};
+        (g == currentGroup ? now : connected.contains(g) ? on : off) << e;
+    }
+    return now + on + off;
+}
+
+bool Controller::setDevicePreset(const QString &group, const QString &name)
+{
+    if (!device_.isEmpty() && group == groupOf(device_).mid(8)) return loadPreset(name);
+    Preset p;
+    if (group.isEmpty() || group.contains('/') || !readPreset(name, p)) return false;
+    QSettings s;
+    s.beginGroup("devices/" + group);
+    s.setValue("state", toAutoEq(p));
+    s.setValue("preset", name);
+    s.setValue("modified", false);
+    s.endGroup();
+    emit stateChanged();
+    return true;
+}
+
+void Controller::forgetDevice(const QString &group)
+{
+    if (group.isEmpty() || group.contains('/') || (!device_.isEmpty() && group == groupOf(device_).mid(8))) return;
+    QSettings().remove("devices/" + group);
+    emit stateChanged();
+}
+
+void Controller::setEnabled(bool on)
+{
+    if (on == enabled_) return;
+    if (!live_) enabled_ = on;
+    else if (on) enabled_ = !device_.isEmpty() && backend_->start(effective(cur_), device_["sink"].toString());
+    else { backend_->stop(); enabled_ = false; }
+    QSettings().setValue("enabled", enabled_);
+    emit stateChanged();
+}
+
+QVariantList Controller::bands() const
+{
+    QVariantList l;
+    for (const Band &b : cur_.bands)
+        l << QVariantMap{{"type", b.type}, {"freq", b.freq}, {"gain", b.gain}, {"q", b.q}};
+    return l;
+}
+
+void Controller::setPreamp(double db)
+{
+    cur_.preamp = std::clamp(db, -30.0, 30.0);
+    touched();
+}
+
+void Controller::setBand(int i, const QString &key, const QVariant &v)
+{
+    if (i < 0 || i >= cur_.bands.size()) return;
+    Band &b = cur_.bands[i];
+    if (key == "type") {
+        if (!kTypes.contains(v.toString())) return;
+        b.type = v.toString();
+    }
+    else if (key == "freq") b.freq = std::clamp(v.toDouble(), 20.0, 20000.0);
+    else if (key == "gain") b.gain = std::clamp(v.toDouble(), -30.0, 30.0);
+    else if (key == "q") b.q = std::clamp(v.toDouble(), 0.1, 10.0);
+    else return;
+    if (key != "gain") emit bandsChanged(); // gain is slider-driven: don't rebuild delegates mid-drag
+    touched();
+}
+
+void Controller::addBand(const QString &type, double freq, double gain, double q)
+{
+    if (!kTypes.contains(type)) return;
+    cur_.bands << Band{type, std::clamp(freq, 20.0, 20000.0), std::clamp(gain, -30.0, 30.0), std::clamp(q, 0.1, 10.0)};
+    emit bandsChanged();
+    touched();
+}
+
+void Controller::removeBand(int i)
+{
+    if (i < 0 || i >= cur_.bands.size()) return;
+    cur_.bands.removeAt(i);
+    emit bandsChanged();
+    touched();
+}
+
+QVariantMap Controller::tone() const
+{
+    QVariantMap m;
+    for (const QString &k : toneKeys()) m[k] = toneValue(cur_, k);
+    return m;
+}
+
+bool Controller::setTone(const QString &key, double value)
+{
+    if (!setToneValue(cur_, key, value)) return false;
+    if (key == "auto_preamp") emit bandsChanged(); // preamp slider enable state
+    touched();
+    return true;
+}
+
+double Controller::effectivePreamp() const { return effective(cur_).preamp; }
+
+void Controller::touched()
+{
+    emit valuesChanged();
+    modified_ = true;
+    saveState();
+    emit responseChanged();
+    emit stateChanged();
+    if (live_) debounce_.start();
+}
+
+bool Controller::isBuiltin(const QString &name) const
+{
+    return std::any_of(kBuiltins.begin(), kBuiltins.end(), [&](auto &b) { return b.first == name; });
+}
+
+QStringList Controller::presets() const
+{
+    QStringList l;
+    for (const auto &b : kBuiltins) l << b.first;
+    for (const QString &f : QDir(presetDir()).entryList({"*.txt"}, QDir::Files, QDir::Name | QDir::IgnoreCase))
+        if (!isBuiltin(f.chopped(4))) l << f.chopped(4);
+    return l;
+}
+
+bool Controller::readPreset(const QString &name, Preset &out) const
+{
+    for (const auto &b : kBuiltins)
+        if (b.first == name) {
+            static QHash<QString, Preset> fitted; // the slider fit is costly; built-ins never change
+            if (!fitted.contains(name)) fitted.insert(name, builtin(b.second));
+            out = fitted.value(name);
+            return true;
+        }
+    if (name.contains('/')) return false;
+    QFile f(presetDir() + "/" + name + ".txt");
+    if (!f.open(QIODevice::ReadOnly)) return false;
+    out = parseAutoEq(QString::fromUtf8(f.readAll()));
+    return true;
+}
+
+bool Controller::loadPreset(const QString &name)
+{
+    Preset p;
+    if (!readPreset(name, p)) return false;
+    cur_ = p;
+    preset_ = name;
+    modified_ = false;
+    saveState();
+    emit bandsChanged();
+    emit responseChanged();
+    emit stateChanged();
+    if (live_) debounce_.start();
+    return true;
+}
+
+bool Controller::savePreset(const QString &raw)
+{
+    const QString name = raw.trimmed();
+    if (name.isEmpty() || name.contains('/') || name.startsWith('.') || isBuiltin(name)) return false;
+    QFile f(presetDir() + "/" + name + ".txt");
+    if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate)) return false;
+    f.write(toAutoEq(cur_).toUtf8());
+    preset_ = name;
+    modified_ = false;
+    saveState();
+    emit presetsChanged();
+    emit stateChanged();
+    return true;
+}
+
+QStringList Controller::pinned() const
+{
+    QStringList l = QSettings().value("pinned").toStringList();
+    const QStringList all = presets();
+    l.removeIf([&](const QString &n) { return !all.contains(n); }); // deleted meanwhile
+    return l;
+}
+
+void Controller::setPinned(const QString &name, bool on)
+{
+    QStringList l = QSettings().value("pinned").toStringList();
+    l.removeAll(name);
+    if (on) l << name;
+    QSettings().setValue("pinned", l);
+    emit presetsChanged();
+}
+
+bool Controller::deletePreset(const QString &name)
+{
+    if (isBuiltin(name) || name.contains('/') || !QFile::remove(presetDir() + "/" + name + ".txt"))
+        return false;
+    setPinned(name, false); // also emits presetsChanged
+    if (preset_ == name) { // keep the sound, just detach it from the deleted preset
+        modified_ = true;
+        saveState();
+        emit stateChanged();
+    }
+    return true;
+}
+
+bool Controller::importFile(const QUrl &url)
+{
+    QFile f(url.toLocalFile());
+    if (!f.open(QIODevice::ReadOnly)) return false;
+    const Preset p = parseAutoEq(QString::fromUtf8(f.read(1 << 20)));
+    if (p.bands.isEmpty()) return false;
+    QString name = QFileInfo(f).completeBaseName().remove(" ParametricEQ").trimmed();
+    if (isBuiltin(name)) name += " (AutoEQ)";
+    cur_ = p;
+    emit bandsChanged();
+    touched();
+    return savePreset(name);
+}
+
+bool Controller::exportFile(const QUrl &url) const
+{
+    QFile f(url.toLocalFile());
+    if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate)) return false;
+    return f.write(toAutoEq(baked(cur_)).toUtf8()) > 0; // tone baked in, works in any EQ app
+}
+
+QVariantList Controller::response(int points, const QString &preset) const
+{
+    Preset eff;
+    if (preset.isEmpty()) eff = effective(cur_);
+    else if (!readPreset(preset, eff)) return {};
+    QVariantList l;
+    for (int i = 0; i < points; ++i)
+        l << responseDb(eff, 20 * std::pow(1000.0, double(i) / std::max(1, points - 1)));
+    return l;
+}

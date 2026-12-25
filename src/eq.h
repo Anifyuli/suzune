@@ -1,0 +1,53 @@
+#pragma once
+#include <QList>
+#include <QMap>
+#include <QString>
+#include <QStringList>
+#include <complex>
+#include <vector>
+
+// AutoEQ filter types: PK (peaking), LSC (low shelf), HSC (high shelf).
+struct Band {
+    QString type = "PK";
+    double freq = 1000, gain = 0, q = 1;
+};
+
+struct Preset {
+    double preamp = 0;
+    QList<Band> bands;
+    // AutoEQ-style tone layer on top of the bands; only non-default values stored.
+    // Keys: bass_gain bass_freq bass_q treble_gain treble_freq treble_q tilt auto_preamp,
+    // plus the graphic EQ g31 g62 g125 g250 g500 g1000 g2000 g4000 g8000 g16000 (dB)
+    QMap<QString, double> tone;
+};
+
+QStringList toneKeys();
+double toneValue(const Preset &p, const QString &key);
+bool setToneValue(Preset &p, const QString &key, double v); // clamps; false if unknown key
+
+// Bands + tone filters + (auto) preamp, ready for DSP. The tone filters are
+// always present (maybe at 0 dB) so the filter graph shape never changes.
+Preset effective(const Preset &p);
+// effective() with 0 dB filters dropped and no tone: plain AutoEQ for other apps.
+Preset baked(const Preset &p);
+// Same curve (bands + tone) re-expressed on the 10-band graphic EQ, so the sliders show it.
+// Keeps the preamp; approximate (octave peaks can't copy every shape exactly).
+Preset toGraphic(const Preset &p);
+// Graphic-EQ preset that follows a few (Hz, dB) points, interpolated on a log-frequency
+// axis and held flat past the ends. Preamp cancels the highest boost.
+Preset fromPoints(const QList<QPair<double, double>> &points);
+
+// AutoEQ / EqualizerAPO "ParametricEQ.txt" format. The tone layer is kept in a
+// "# suzune key=value ..." comment line, which other EQ apps ignore.
+Preset parseAutoEq(const QString &text);
+QString toAutoEq(const Preset &p);
+
+// RBJ cookbook biquad, normalized (a0 = 1). Same math PipeWire's bq_* use.
+struct Coefs { double b0, b1, b2, a1, a2; };
+Coefs design(const Band &b, double fs);
+
+double responseDb(const Preset &p, double freq, double fs = 48000);
+QString pwLabel(const QString &type); // PK -> bq_peaking, ...
+
+// In-place iterative radix-2 FFT; size must be a power of two.
+void fft(std::vector<std::complex<double>> &a);
