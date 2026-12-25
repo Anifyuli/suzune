@@ -18,7 +18,6 @@ BuildRequires:  desktop-file-utils
 BuildRequires:  hicolor-icon-theme
 
 Requires:       /usr/bin/pactl
-Requires:       hicolor-icon-theme
 Recommends:     /usr/bin/pw-cli
 %if 0%{?suse_version}
 Requires:       qt6-declarative-imports
@@ -26,6 +25,7 @@ Requires:       libQt6Svg6
 %else
 Requires:       qt6-qtdeclarative
 Requires:       qt6-qtsvg
+Requires:       hicolor-icon-theme
 %endif
 
 %description
@@ -37,7 +37,7 @@ device. It uses a PipeWire filter-chain, with a PulseAudio fallback.
 %autosetup -n %{name}-%{version}
 
 %build
-%cmake -DCMAKE_BUILD_TYPE=Release
+%cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_SKIP_INSTALL_RPATH=ON
 %cmake_build
 
 %install

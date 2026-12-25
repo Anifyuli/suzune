@@ -1,0 +1,3 @@
+# openSUSE (OBS): Qt loads the SVG image plugin at run time, so rpm can't see that
+# the app needs libQt6Svg6: the explicit Requires is on purpose.
+addFilter("explicit-lib-dependency libQt6Svg6")
