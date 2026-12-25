@@ -1,6 +1,6 @@
 Name:           suzune
 Version:        0.1
-Release:        1%{?dist}
+Release:        1%{?snap}%{?dist}
 Summary:        Simple output equalizer for PipeWire and PulseAudio
 # Code GPL-3.0-or-later; bundled Material icons Apache-2.0; bundled Roboto font OFL-1.1
 License:        GPL-3.0-or-later AND Apache-2.0 AND OFL-1.1
