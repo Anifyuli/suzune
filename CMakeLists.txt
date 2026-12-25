@@ -14,7 +14,7 @@ qt_add_executable(suzune
     src/main.cpp src/cli.cpp src/controller.cpp src/backend.cpp src/eq.cpp src/shell.cpp src/spectrum.cpp src/streams.cpp)
 file(GLOB ICONS RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} data/icons/*.svg)
 qt_add_qml_module(suzune URI Suzune QML_FILES Main.qml
-    RESOURCES data/suzune.svg data/fonts/Roboto.ttf ${ICONS})
+    RESOURCES data/suzune.svg data/fonts/Roboto.ttf CHANGELOG.md ${ICONS})
 include(GNUInstallDirs)
 # Soft-clip LADSPA plugin, loaded by the PipeWire filter-chain. The app finds it next to
 # itself (build dir) or at this path relative to its own (install, AppImage).

@@ -125,6 +125,7 @@ ApplicationWindow {
                         qsTr("Thy sound, most finely tuned"),
                         qsTr("For thine ears of discerning taste"),
                         qsTr("To each apparatus, a most agreeable voice"),
+                        qsTr("Each note attended with the utmost care"),
                         qsTr("Treble most splendid, bass most profound, I daresay")
                     ]
                     property int index: 0
@@ -380,18 +381,22 @@ ApplicationWindow {
                     required property string modelData
                     required property int index
                     readonly property bool on: seg.current === index
-                    readonly property color fill: on ? win.m3.secondaryContainer
-                                                     : hovered ? win.alpha(win.m3.surfaceInk, 0.08) : "transparent"
+                    // Opaque colour + layer opacity: the three shapes below overlap, and a
+                    // translucent colour would double up where they do (a darker square on hover).
+                    readonly property color fill: on ? win.m3.secondaryContainer : win.m3.surfaceInk
+                    readonly property real fillOpacity: on ? 1 : hovered ? 0.08 : 0
                     implicitHeight: 40
                     implicitWidth: Math.max(108, segRow.implicitWidth + 32)
                     onClicked: seg.picked(index)
                     background: Item {
                         // Pill fill, squared off on the inner edges.
+                        opacity: segBtn.fillOpacity
+                        layer.enabled: opacity > 0 && opacity < 1
                         Rectangle { anchors.fill: parent; radius: 20; color: segBtn.fill }
                         Rectangle { visible: segBtn.index > 0; width: parent.width / 2; height: parent.height; color: segBtn.fill }
                         Rectangle { visible: segBtn.index < seg.options.length - 1; x: parent.width / 2; width: parent.width / 2; height: parent.height; color: segBtn.fill }
-                        Rectangle { visible: segBtn.index > 0; width: 1; height: parent.height; color: win.m3.outline }
                     }
+                    Rectangle { visible: segBtn.index > 0; width: 1; height: parent.height; color: win.m3.outline } // divider, outside the fill's opacity
                     contentItem: Item {
                         Row {
                             id: segRow
@@ -1758,46 +1763,49 @@ ApplicationWindow {
                 Label {
                     Layout.alignment: Qt.AlignHCenter
                     Layout.topMargin: 4
-                    Layout.bottomMargin: 8
                     text: qsTr("Developed by <b>%1</b>").arg("Anifyuli")
                     textFormat: Text.StyledText
                     font.pixelSize: 14
                 }
-            }
-        }
-
-        SectionLabel { text: qsTr("Tech stack") }
-        Card {
-            GridLayout {
-                anchors.left: parent.left
-                anchors.right: parent.right
-                columns: 2
-                columnSpacing: 24
-                rowSpacing: 10
-                Repeater {
-                    model: shell.techStack
-                    delegate: Label {
-                        required property var modelData
-                        required property int index
-                        Layout.row: index
-                        Layout.column: 0
-                        text: modelData.name
-                        font.pixelSize: 14
-                        font.weight: Font.Medium
+                Label { // just the two that matter; the full list is "Copy" under System
+                    readonly property var v: {
+                        const m = {}
+                        for (const i of shell.techStack) m[i.name] = i.version
+                        return m
                     }
+                    Layout.alignment: Qt.AlignHCenter
+                    Layout.bottomMargin: 8
+                    text: v.PipeWire ? qsTr("Built with Qt %1 and PipeWire %2").arg(v.Qt).arg(v.PipeWire)
+                                     : qsTr("Built with Qt %1").arg(v.Qt)
+                    color: win.m3.surfaceVariantInk
+                    font.pixelSize: 12
                 }
-                Repeater {
-                    model: shell.techStack
-                    delegate: Label {
-                        required property var modelData
-                        required property int index
-                        Layout.row: index
-                        Layout.column: 1
-                        Layout.fillWidth: true
-                        text: modelData.version
-                        color: win.m3.surfaceVariantInk
-                        font.pixelSize: 14
-                        wrapMode: Text.WordWrap
+                RowLayout {
+                    Layout.alignment: Qt.AlignHCenter
+                    Layout.bottomMargin: 8
+                    spacing: 8
+                    Button {
+                        text: qsTr("What's new")
+                        icon.source: "data/icons/info.svg"
+                        icon.width: 18; icon.height: 18
+                        icon.color: win.m3.secondaryContainerInk
+                        Material.background: win.m3.secondaryContainer
+                        Material.foreground: win.m3.secondaryContainerInk
+                        Material.elevation: 0
+                        onClicked: changelogDialog.open()
+                    }
+                    Button {
+                        text: qsTr("GitHub")
+                        icon.source: "data/icons/github.svg"
+                        icon.width: 18; icon.height: 18
+                        icon.color: win.m3.secondaryContainerInk
+                        Material.background: win.m3.secondaryContainer
+                        Material.foreground: win.m3.secondaryContainerInk
+                        Material.elevation: 0
+                        onClicked: Qt.openUrlExternally("https://github.com/Anifyuli/suzune")
+                        ToolTip.visible: hovered
+                        ToolTip.delay: 600
+                        ToolTip.text: "github.com/Anifyuli/suzune"
                     }
                 }
             }
@@ -1811,6 +1819,21 @@ ApplicationWindow {
                 SettingRow { title: qsTr("Audio server"); subtitle: eq.backend }
                 SettingRow { title: qsTr("Output in use"); subtitle: eq.deviceLabel || qsTr("None") }
                 SettingRow { title: qsTr("Command line"); subtitle: qsTr("Run \"suzune help\" for presets, tone and device control from a terminal.") }
+                SettingRow {
+                    title: qsTr("Technical details")
+                    subtitle: qsTr("Versions of Qt, PipeWire, the compiler and your system, to paste into a bug report.")
+                    Button {
+                        text: qsTr("Copy")
+                        Material.background: win.m3.secondaryContainer
+                        Material.foreground: win.m3.secondaryContainerInk
+                        Material.elevation: 0
+                        onClicked: {
+                            shell.copyText(["Suzune Simpletune " + Qt.application.version, "Audio server: " + eq.backend]
+                                           .concat(shell.techStack.map(i => i.name + ": " + i.version)).join("\n"))
+                            win.toast(qsTr("Technical details copied"))
+                        }
+                    }
+                }
             }
         }
 
@@ -1900,6 +1923,29 @@ ApplicationWindow {
             }
         }
         onAccepted: { if (seenBox.checked) hints.importHelpSeen = true; importDialog.open() }
+    }
+
+    Dialog {
+        id: changelogDialog
+        title: qsTr("What's new")
+        anchors.centerIn: parent
+        modal: true
+        width: Math.min(560, win.width - 48)
+        height: Math.min(560, win.height - 48)
+        standardButtons: Dialog.Close
+        ScrollView {
+            anchors.fill: parent
+            clip: true
+            Label {
+                width: changelogDialog.availableWidth - 12
+                // The first heading repeats the dialog title: drop it.
+                text: shell.changelog().replace(/^# .*\n+/, "")
+                textFormat: Text.MarkdownText
+                wrapMode: Text.WordWrap
+                color: win.m3.surfaceInk
+                onLinkActivated: (url) => Qt.openUrlExternally(url)
+            }
+        }
     }
 
     Dialog {

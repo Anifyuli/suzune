@@ -38,6 +38,8 @@ public:
     void setSystemFont(bool on);
     QString systemFontFamily() const;
     QVariantList techStack() const;
+    Q_INVOKABLE void copyText(const QString &text) const; // to the clipboard
+    Q_INVOKABLE QString changelog() const; // CHANGELOG.md, bundled
 
 signals:
     void changed();

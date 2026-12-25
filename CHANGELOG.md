@@ -1,0 +1,37 @@
+# Changelog
+
+## Unreleased
+
+### New
+- **Soft clip**: rounds off loud peaks instead of letting them crackle (Settings → Equalizer)
+- **Six everyday presets**: Laptop Speakers, Movies, Gaming, Late Night, Warm and Video Call
+- **A short description** under every built-in preset, wherever presets are picked
+- **AutoEQ import fills the knobs and sliders**, and still sounds exactly like the file
+- **Import guide**: which file to download from autoeq.app, and other places to get one
+- **Reset for the tone knobs**, back to the preset as saved
+- **`suzune config`**: change any setting from a terminal
+- **Shell completion** for Bash, Zsh and Fish
+- **What's new** and **GitHub** buttons on the About page
+
+### Fixed
+- Imported AutoEQ presets keep their exact numbers when saved (no rounding)
+- Clicking and dragging an unselected slider moves it at once
+- The knobs follow a circular drag
+- The Save preset and Delete preset dialogs are clearer, and fit their content
+- Pages no longer scroll past their last card
+- The tray icon is a one-colour outline that follows the panel's colour
+
+## 0.1 · 25 December 2026
+
+The first release.
+
+- Graphic EQ with 10 sliders and a guide to what each range does
+- Bass, treble and tilt knobs
+- AutoEQ ParametricEQ import and export
+- 21 built-in presets, your own presets and pinned favourites
+- Per-output presets: each speaker, jack or Bluetooth device keeps its own sound
+- Per-app volume, mute and "exclude from EQ"
+- System tray with a quick preset switch
+- Light, dark or system theme, any accent colour, three visualizer styles
+- Command line (`suzune help`)
+- PipeWire filter-chain, with a PulseAudio fallback

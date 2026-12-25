@@ -1,6 +1,7 @@
 #include "shell.h"
 #include "controller.h"
 #include <QBuffer>
+#include <QClipboard>
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
@@ -171,6 +172,14 @@ void Shell::setSystemFont(bool on)
 }
 
 QString Shell::systemFontFamily() const { return QFontDatabase::systemFont(QFontDatabase::GeneralFont).family(); }
+
+void Shell::copyText(const QString &text) const { QGuiApplication::clipboard()->setText(text); }
+
+QString Shell::changelog() const
+{
+    QFile f(":/qt/qml/Suzune/CHANGELOG.md");
+    return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString();
+}
 
 QVariantList Shell::techStack() const
 {

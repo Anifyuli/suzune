@@ -12,3 +12,7 @@ All icons are by Google and licensed under the Apache License 2.0
 
 Exception: `suzune-symbolic.svg` (the tray icon) is part of Suzune Simpletune
 itself and is licensed GPL-3.0-or-later like the rest of the project.
+
+Exception: `github.svg` is the GitHub mark from GitHub's Octicons
+(https://github.com/primer/octicons), MIT License, used only to link to the
+project's GitHub page.
