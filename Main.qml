@@ -25,6 +25,11 @@ ApplicationWindow {
         property string accent: "#8BD8A8" // a colour, or "system" for the desktop's accent
         property string visualizerStyle: "bars" // bars | line | mirror
     }
+    Settings {
+        id: hints
+        category: "hints"
+        property bool importHelpSeen: false // the AutoEQ "which file?" guide, until ticked off
+    }
     SystemPalette { id: sysPalette; colorGroup: SystemPalette.Active }
     readonly property bool dark: look.theme === "system" ? Qt.styleHints.colorScheme !== Qt.ColorScheme.Light
                                                          : look.theme !== "light"
@@ -1177,7 +1182,10 @@ ApplicationWindow {
                 text: qsTr("Import AutoEQ")
                 icon.source: "data/icons/file_open.svg"
                 icon.width: 18; icon.height: 18
-                onClicked: importDialog.open()
+                onClicked: hints.importHelpSeen ? importDialog.open() : importHelp.open()
+                ToolTip.visible: hovered
+                ToolTip.delay: 600
+                ToolTip.text: qsTr("Import a ParametricEQ.txt from autoeq.app (\"EqualizerAPO ParametricEq\")")
             }
             Button {
                 text: qsTr("Export")
@@ -1765,6 +1773,61 @@ ApplicationWindow {
         onAccepted: if (!eq.savePreset(nameField.text)) win.toast(qsTr("Invalid name, or it belongs to a built-in preset"))
     }
 
+    // Which AutoEQ download Suzune reads: autoeq.app offers a dozen formats and only
+    // one of them fits, so say so before the file picker.
+    Dialog {
+        id: importHelp
+        title: qsTr("Import from AutoEQ")
+        anchors.centerIn: parent
+        modal: true
+        ColumnLayout {
+            spacing: 12
+            Label {
+                Layout.preferredWidth: 420
+                wrapMode: Text.WordWrap
+                textFormat: Text.StyledText
+                text: qsTr("1. Open <b>autoeq.app</b> and pick your headphones.<br>"
+                         + "2. Under <i>Select equalizer app</i>, choose <b>EqualizerAPO ParametricEq</b>.<br>"
+                         + "3. Download the file, then choose it here.")
+            }
+            Label {
+                Layout.preferredWidth: 420
+                wrapMode: Text.WordWrap
+                color: win.m3.surfaceVariantInk
+                font.pixelSize: 13
+                text: qsTr("The file is named like \"… ParametricEQ.txt\" and has lines such as \"Filter 1: ON PK Fc 105 Hz Gain 5.5 dB Q 0.70\". GraphicEq, EasyEffects and the other formats can't be read.")
+            }
+            Label {
+                Layout.preferredWidth: 420
+                wrapMode: Text.WordWrap
+                textFormat: Text.StyledText
+                color: win.m3.surfaceVariantInk
+                font.pixelSize: 13
+                text: qsTr("Other sources in the same format: the parametric EQ export of <b>squig.link</b> graph sites, and the <b>… ParametricEQ.txt</b> files in the AutoEQ repository on GitHub.")
+            }
+            CheckBox { id: seenBox; text: qsTr("Don't show this again") }
+        }
+        footer: DialogButtonBox {
+            Button {
+                text: qsTr("Open autoeq.app")
+                flat: true
+                DialogButtonBox.buttonRole: DialogButtonBox.HelpRole
+                onClicked: Qt.openUrlExternally("https://autoeq.app")
+            }
+            Button {
+                text: qsTr("Cancel")
+                flat: true
+                DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
+            }
+            Button {
+                text: qsTr("Choose file…")
+                flat: true
+                DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole
+            }
+        }
+        onAccepted: { if (seenBox.checked) hints.importHelpSeen = true; importDialog.open() }
+    }
+
     Dialog {
         id: deleteDialog
         property string target
@@ -1780,7 +1843,7 @@ ApplicationWindow {
         title: qsTr("Import an AutoEQ ParametricEQ.txt")
         nameFilters: [qsTr("AutoEQ ParametricEQ (*.txt)"), qsTr("All files (*)")]
         onAccepted: win.toast(eq.importFile(selectedFile) ? qsTr("Imported as \"%1\"").arg(eq.preset)
-                                                          : qsTr("Not a valid ParametricEQ file"))
+                                                          : qsTr("Not a ParametricEQ file: on autoeq.app, choose \"EqualizerAPO ParametricEq\""))
     }
 
     FileDialog {

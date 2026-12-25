@@ -86,6 +86,33 @@ Download it from [Releases](https://github.com/Anifyuli/suzune/releases/latest).
 > packages above pull them in. With the AppImage, they come from your system:
 > they're in `pulseaudio-utils` and `pipewire-utils` / `pipewire-bin` / `pipewire-tools`.
 
+## 🎧 Import a preset for your headphones
+
+Suzune reads the **ParametricEQ** text format that AutoEQ and Equalizer APO use:
+
+```
+Preamp: -6.4 dB
+Filter 1: ON LSC Fc 105 Hz Gain 5.5 dB Q 0.70
+Filter 2: ON PK Fc 1820 Hz Gain -2.1 dB Q 1.20
+```
+
+1. Open [autoeq.app](https://autoeq.app) and pick your headphones.
+2. Under **Select equalizer app**, choose **EqualizerAPO ParametricEq**.
+3. Download the file, then in Suzune go to **Presets → Import AutoEQ** and choose it
+   (or run `suzune import "… ParametricEQ.txt"`).
+
+The preset is saved under its own name, so you can pin it or set it as the preset for one output.
+
+Other places with files in the same format:
+
+- **[squig.link](https://squig.link)** and the graph sites built on it: export the EQ from the equalizer panel as a parametric EQ text file.
+- **[The AutoEQ repository](https://github.com/jaakkopasanen/AutoEq)**: the `… ParametricEQ.txt` file in your headphones' folder.
+
+> [!TIP]
+> **GraphicEq** (`GraphicEQ: 20 -1.2; …`), **EasyEffects** (JSON) and the other
+> formats on autoeq.app can't be read. Filter types other than `PK`, `LSC`/`LS` and
+> `HSC`/`HS`, and filters marked `OFF`, are skipped.
+
 ## 🖥️ Command line
 
 ```sh
