@@ -166,6 +166,45 @@ Preset parseAutoEq(const QString &text)
     return p;
 }
 
+Preset forControls(const Preset &p)
+{
+    if (!p.tone.isEmpty()) return p;
+    Preset out;
+    out.preamp = p.preamp;
+    bool bass = false, treble = false;
+    auto fits = [](const Band &b, const char *f, const char *q) {
+        const ToneSpec *sf = spec(f), *sq = spec(q), *sg = spec("bass_gain");
+        return b.freq >= sf->min && b.freq <= sf->max && b.q >= sq->min && b.q <= sq->max
+            && b.gain >= sg->min && b.gain <= sg->max;
+    };
+    QList<Band> peaks;
+    for (const Band &b : p.bands) {
+        if (!bass && b.type == "LSC" && fits(b, "bass_freq", "bass_q")) {
+            bass = true;
+            setToneValue(out, "bass_gain", b.gain); setToneValue(out, "bass_freq", b.freq); setToneValue(out, "bass_q", b.q);
+        } else if (!treble && b.type == "HSC" && fits(b, "treble_freq", "treble_q")) {
+            treble = true;
+            setToneValue(out, "treble_gain", b.gain); setToneValue(out, "treble_freq", b.freq); setToneValue(out, "treble_q", b.q);
+        } else {
+            peaks << b;
+        }
+    }
+    Preset rest;
+    rest.bands = peaks;
+    const Preset g = toGraphic(rest);
+    out.bands = peaks;
+    for (const auto &s : kTone)
+        if (s.key[0] == 'g') {
+            const double v = toneValue(g, s.key);
+            if (v == 0) continue;
+            setToneValue(out, s.key, v);
+            // Same filter effective() makes for this slider, at minus its gain: an RBJ
+            // peak at -G is the exact inverse of the one at +G.
+            out.bands << Band{"PK", QString(s.key + 1).toDouble(), -v, 1.41};
+        }
+    return out;
+}
+
 QString toAutoEq(const Preset &p)
 {
     QString s;

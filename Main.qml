@@ -893,6 +893,42 @@ ApplicationWindow {
                 }
             }
 
+            // An imported AutoEQ preset lives in the parametric filters, which Simple mode
+            // hides: without this, the sliders and knobs sitting at 0 read as "nothing loaded".
+            Rectangle {
+                visible: !shell.advanced && eq.bands.length > 0
+                Layout.fillWidth: true
+                implicitHeight: bannerRow.implicitHeight + 24
+                radius: 16
+                color: win.m3.secondaryContainer
+                RowLayout {
+                    id: bannerRow
+                    anchors.fill: parent
+                    anchors.margins: 12
+                    anchors.leftMargin: 16
+                    spacing: 12
+                    Label {
+                        Layout.fillWidth: true
+                        wrapMode: Text.WordWrap
+                        color: win.m3.secondaryContainerInk
+                        font.pixelSize: 13
+                        // Sliders/knobs at 0: the preset is all filters (an old import, or one
+                        // made in Advanced). Otherwise the filters only hold detail the sliders can't draw.
+                        readonly property bool controlsShow: Object.keys(eq.tone).some(k => k !== "auto_preamp" && /gain|^g\d/.test(k) && eq.tone[k] !== 0)
+                        readonly property string filters: eq.bands.length === 1 ? qsTr("1 filter") : qsTr("%1 filters").arg(eq.bands.length)
+                        text: controlsShow
+                              ? qsTr("The sliders and knobs show \"%1\". %2 in Advanced keep the narrow details they can't draw, so it sounds exactly as designed.").arg(eq.preset).arg(filters)
+                              : qsTr("\"%1\" is shaped by %2, shown in the curve above. The sliders and knobs start at 0 and fine-tune on top of them.").arg(eq.preset).arg(filters)
+                    }
+                    Button {
+                        text: qsTr("Show filters")
+                        flat: true
+                        Material.foreground: win.m3.secondaryContainerInk
+                        onClicked: shell.advanced = true
+                    }
+                }
+            }
+
             Card {
                 GraphicEq { id: graphic; anchors.fill: parent }
             }

@@ -79,5 +79,24 @@ int main()
     for (size_t k = 1; k < 512; ++k) if (std::abs(x[k]) > std::abs(x[peak])) peak = k;
     assert(peak == 37 && near(std::abs(x[37]), 512, 1e-6));
 
+    // An AutoEQ import spread over knobs + sliders sounds exactly like the file,
+    // including a narrow notch the octave sliders can't draw.
+    {
+        const Preset src = parseAutoEq("Preamp: -4.25 dB\n"
+                                       "Filter 1: ON LSC Fc 105.0 Hz Gain -3.2 dB Q 0.70\n"
+                                       "Filter 2: ON PK Fc 873.3 Hz Gain 4.4 dB Q 0.96\n"
+                                       "Filter 3: ON PK Fc 5143.3 Hz Gain -5.8 dB Q 5.97\n"
+                                       "Filter 4: ON HSC Fc 10000.0 Hz Gain 2.5 dB Q 0.70\n");
+        const Preset c = forControls(src);
+        assert(near(toneValue(c, "bass_gain"), -3.2, 1e-9) && near(toneValue(c, "treble_gain"), 2.5, 1e-9));
+        assert(toneValue(c, "g1000") > 1); // the sliders show the 873 Hz bump
+        assert(c.preamp == src.preamp);
+        for (int i = 0; i < 300; ++i) {
+            const double f = 20 * std::pow(1000.0, i / 299.0);
+            assert(near(responseDb(effective(c), f), responseDb(effective(src), f), 1e-6));
+        }
+        assert(forControls(c).tone == c.tone); // already spread: left alone
+    }
+
     std::puts("eq_test: ok");
 }

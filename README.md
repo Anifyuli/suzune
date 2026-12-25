@@ -102,6 +102,8 @@ Filter 2: ON PK Fc 1820 Hz Gain -2.1 dB Q 1.20
    (or run `suzune import "… ParametricEQ.txt"`).
 
 The preset is saved under its own name, so you can pin it or set it as the preset for one output.
+After the import, the bass and treble knobs and the sliders show its curve. Narrow corrections
+that the sliders can't draw stay as filters (in Advanced), so it sounds exactly like the AutoEQ file.
 
 Other places with files in the same format:
 

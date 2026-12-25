@@ -439,9 +439,11 @@ bool Controller::importFile(const QUrl &url)
 {
     QFile f(url.toLocalFile());
     if (!f.open(QIODevice::ReadOnly)) return false;
-    const Preset p = parseAutoEq(QString::fromUtf8(f.read(1 << 20)));
-    if (p.bands.isEmpty()) return false;
-    QString name = QFileInfo(f).completeBaseName().remove(" ParametricEQ").trimmed();
+    const Preset parsed = parseAutoEq(QString::fromUtf8(f.read(1 << 20)));
+    if (parsed.bands.isEmpty()) return false;
+    const Preset p = forControls(parsed); // knobs + sliders show it, same sound
+    // autoeq.app names it "… ParametricEq", the AutoEQ repo "… ParametricEQ"
+    QString name = QFileInfo(f).completeBaseName().remove(" ParametricEQ", Qt::CaseInsensitive).trimmed();
     if (isBuiltin(name)) name += " (AutoEQ)";
     cur_ = p;
     emit bandsChanged();

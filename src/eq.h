@@ -37,6 +37,13 @@ Preset toGraphic(const Preset &p);
 // axis and held flat past the ends. Preamp cancels the highest boost.
 Preset fromPoints(const QList<QPair<double, double>> &points);
 
+// An imported AutoEQ preset spread over the controls, sounding exactly the same:
+// its first low/high shelf go to the bass/treble knobs, the sliders show the rest of
+// the curve, and the peaks plus one inverse peak per slider (cancelling the slider's
+// approximation) stay as filters, so the total response is unchanged. A preset that
+// already has a tone layer (one of ours) is returned as is.
+Preset forControls(const Preset &p);
+
 // AutoEQ / EqualizerAPO "ParametricEQ.txt" format. The tone layer is kept in a
 // "# suzune key=value ..." comment line, which other EQ apps ignore.
 Preset parseAutoEq(const QString &text);
