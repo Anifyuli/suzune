@@ -1,3 +1,10 @@
+suzune (0.1.1-1) unstable; urgency=medium
+
+  * Soft clip, six everyday presets with descriptions, exact AutoEQ import
+    into knobs and sliders, suzune config, shell completion.
+
+ -- Anifyuli <anifyuli@users.noreply.github.com>  Fri, 25 Dec 2026 22:45:00 +0700
+
 suzune (0.1-1) unstable; urgency=medium
 
   * First release.

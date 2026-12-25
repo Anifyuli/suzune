@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.1 · 25 December 2026
 
 ### New
 - **Soft clip**: rounds off loud peaks instead of letting them crackle (Settings → Equalizer)
