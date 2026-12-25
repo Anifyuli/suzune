@@ -19,6 +19,7 @@ struct Preset {
     // Keys: bass_gain bass_freq bass_q treble_gain treble_freq treble_q tilt auto_preamp,
     // plus the graphic EQ g31 g62 g125 g250 g500 g1000 g2000 g4000 g8000 g16000 (dB)
     QMap<QString, double> tone;
+    bool softClip = false; // app setting, not saved in presets: set on the DSP copy only
 };
 
 QStringList toneKeys();

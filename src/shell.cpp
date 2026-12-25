@@ -60,6 +60,7 @@ Shell::Shell(Controller *eq, QObject *parent) : QObject(parent), eq_(eq)
     // Quick preset switch, pinned ones first. Rebuilt eagerly (not on aboutToShow):
     // the KDE/GNOME tray renders menus over D-Bus and may never emit that signal.
     presets_.setTitle(tr("Preset"));
+    presets_.setToolTipsVisible(true);
     presets_.setIcon(themed({"bookmarks", "starred", "favorite"}, "Star_Icon"));
     menu_.addMenu(&presets_);
     connect(eq_, &Controller::presetsChanged, this, &Shell::rebuildPresets);
@@ -89,6 +90,7 @@ void Shell::rebuildPresets()
     static const QIcon pin = themed({"window-pin", "pin", "emblem-favorite"}, "push_pin");
     auto add = [this, &pinned](const QString &name) {
         QAction *a = presets_.addAction(name, this, [this, name] { eq_->loadPreset(name); });
+        a->setToolTip(eq_->presetHint(name)); // shown where the tray menu shows tooltips
         if (pinned.contains(name)) a->setIcon(pin);
         a->setCheckable(true);
         a->setChecked(name == eq_->preset());
@@ -109,15 +111,21 @@ void Shell::sync()
                          .arg(eq_->deviceLabel(), eq_->preset(), eq_->enabled() ? "" : tr(" (off)")));
 }
 
-bool Shell::autostart() const { return QFile::exists(autostartFile()); }
+bool Shell::autostart() const { return autostartOn(); }
+bool Shell::autostartOn() { return QFile::exists(autostartFile()); }
 
 void Shell::setAutostart(bool on)
 {
     if (on == autostart()) return;
+    if (writeAutostart(on)) emit changed();
+}
+
+bool Shell::writeAutostart(bool on)
+{
     if (on) {
         QDir().mkpath(QFileInfo(autostartFile()).path());
         QFile f(autostartFile());
-        if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate)) return;
+        if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate)) return false;
         // Starts straight into the tray; quoted so paths with spaces work.
         f.write(QString("[Desktop Entry]\nType=Application\nName=Suzune Simpletune\n"
                         "Comment=Start the equalizer on login\nExec=\"%1\" --headless\nIcon=suzune\n"
@@ -126,7 +134,7 @@ void Shell::setAutostart(bool on)
     } else {
         QFile::remove(autostartFile());
     }
-    emit changed();
+    return autostartOn() == on;
 }
 
 bool Shell::tray() const { return QSettings().value("tray", true).toBool(); }

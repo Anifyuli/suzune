@@ -1,4 +1,5 @@
 #include "controller.h"
+#include <QHash>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -38,6 +39,45 @@ static const QList<QPair<QString, std::array<double, 6>>> kBuiltins = {
     {"Treble Booster", {0, 0, 0, 1.1, 2, 4.4}},
     {"Treble Reducer", {0, 0, 0, -1, -1.9, -4.3}},
     {"Vocal Booster", {-2.3, -2.3, 3.1, 3.1, 2.4, -1.2}},
+    // Everyday situations, for people who'd rather not think about frequencies.
+    {"Laptop Speakers", {-4, 2, 1, 1, 2.5, 2}}, // no sub-bass they can't play; fuller, clearer
+    {"Movies", {3, 1.5, -0.5, 1.5, 2.5, 1}},    // rumble and clear dialogue
+    {"Gaming", {-1, -1, -1, 1, 4, 2.5}},       // footsteps and cues (2-5 kHz) stand out
+    {"Late Night", {-5, -3, 0, 1, 1, -2}},     // soft bass for neighbours, voices kept
+    {"Warm", {2.5, 2, 1, 0, -1, -2}},          // relaxed, less bright: long listening
+    {"Video Call", {-6, -3, 0, 2, 3, -2}},     // voices clear, hum and hiss down
+};
+
+// One line under each built-in on the Presets page: what it's good for.
+static const QHash<QString, const char *> kHints = {
+    {"Flat", QT_TR_NOOP("No change: the sound as it is")},
+    {"Acoustic", QT_TR_NOOP("Guitars and unplugged music")},
+    {"Bass Booster", QT_TR_NOOP("More bass")},
+    {"Bass Reducer", QT_TR_NOOP("Less bass")},
+    {"Classical", QT_TR_NOOP("Orchestras and classical")},
+    {"Dance", QT_TR_NOOP("Punchy beats")},
+    {"Deep", QT_TR_NOOP("Dark, full sound")},
+    {"Electronic", QT_TR_NOOP("EDM and electronic")},
+    {"Hip-Hop", QT_TR_NOOP("Hip-hop and rap")},
+    {"Jazz", QT_TR_NOOP("Jazz")},
+    {"Latin", QT_TR_NOOP("Latin music")},
+    {"Loudness", QT_TR_NOOP("Fuller sound at low volume")},
+    {"Lounge", QT_TR_NOOP("Laid-back background music")},
+    {"Piano", QT_TR_NOOP("Piano and keys")},
+    {"Pop", QT_TR_NOOP("Pop and vocals up front")},
+    {"R&B", QT_TR_NOOP("R&B and soul")},
+    {"Rock", QT_TR_NOOP("Rock and guitars")},
+    {"Small Speakers", QT_TR_NOOP("Small or portable speakers")},
+    {"Spoken Word", QT_TR_NOOP("Podcasts and audiobooks")},
+    {"Treble Booster", QT_TR_NOOP("More detail and sparkle")},
+    {"Treble Reducer", QT_TR_NOOP("Less harsh, less hiss")},
+    {"Vocal Booster", QT_TR_NOOP("Voices up front")},
+    {"Laptop Speakers", QT_TR_NOOP("Built-in laptop speakers")},
+    {"Movies", QT_TR_NOOP("Films and series: rumble and clear dialogue")},
+    {"Gaming", QT_TR_NOOP("Games: footsteps and cues stand out")},
+    {"Late Night", QT_TR_NOOP("Quiet hours: soft bass, clear voices")},
+    {"Warm", QT_TR_NOOP("Relaxed, easy on the ears")},
+    {"Video Call", QT_TR_NOOP("Meetings and calls")},
 };
 
 static Preset builtin(const std::array<double, 6> &db)
@@ -82,7 +122,7 @@ Controller::Controller(bool live, QObject *parent)
 
     debounce_.setSingleShot(true);
     debounce_.setInterval(60);
-    connect(&debounce_, &QTimer::timeout, this, [this] { if (enabled_) backend_->update(effective(cur_)); });
+    connect(&debounce_, &QTimer::timeout, this, [this] { if (enabled_) backend_->update(dsp()); });
 
     // Follow outputs like EasyEffects does: default sink changes, headphones
     // plugged into the jack (port change), Bluetooth devices coming and going.
@@ -195,7 +235,7 @@ void Controller::setDevice(const QVariantMap &dev)
     emit responseChanged();
     emit stateChanged();
     if (live_ && enabled_) {
-        if (sinkChanged) enabled_ = backend_->start(effective(cur_), dev["sink"].toString());
+        if (sinkChanged) enabled_ = backend_->start(dsp(), dev["sink"].toString());
         else debounce_.start(); // same sink, other port (jack): just swap filters
     }
 }
@@ -253,11 +293,29 @@ void Controller::forgetDevice(const QString &group)
     emit stateChanged();
 }
 
+bool Controller::softClip() const { return QSettings().value("softClip").toBool(); }
+
+void Controller::setSoftClip(bool on)
+{
+    if (on == softClip()) return;
+    QSettings().setValue("softClip", on);
+    if (live_ && enabled_) backend_->update(dsp());
+    emit stateChanged();
+}
+
+// What the backend runs: the current preset, plus the app-wide soft clip setting.
+Preset Controller::dsp() const
+{
+    Preset e = effective(cur_);
+    e.softClip = softClip();
+    return e;
+}
+
 void Controller::setEnabled(bool on)
 {
     if (on == enabled_) return;
     if (!live_) enabled_ = on;
-    else if (on) enabled_ = !device_.isEmpty() && backend_->start(effective(cur_), device_["sink"].toString());
+    else if (on) enabled_ = !device_.isEmpty() && backend_->start(dsp(), device_["sink"].toString());
     else { backend_->stop(); enabled_ = false; }
     QSettings().setValue("enabled", enabled_);
     emit stateChanged();
@@ -343,6 +401,12 @@ void Controller::touched()
     emit responseChanged();
     emit stateChanged();
     if (live_) debounce_.start();
+}
+
+QString Controller::presetHint(const QString &name) const
+{
+    const char *h = kHints.value(name);
+    return h ? tr(h) : QString();
 }
 
 bool Controller::isBuiltin(const QString &name) const

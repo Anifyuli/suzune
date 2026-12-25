@@ -25,6 +25,11 @@ ApplicationWindow {
         property string accent: "#8BD8A8" // a colour, or "system" for the desktop's accent
         property string visualizerStyle: "bars" // bars | line | mirror
     }
+    // `suzune config theme light` and friends, on this running instance.
+    Connections {
+        target: shell
+        function onAppearanceRequested(key, value) { look[key] = value }
+    }
     Settings {
         id: hints
         category: "hints"
@@ -55,6 +60,9 @@ ApplicationWindow {
         readonly property color surfaceInk: win.dark ? win.tone(0.10, 0.88) : win.tone(0.10, 0.10)
         readonly property color surfaceVariantInk: win.dark ? win.tone(0.08, 0.77) : win.tone(0.08, 0.28)
         readonly property color outline: win.dark ? win.tone(0.05, 0.56) : win.tone(0.05, 0.45)
+        // M3 error roles (fixed red, not from the accent): destructive actions.
+        readonly property color error: win.dark ? "#F2B8B5" : "#B3261E"
+        readonly property color errorInk: win.dark ? "#601410" : "#FFFFFF"
         readonly property color outlineVariant: win.dark ? win.tone(0.07, 0.27) : win.tone(0.08, 0.78)
         readonly property color inverseSurface: win.dark ? win.tone(0.10, 0.88) : win.tone(0.07, 0.19)
         readonly property color inverseSurfaceInk: win.dark ? win.tone(0.07, 0.19) : win.tone(0.10, 0.93)
@@ -1318,10 +1326,14 @@ ApplicationWindow {
                                         elide: Text.ElideRight
                                     }
                                     Label {
-                                        text: (row.builtin ? qsTr("Built-in") : qsTr("Your preset")) + (row.isPinned ? qsTr(" · pinned") : "")
+                                        // A built-in says what it's for (the star icon already marks it built-in).
+                                        text: (row.builtin ? (eq.presetHint(row.modelData) || qsTr("Built-in")) : qsTr("Your preset"))
+                                              + (row.isPinned ? qsTr(" · pinned") : "")
                                               + (row.active && eq.modified ? qsTr(" · modified") : "")
                                         color: win.m3.surfaceVariantInk
                                         font.pixelSize: 12
+                                        Layout.fillWidth: true
+                                        elide: Text.ElideRight
                                     }
                                 }
                               }
@@ -1484,6 +1496,14 @@ ApplicationWindow {
                         onActivated: eq.output = currentValue
                     }
                 }
+                SettingRow {
+                    title: qsTr("Soft clip")
+                    subtitle: qsTr("Rounds off loud peaks instead of letting them crackle, so you can keep the preamp near 0 dB for full loudness. Quiet and normal levels (below -3 dBFS) stay untouched.")
+                    Switch {
+                        checked: eq.softClip
+                        onToggled: eq.softClip = checked
+                    }
+                }
             }
         }
 
@@ -1515,6 +1535,25 @@ ApplicationWindow {
                                 currentIndex: eq.presets.indexOf(modelData.preset)
                                 displayText: currentIndex < 0 ? modelData.preset : currentText
                                 onActivated: (i) => eq.setDevicePreset(modelData.group, eq.presets[i])
+                                popup.width: 340
+                                // Name plus what a built-in is for, as on the Presets page.
+                                delegate: ItemDelegate {
+                                    required property string modelData
+                                    required property int index
+                                    width: ListView.view ? ListView.view.width : 340
+                                    highlighted: ListView.isCurrentItem
+                                    contentItem: ColumnLayout {
+                                        spacing: 0
+                                        Label { text: modelData; font.pixelSize: 14; Layout.fillWidth: true; elide: Text.ElideRight }
+                                        Label {
+                                            text: eq.presetHint(modelData) || qsTr("Your preset")
+                                            color: win.m3.surfaceVariantInk
+                                            font.pixelSize: 12
+                                            Layout.fillWidth: true
+                                            elide: Text.ElideRight
+                                        }
+                                    }
+                                }
                             }
                             ToolButton { // old outputs only: drop what Suzune remembers about it
                                 visible: !modelData.connected
@@ -1867,11 +1906,67 @@ ApplicationWindow {
     Dialog {
         id: deleteDialog
         property string target
-        title: qsTr("Delete \"%1\"?").arg(target)
+        // Outputs set to this preset in Settings > Preset per output.
+        readonly property var outputs: eq.devicePresets.filter(d => d.preset === target).map(d => d.label)
+        title: qsTr("Delete this preset?")
         anchors.centerIn: parent
         modal: true
-        standardButtons: Dialog.Yes | Dialog.Cancel
-        onAccepted: eq.deletePreset(target)
+        ColumnLayout {
+            spacing: 12
+            RowLayout {
+                spacing: 12
+                IconImage {
+                    source: "data/icons/tune.svg"
+                    sourceSize: Qt.size(22, 22)
+                    color: win.m3.surfaceVariantInk
+                }
+                Label {
+                    Layout.preferredWidth: 360
+                    text: deleteDialog.target
+                    font.pixelSize: 18
+                    font.weight: Font.Medium
+                    elide: Text.ElideRight
+                }
+            }
+            Label {
+                Layout.preferredWidth: 400
+                wrapMode: Text.WordWrap
+                color: win.m3.surfaceVariantInk
+                text: qsTr("It's removed from your presets for good. This can't be undone, but you can import or save it again.")
+            }
+            Label {
+                visible: deleteDialog.target === eq.preset
+                Layout.preferredWidth: 400
+                wrapMode: Text.WordWrap
+                color: win.m3.surfaceVariantInk
+                text: qsTr("It's the preset in use: the sound stays as it is until you pick another one.")
+            }
+            Label {
+                visible: deleteDialog.outputs.length > 0
+                Layout.preferredWidth: 400
+                wrapMode: Text.WordWrap
+                color: win.m3.surfaceVariantInk
+                text: qsTr("Used by: %1").arg(deleteDialog.outputs.join(", "))
+            }
+        }
+        footer: DialogButtonBox {
+            Button {
+                text: qsTr("Cancel")
+                flat: true
+                DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
+            }
+            Button {
+                text: qsTr("Delete")
+                icon.source: "data/icons/White_Trash.svg"
+                icon.width: 16; icon.height: 16
+                icon.color: win.m3.errorInk
+                Material.background: win.m3.error
+                Material.foreground: win.m3.errorInk
+                Material.elevation: 0
+                DialogButtonBox.buttonRole: DialogButtonBox.DestructiveRole
+                onClicked: { eq.deletePreset(deleteDialog.target); deleteDialog.close() }
+            }
+        }
     }
 
     FileDialog {

@@ -24,6 +24,9 @@ public:
 
     bool autostart() const;
     void setAutostart(bool on);
+    // The autostart entry itself, also for the CLI when no instance runs (no Shell then).
+    static bool autostartOn();
+    static bool writeAutostart(bool on);
     bool tray() const;
     void setTray(bool on);
     bool trayAvailable() const { return QSystemTrayIcon::isSystemTrayAvailable(); }
@@ -38,6 +41,9 @@ public:
 
 signals:
     void changed();
+    // `suzune config theme|accent|visualizer-style ...` on a running instance: Main.qml
+    // owns those (its Settings group "appearance") and applies them.
+    void appearanceRequested(const QString &key, const QString &value);
     void toggleWindowRequested();
     void showWindowRequested();
 

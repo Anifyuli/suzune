@@ -96,6 +96,16 @@ int main()
             assert(near(responseDb(effective(c), f), responseDb(effective(src), f), 1e-6));
         }
         assert(forControls(c).tone == c.tone); // already spread: left alone
+
+        // Saved and reloaded, the import keeps AutoEQ's exact numbers (no rounding).
+        const Preset back = parseAutoEq(toAutoEq(c));
+        assert(back.preamp == -4.25);
+        assert(back.bands.size() == c.bands.size());
+        for (int i = 0; i < c.bands.size(); ++i)
+            assert(back.bands[i].type == c.bands[i].type && near(back.bands[i].freq, c.bands[i].freq, 1e-6)
+                   && near(back.bands[i].gain, c.bands[i].gain, 1e-6) && near(back.bands[i].q, c.bands[i].q, 1e-6));
+        assert(back.bands[1].freq == 5143.3 && back.bands[1].q == 5.97);
+        assert(back.tone == c.tone);
     }
 
     std::puts("eq_test: ok");

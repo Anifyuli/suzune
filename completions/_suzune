@@ -3,7 +3,7 @@
 
 _suzune_presets() {
     local -a presets
-    presets=(${(f)"$(suzune presets 2>/dev/null | sed -e 's/^..//' -e 's/  \[built-in\]$//')"})
+    presets=(${(f)"$(suzune presets 2>/dev/null | sed -e 's/^..//' -e 's/  \[built-in\].*$//')"})
     _describe -t presets preset presets
 }
 _suzune_sinks() {
@@ -19,6 +19,7 @@ _suzune() {
         'status:show output device, preset and filters'
         'on:enable the equalizer'
         'off:disable the equalizer'
+        'config:list, show or change settings'
         'devices:list detected outputs'
         'presets:list presets'
         'load:load a preset for the current output'
@@ -39,6 +40,19 @@ _suzune() {
     fi
     case $words[2] in
         load|delete|save) (( CURRENT == 3 )) && _suzune_presets ;;
+        config)
+            if (( CURRENT == 3 )); then
+                _values setting softclip autostart tray visualizer visualizer-style mode font theme accent
+            elif (( CURRENT == 4 )); then
+                case $words[3] in
+                    softclip|autostart|tray|visualizer) _values value on off ;;
+                    visualizer-style) _values style bars line mirror ;;
+                    mode) _values mode simple advanced ;;
+                    font) _values font roboto system ;;
+                    theme) _values theme dark light system ;;
+                    accent) _message '#rrggbb or system' ;;
+                esac
+            fi ;;
         import) (( CURRENT == 3 )) && _files -g '*.txt' ;;
         export) (( CURRENT == 3 )) && _files ;;
         output) (( CURRENT == 3 )) && _suzune_sinks ;;

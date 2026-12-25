@@ -11,6 +11,8 @@
 class Controller : public QObject {
     Q_OBJECT
     Q_PROPERTY(bool enabled READ enabled WRITE setEnabled NOTIFY stateChanged)
+    // Rounds off peaks above -3 dBFS at the end of the chain (all outputs, all presets).
+    Q_PROPERTY(bool softClip READ softClip WRITE setSoftClip NOTIFY stateChanged)
     Q_PROPERTY(QString preset READ preset NOTIFY stateChanged)
     Q_PROPERTY(bool modified READ modified NOTIFY stateChanged)
     Q_PROPERTY(QString deviceLabel READ deviceLabel NOTIFY stateChanged)
@@ -37,6 +39,9 @@ public:
     // live = false: CLI without a running instance; edits only the stored state.
     explicit Controller(bool live, QObject *parent = nullptr);
     ~Controller() override;
+
+    bool softClip() const;
+    void setSoftClip(bool on);
 
     bool enabled() const { return enabled_; }
     void setEnabled(bool on);
@@ -67,6 +72,7 @@ public:
     Q_INVOKABLE bool savePreset(const QString &name);
     Q_INVOKABLE bool deletePreset(const QString &name);
     Q_INVOKABLE bool isBuiltin(const QString &name) const;
+    Q_INVOKABLE QString presetHint(const QString &name) const; // what a built-in is for; "" for user presets
     Q_INVOKABLE void setPinned(const QString &name, bool pinned);
     QStringList pinned() const;
     QVariantList devicePresets() const;
@@ -88,6 +94,7 @@ signals:
     void devicesChanged();
 
 private:
+    Preset dsp() const;
     void touched();
     void saveState() const;
     void poll();

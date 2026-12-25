@@ -1,18 +1,25 @@
 # fish completion for suzune
 function __suzune_presets
-    suzune presets 2>/dev/null | string sub -s 3 | string replace -r '  \[built-in\]$' ''
+    suzune presets 2>/dev/null | string sub -s 3 | string replace -r '  \[built-in\].*$' ''
 end
 function __suzune_sinks
     echo auto
     suzune devices 2>/dev/null | string match -r '\S+$'
 end
 
-set -l cmds --headless status on off devices presets load save delete import export preamp band tone output quit help
+set -l cmds --headless status on off config devices presets load save delete import export preamp band tone output quit help
 complete -c suzune -f
 complete -c suzune -n "not __fish_seen_subcommand_from $cmds" -l headless -d 'Run the equalizer without a window'
 complete -c suzune -n "not __fish_seen_subcommand_from $cmds" -a status -d 'Show output device, preset and filters'
 complete -c suzune -n "not __fish_seen_subcommand_from $cmds" -a on -d 'Enable the equalizer'
 complete -c suzune -n "not __fish_seen_subcommand_from $cmds" -a off -d 'Disable the equalizer'
+complete -c suzune -n "not __fish_seen_subcommand_from $cmds" -a config -d 'List, show or change settings'
+complete -c suzune -n "__fish_seen_subcommand_from config; and test (count (commandline -opc)) -eq 2" -a "softclip autostart tray visualizer visualizer-style mode font theme accent"
+complete -c suzune -n "__fish_seen_subcommand_from config; and __fish_seen_subcommand_from softclip autostart tray visualizer; and test (count (commandline -opc)) -eq 3" -a "on off"
+complete -c suzune -n "__fish_seen_subcommand_from config; and __fish_seen_subcommand_from visualizer-style; and test (count (commandline -opc)) -eq 3" -a "bars line mirror"
+complete -c suzune -n "__fish_seen_subcommand_from config; and __fish_seen_subcommand_from mode; and test (count (commandline -opc)) -eq 3" -a "simple advanced"
+complete -c suzune -n "__fish_seen_subcommand_from config; and __fish_seen_subcommand_from font; and test (count (commandline -opc)) -eq 3" -a "roboto system"
+complete -c suzune -n "__fish_seen_subcommand_from config; and __fish_seen_subcommand_from theme; and test (count (commandline -opc)) -eq 3" -a "dark light system"
 complete -c suzune -n "not __fish_seen_subcommand_from $cmds" -a devices -d 'List detected outputs'
 complete -c suzune -n "not __fish_seen_subcommand_from $cmds" -a presets -d 'List presets'
 complete -c suzune -n "not __fish_seen_subcommand_from $cmds" -a load -d 'Load a preset'

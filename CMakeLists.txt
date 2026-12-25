@@ -15,12 +15,20 @@ qt_add_executable(suzune
 file(GLOB ICONS RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} data/icons/*.svg)
 qt_add_qml_module(suzune URI Suzune QML_FILES Main.qml
     RESOURCES data/suzune.svg data/fonts/Roboto.ttf ${ICONS})
-target_compile_definitions(suzune PRIVATE SUZUNE_VERSION="${PROJECT_VERSION}" SUZUNE_CMAKE_VERSION="${CMAKE_VERSION}")
+include(GNUInstallDirs)
+# Soft-clip LADSPA plugin, loaded by the PipeWire filter-chain. The app finds it next to
+# itself (build dir) or at this path relative to its own (install, AppImage).
+add_library(suzune-softclip MODULE src/ladspa_softclip.cpp)
+set_target_properties(suzune-softclip PROPERTIES PREFIX "" CXX_VISIBILITY_PRESET hidden)
+file(RELATIVE_PATH SUZUNE_PLUGIN_RELDIR "/${CMAKE_INSTALL_BINDIR}" "/${CMAKE_INSTALL_LIBDIR}/suzune")
+add_dependencies(suzune suzune-softclip)
+target_compile_definitions(suzune PRIVATE SUZUNE_VERSION="${PROJECT_VERSION}" SUZUNE_CMAKE_VERSION="${CMAKE_VERSION}"
+    SUZUNE_PLUGIN_RELDIR="${SUZUNE_PLUGIN_RELDIR}")
 target_link_libraries(suzune PRIVATE
     Qt6::Quick Qt6::QuickControls2 Qt6::Network Qt6::Widgets PkgConfig::PULSE)
 
-include(GNUInstallDirs)
 install(TARGETS suzune)
+install(TARGETS suzune-softclip LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}/suzune)
 install(FILES data/suzune.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
 install(FILES data/suzune.svg DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
 install(FILES data/icons/suzune-symbolic.svg DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/symbolic/apps)

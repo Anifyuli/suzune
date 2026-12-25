@@ -213,12 +213,19 @@ QString toAutoEq(const Preset &p)
         for (auto it = p.tone.begin(); it != p.tone.end(); ++it) s += " " + it.key() + "=" + QString::number(it.value());
         s += "\n";
     }
-    s += QString("Preamp: %1 dB\n").arg(p.preamp, 0, 'f', 1);
+    // Shortest exact form (873.3, -4.25, 0.7): an imported AutoEQ file saves and
+    // reloads with the very numbers it came with, not rounded ones.
+    auto n = [](double v) {
+        QString s = QString::number(v, 'f', 6); // never exponent form: the parser reads plain decimals
+        while (s.endsWith('0')) s.chop(1);
+        if (s.endsWith('.')) s.chop(1);
+        return s == "-0" ? QString("0") : s;
+    };
+    s += QString("Preamp: %1 dB\n").arg(n(p.preamp));
     for (int i = 0; i < p.bands.size(); ++i) {
         const Band &b = p.bands[i];
         s += QString("Filter %1: ON %2 Fc %3 Hz Gain %4 dB Q %5\n")
-                 .arg(i + 1).arg(b.type).arg(b.freq, 0, 'f', 0)
-                 .arg(b.gain, 0, 'f', 1).arg(b.q, 0, 'f', 2);
+                 .arg(i + 1).arg(b.type, n(b.freq), n(b.gain), n(b.q));
     }
     return s;
 }

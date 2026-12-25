@@ -51,6 +51,8 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/suzune.desktop
 %license LICENSE data/icons/LICENSE.md data/fonts/OFL.txt
 %doc README.md
 %{_bindir}/suzune
+%dir %{_libdir}/suzune
+%{_libdir}/suzune/suzune-softclip.so
 %{_datadir}/applications/suzune.desktop
 %{_datadir}/icons/hicolor/scalable/apps/suzune.svg
 %{_datadir}/icons/hicolor/symbolic/apps/suzune-symbolic.svg

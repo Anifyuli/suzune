@@ -1,4 +1,7 @@
 #include "backend.h"
+#include "softclip.h"
+#include <QCoreApplication>
+#include <QFileInfo>
 #include <QDir>
 #include <QFile>
 #include <QJsonArray>
@@ -34,6 +37,15 @@ static bool sinkExists()
 
 static QString num(double v) { return QString::number(v, 'f', 4); } // locale-independent
 
+// The soft-clip LADSPA plugin: next to the binary in a build dir, else installed.
+static QString softClipPlugin()
+{
+    const QString dir = QCoreApplication::applicationDirPath();
+    for (const QString &p : {dir + "/suzune-softclip.so", dir + "/" SUZUNE_PLUGIN_RELDIR "/suzune-softclip.so"})
+        if (QFileInfo::exists(p)) return QFileInfo(p).canonicalFilePath();
+    return {};
+}
+
 // ---------------------------------------------------------------- PipeWire
 // Runs a separate `pipewire -c conf` client hosting libpipewire-module-filter-chain.
 class PipeWireBackend : public Backend {
@@ -41,6 +53,7 @@ class PipeWireBackend : public Backend {
     QString target;
     QStringList shape; // band types; a change here needs a graph rebuild
     int nodeId = -1;
+    const QString clipPlugin = softClipPlugin(); // empty: plugin missing, no soft clip
 
     static QStringList shapeOf(const Preset &p)
     {
@@ -59,6 +72,7 @@ class PipeWireBackend : public Backend {
     {
         Preset out;
         out.preamp = p.preamp;
+        out.softClip = p.softClip;
         for (auto it = pools.begin(); it != pools.end(); ++it) {
             int n = 0;
             for (const Band &b : p.bands)
@@ -80,6 +94,12 @@ class PipeWireBackend : public Backend {
                          .arg(i).arg(pwLabel(b.type), num(b.freq), num(b.q), num(b.gain));
             links << QString(R"({ output = "%1:Out" input = "b%2:In" })").arg(prev).arg(i);
             prev = QString("b%1").arg(i);
+        }
+        // Always in the graph when installed, so turning it on or off is a param change.
+        if (!clipPlugin.isEmpty()) {
+            nodes << QString(R"({ type = ladspa name = clip plugin = "%1" label = suzune_softclip control = { "Enable" = %2 } })")
+                         .arg(clipPlugin).arg(p.softClip ? 1 : 0);
+            links << QString(R"({ output = "%1:Out" input = "clip:In" })").arg(prev);
         }
         return QString(R"(
 context.properties = { log.level = 0 }
@@ -164,6 +184,7 @@ public:
             params << QString(R"("b%1:Freq" %2 "b%1:Q" %3 "b%1:Gain" %4)")
                           .arg(i).arg(num(b.freq), num(b.q), num(b.gain));
         }
+        if (!clipPlugin.isEmpty()) params << QString(R"("clip:Enable" %1)").arg(p.softClip ? 1 : 0);
         QProcess cli;
         cli.setProgram("pw-cli");
         cli.setArguments({"set-param", QString::number(nodeId), "Props",
@@ -208,6 +229,7 @@ class PulseBackend : public Backend {
         std::vector<Coefs> c;
         std::vector<std::array<double, 4>> z; // per band: s1,s2 for L and R
         double gain = 1;
+        bool clip = false;
         float buf[frames * 2];
         while (in && o && running) {
             if (pa_simple_read(in, buf, bytes, &err) < 0) break;
@@ -216,6 +238,7 @@ class PulseBackend : public Backend {
                 for (const Band &b : pending.bands) c.push_back(design(b, ss.rate));
                 if (z.size() != c.size()) z.assign(c.size(), {});
                 gain = std::pow(10.0, pending.preamp / 20);
+                clip = pending.softClip;
                 dirty = false;
             }
             for (uint32_t i = 0; i < frames * 2; ++i) {
@@ -228,7 +251,7 @@ class PulseBackend : public Backend {
                     s[ch + 1] = c[k].b2 * x - c[k].a2 * y;
                     x = y;
                 }
-                buf[i] = float(x);
+                buf[i] = clip ? softClip(float(x)) : float(x);
             }
             if (pa_simple_write(o, buf, bytes, &err) < 0) break;
         }

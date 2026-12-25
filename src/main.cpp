@@ -62,7 +62,7 @@ int main(int argc, char *argv[])
         if (int code = sendToRunning(args); code >= 0) return code;
         Controller eq(false); // nobody running: edit the stored state directly
         QTextStream out(stdout);
-        return runCli(eq, args, QDir::current(), out);
+        return runCli(eq, nullptr, args, QDir::current(), out);
     }
 
     QApplication app(argc, argv); // widgets only for the tray menu
@@ -125,7 +125,7 @@ int main(int argc, char *argv[])
                 show();
             } else {
                 QTextStream out(&text);
-                code = runCli(eq, a, QDir(req["cwd"].toString()), out);
+                code = runCli(eq, &shell, a, QDir(req["cwd"].toString()), out);
                 out.flush();
             }
             c->write(QByteArray::number(code) + "\n" + text.toUtf8());
