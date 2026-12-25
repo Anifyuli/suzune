@@ -314,8 +314,7 @@ ApplicationWindow {
 
     component Page: Flickable {
         default property alias content: col.data
-        property real bottomRoom: 8 // pages with a floating button set more, so it never covers the last card
-        contentHeight: col.implicitHeight + bottomRoom
+        contentHeight: col.implicitHeight + 8
         boundsBehavior: Flickable.StopAtBounds
         clip: true
         // Scrollbar in its own gutter at the pane's edge, never over the cards.
@@ -405,29 +404,6 @@ ApplicationWindow {
             }
         }
         Rectangle { anchors.fill: parent; radius: 20; color: "transparent"; border.color: win.m3.outline }
-    }
-
-    // M3 extended FAB.
-    component Fab: AbstractButton {
-        id: fab
-        property string iconName
-        implicitHeight: 56
-        implicitWidth: fabRow.implicitWidth + 40
-        background: Rectangle {
-            radius: 16
-            color: fab.down ? Qt.lighter(win.m3.primaryContainer, 1.25)
-                            : fab.hovered ? Qt.lighter(win.m3.primaryContainer, 1.12) : win.m3.primaryContainer
-            layer.enabled: true
-        }
-        contentItem: Item {
-            Row {
-                id: fabRow
-                anchors.centerIn: parent
-                spacing: 12
-                IconImage { source: "data/icons/" + fab.iconName + ".svg"; sourceSize: Qt.size(20, 20); color: win.m3.primaryContainerInk; anchors.verticalCenter: parent.verticalCenter }
-                Label { text: fab.text; font.pixelSize: 14; font.weight: Font.Medium; color: win.m3.primaryContainerInk }
-            }
-        }
     }
 
     // AutoEQ-style knob: value in the middle, label underneath.
@@ -861,7 +837,6 @@ ApplicationWindow {
 
         Page {
             anchors.fill: parent
-            bottomRoom: shell.advanced ? 96 : 8 // the "Add band" FAB only shows in Advanced
 
             Card {
                 ResponseGraph {
@@ -1010,7 +985,23 @@ ApplicationWindow {
                 }
             }
 
-            SectionLabel { visible: shell.advanced; text: qsTr("Parametric filters") }
+            // Section title with its own "Add band" button: a floating button would need
+            // empty room under the last card, which read as overscroll.
+            RowLayout {
+                visible: shell.advanced
+                Layout.fillWidth: true
+                SectionLabel { text: qsTr("Parametric filters"); Layout.fillWidth: true }
+                Button {
+                    text: qsTr("Add band")
+                    Material.background: win.m3.primaryContainer
+                    Material.foreground: win.m3.primaryContainerInk
+                    Material.elevation: 0
+                    icon.source: "data/icons/Add_Icon.svg"
+                    icon.width: 16; icon.height: 16
+                    icon.color: win.m3.primaryContainerInk
+                    onClicked: { eq.addBand("PK", 1000, 0, 1); eqPage.selected = eq.bands.length - 1 }
+                }
+            }
 
             Card {
                 visible: shell.advanced
@@ -1149,15 +1140,6 @@ ApplicationWindow {
             }
         }
 
-        Fab {
-            visible: shell.advanced
-            anchors.right: parent.right
-            anchors.bottom: parent.bottom
-            anchors.margins: 16
-            text: qsTr("Add band")
-            iconName: "Add_Icon"
-            onClicked: { eq.addBand("PK", 1000, 0, 1); eqPage.selected = eq.bands.length - 1 }
-        }
     }
 
     component PresetsPage: Page {
