@@ -125,7 +125,6 @@ ApplicationWindow {
                         qsTr("Thy sound, most finely tuned"),
                         qsTr("For thine ears of discerning taste"),
                         qsTr("To each apparatus, a most agreeable voice"),
-                        qsTr("Pray, lend thine ear"),
                         qsTr("Treble most splendid, bass most profound, I daresay")
                     ]
                     property int index: 0
