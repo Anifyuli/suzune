@@ -1,5 +1,5 @@
 Name:           suzune
-Version:        0.1.1
+Version:        0.1.2
 Release:        1%{?snap}%{?dist}
 Summary:        Simple output equalizer for PipeWire and PulseAudio
 # Code GPL-3.0-or-later; bundled Material icons Apache-2.0; bundled Roboto font OFL-1.1
@@ -66,6 +66,10 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/suzune.desktop
 %{_datadir}/fish/vendor_completions.d/suzune.fish
 
 %changelog
+* Fri Dec 25 2026 Anifyuli - 0.1.2-1
+- Translations (id, ja, zh_Hans, zh_Hant, zh_TW), AutoEQ search in the app,
+  undo/redo, level meter with clip light, suzune next/prev, dB scale
+
 * Fri Dec 25 2026 Anifyuli - 0.1.1-1
 - Soft clip, six everyday presets with descriptions, exact AutoEQ import into
   knobs and sliders, suzune config, shell completion, What's new on About

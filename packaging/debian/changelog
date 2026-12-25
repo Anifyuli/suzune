@@ -1,3 +1,10 @@
+suzune (0.1.2-1) unstable; urgency=medium
+
+  * Translations (id, ja, zh_Hans, zh_Hant, zh_TW), AutoEQ search in the
+    app, undo/redo, level meter with clip light, suzune next/prev, dB scale.
+
+ -- Anifyuli <anifyuli@users.noreply.github.com>  Fri, 25 Dec 2026 23:30:00 +0700
+
 suzune (0.1.1-1) unstable; urgency=medium
 
   * Soft clip, six everyday presets with descriptions, exact AutoEQ import

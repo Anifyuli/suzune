@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.2 · 25 December 2026
 
 ### New
 - **Translations**: Indonesian, Japanese, Simplified Chinese, Traditional Chinese and Traditional Chinese (Taiwan), picked from your system language
