@@ -895,6 +895,21 @@ ApplicationWindow {
             RowLayout {
                 Layout.fillWidth: true
                 SectionLabel { text: qsTr("Tone"); Layout.fillWidth: true }
+                Button {
+                    // Like the Equalizer's Reset, but only for the knobs: back to the active
+                    // preset's tone as saved; the sliders and filters stay as they are.
+                    readonly property var saved: { eq.presets; eq.preset; return eq.presetTone(eq.preset) }
+                    readonly property var keys: Object.keys(saved).filter(k => !/^g\d/.test(k))
+                    text: qsTr("Reset")
+                    Material.background: win.m3.secondaryContainer
+                    Material.foreground: win.m3.secondaryContainerInk
+                    Material.elevation: 0
+                    enabled: keys.some(k => eq.tone[k] !== saved[k])
+                    onClicked: { for (const k of keys) eq.setTone(k, saved[k]) }
+                    ToolTip.visible: hovered
+                    ToolTip.delay: 600
+                    ToolTip.text: qsTr("Undo your tone changes: back to \"%1\" as saved").arg(eq.preset)
+                }
                 Segmented {
                     options: [qsTr("Simple"), qsTr("Advanced")]
                     current: shell.advanced ? 1 : 0
@@ -1737,7 +1752,16 @@ ApplicationWindow {
         anchors.centerIn: parent
         modal: true
         standardButtons: Dialog.Save | Dialog.Cancel
-        TextField { id: nameField; width: 300; placeholderText: qsTr("Preset name") }
+        // implicitWidth, not width: the dialog sizes itself from its content's implicit
+        // size, so a plain width left the field wider than the dialog around it.
+        TextField {
+            id: nameField
+            implicitWidth: 320
+            placeholderText: qsTr("Preset name")
+            onAccepted: if (text.trim() !== "") saveDialog.accept()
+        }
+        onOpened: nameField.forceActiveFocus()
+        Component.onCompleted: standardButton(Dialog.Save).enabled = Qt.binding(() => nameField.text.trim() !== "")
         onAccepted: if (!eq.savePreset(nameField.text)) win.toast(qsTr("Invalid name, or it belongs to a built-in preset"))
     }
 

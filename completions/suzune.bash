@@ -1,0 +1,37 @@
+# bash completion for suzune
+_suzune_presets() { suzune presets 2>/dev/null | sed -e 's/^..//' -e 's/  \[built-in\]$//'; }
+_suzune_sinks() { suzune devices 2>/dev/null | awk '{print $NF}'; }
+
+_suzune() {
+    local cur=${COMP_WORDS[COMP_CWORD]} prev=${COMP_WORDS[1]}
+    local IFS=$'\n'
+    if (( COMP_CWORD == 1 )); then
+        COMPREPLY=($(compgen -W $'--headless\nstatus\non\noff\ndevices\npresets\nload\nsave\ndelete\nimport\nexport\npreamp\nband\ntone\noutput\nquit\nhelp' -- "$cur"))
+        return
+    fi
+    case $prev in
+        load|delete|save)
+            (( COMP_CWORD == 2 )) || return
+            # preset names may hold spaces: quote what we offer
+            local p; COMPREPLY=()
+            for p in $(_suzune_presets); do
+                [[ $p == "$cur"* ]] && COMPREPLY+=("$(printf '%q' "$p")")
+            done ;;
+        import|export) (( COMP_CWORD == 2 )) && COMPREPLY=($(compgen -f -- "$cur")) ;;
+        output) (( COMP_CWORD == 2 )) && COMPREPLY=($(compgen -W "auto"$'\n'"$(_suzune_sinks)" -- "$cur")) ;;
+        tone)
+            if (( COMP_CWORD == 2 )); then
+                COMPREPLY=($(compgen -W $'bass_gain\nbass_freq\nbass_q\ntreble_gain\ntreble_freq\ntreble_q\ntilt\nauto_preamp' -- "$cur"))
+            elif (( COMP_CWORD == 3 )) && [[ ${COMP_WORDS[2]} == auto_preamp ]]; then
+                COMPREPLY=($(compgen -W $'on\noff' -- "$cur"))
+            fi ;;
+        band)
+            if (( COMP_CWORD == 2 )); then COMPREPLY=($(compgen -W $'add\nset\nremove' -- "$cur"))
+            elif (( COMP_CWORD == 3 )) && [[ ${COMP_WORDS[2]} == add ]]; then COMPREPLY=($(compgen -W $'PK\nLSC\nHSC' -- "$cur"))
+            elif (( COMP_CWORD >= 4 )) && [[ ${COMP_WORDS[2]} == set ]]; then
+                compopt -o nospace 2>/dev/null
+                COMPREPLY=($(compgen -W $'type=\nfreq=\ngain=\nq=' -- "$cur"))
+            fi ;;
+    esac
+}
+complete -F _suzune suzune

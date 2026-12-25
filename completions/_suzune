@@ -1,0 +1,61 @@
+#compdef suzune
+# zsh completion for suzune
+
+_suzune_presets() {
+    local -a presets
+    presets=(${(f)"$(suzune presets 2>/dev/null | sed -e 's/^..//' -e 's/  \[built-in\]$//')"})
+    _describe -t presets preset presets
+}
+_suzune_sinks() {
+    local -a sinks
+    sinks=(auto ${(f)"$(suzune devices 2>/dev/null | awk '{print $NF}')"})
+    _describe -t sinks output sinks
+}
+
+_suzune() {
+    local -a commands
+    commands=(
+        '--headless:run the equalizer without a window'
+        'status:show output device, preset and filters'
+        'on:enable the equalizer'
+        'off:disable the equalizer'
+        'devices:list detected outputs'
+        'presets:list presets'
+        'load:load a preset for the current output'
+        'save:save the current filters as a preset'
+        'delete:delete a user preset'
+        'import:import an AutoEQ ParametricEQ.txt and load it'
+        'export:export the current filters (AutoEQ format)'
+        'preamp:set the preamp in dB'
+        'band:add, change or remove a filter band'
+        'tone:show or set a tone control'
+        'output:show, or pin the EQ to one output'
+        'quit:stop a running instance'
+        'help:show help'
+    )
+    if (( CURRENT == 2 )); then
+        _describe -t commands command commands
+        return
+    fi
+    case $words[2] in
+        load|delete|save) (( CURRENT == 3 )) && _suzune_presets ;;
+        import) (( CURRENT == 3 )) && _files -g '*.txt' ;;
+        export) (( CURRENT == 3 )) && _files ;;
+        output) (( CURRENT == 3 )) && _suzune_sinks ;;
+        tone)
+            if (( CURRENT == 3 )); then
+                _values key bass_gain bass_freq bass_q treble_gain treble_freq treble_q tilt auto_preamp
+            elif (( CURRENT == 4 )) && [[ $words[3] == auto_preamp ]]; then
+                _values value on off
+            fi ;;
+        band)
+            if (( CURRENT == 3 )); then _values action add set remove
+            elif (( CURRENT == 4 )) && [[ $words[3] == add ]]; then _values type PK LSC HSC
+            elif (( CURRENT >= 5 )) && [[ $words[3] == set ]]; then
+                compset -P '*='
+                [[ -n $IPREFIX ]] || _values -S '=' field type freq gain q
+            fi ;;
+    esac
+}
+
+_suzune "$@"

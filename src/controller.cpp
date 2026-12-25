@@ -316,6 +316,15 @@ QVariantMap Controller::tone() const
     return m;
 }
 
+QVariantMap Controller::presetTone(const QString &name) const
+{
+    Preset p;
+    readPreset(name, p); // unknown preset: p stays default, so this gives the defaults
+    QVariantMap m;
+    for (const QString &k : toneKeys()) m[k] = toneValue(p, k);
+    return m;
+}
+
 bool Controller::setTone(const QString &key, double value)
 {
     if (!setToneValue(cur_, key, value)) return false;

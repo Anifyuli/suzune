@@ -54,6 +54,13 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/suzune.desktop
 %{_datadir}/applications/suzune.desktop
 %{_datadir}/icons/hicolor/scalable/apps/suzune.svg
 %{_datadir}/icons/hicolor/symbolic/apps/suzune-symbolic.svg
+%{_datadir}/bash-completion/completions/suzune
+%dir %{_datadir}/zsh
+%dir %{_datadir}/zsh/site-functions
+%{_datadir}/zsh/site-functions/_suzune
+%dir %{_datadir}/fish
+%dir %{_datadir}/fish/vendor_completions.d
+%{_datadir}/fish/vendor_completions.d/suzune.fish
 
 %changelog
 * Fri Dec 25 2026 Anifyuli - 0.1-1

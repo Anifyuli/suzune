@@ -63,6 +63,7 @@ public:
     Q_INVOKABLE void removeBand(int i);
     Q_INVOKABLE bool setTone(const QString &key, double value);
     Q_INVOKABLE bool loadPreset(const QString &name);
+    Q_INVOKABLE QVariantMap presetTone(const QString &name) const; // tone values as saved in a preset (defaults if none)
     Q_INVOKABLE bool savePreset(const QString &name);
     Q_INVOKABLE bool deletePreset(const QString &name);
     Q_INVOKABLE bool isBuiltin(const QString &name) const;

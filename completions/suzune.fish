@@ -1,0 +1,37 @@
+# fish completion for suzune
+function __suzune_presets
+    suzune presets 2>/dev/null | string sub -s 3 | string replace -r '  \[built-in\]$' ''
+end
+function __suzune_sinks
+    echo auto
+    suzune devices 2>/dev/null | string match -r '\S+$'
+end
+
+set -l cmds --headless status on off devices presets load save delete import export preamp band tone output quit help
+complete -c suzune -f
+complete -c suzune -n "not __fish_seen_subcommand_from $cmds" -l headless -d 'Run the equalizer without a window'
+complete -c suzune -n "not __fish_seen_subcommand_from $cmds" -a status -d 'Show output device, preset and filters'
+complete -c suzune -n "not __fish_seen_subcommand_from $cmds" -a on -d 'Enable the equalizer'
+complete -c suzune -n "not __fish_seen_subcommand_from $cmds" -a off -d 'Disable the equalizer'
+complete -c suzune -n "not __fish_seen_subcommand_from $cmds" -a devices -d 'List detected outputs'
+complete -c suzune -n "not __fish_seen_subcommand_from $cmds" -a presets -d 'List presets'
+complete -c suzune -n "not __fish_seen_subcommand_from $cmds" -a load -d 'Load a preset'
+complete -c suzune -n "not __fish_seen_subcommand_from $cmds" -a save -d 'Save the current filters as a preset'
+complete -c suzune -n "not __fish_seen_subcommand_from $cmds" -a delete -d 'Delete a user preset'
+complete -c suzune -n "not __fish_seen_subcommand_from $cmds" -a import -d 'Import an AutoEQ ParametricEQ.txt'
+complete -c suzune -n "not __fish_seen_subcommand_from $cmds" -a export -d 'Export the current filters'
+complete -c suzune -n "not __fish_seen_subcommand_from $cmds" -a preamp -d 'Set the preamp (dB)'
+complete -c suzune -n "not __fish_seen_subcommand_from $cmds" -a band -d 'Add, change or remove a band'
+complete -c suzune -n "not __fish_seen_subcommand_from $cmds" -a tone -d 'Show or set a tone control'
+complete -c suzune -n "not __fish_seen_subcommand_from $cmds" -a output -d 'Show, or pin the EQ to one output'
+complete -c suzune -n "not __fish_seen_subcommand_from $cmds" -a quit -d 'Stop a running instance'
+complete -c suzune -n "not __fish_seen_subcommand_from $cmds" -a help -d 'Show help'
+
+complete -c suzune -n "__fish_seen_subcommand_from load delete save; and test (count (commandline -opc)) -eq 2" -a "(__suzune_presets)"
+complete -c suzune -n "__fish_seen_subcommand_from import export; and test (count (commandline -opc)) -eq 2" -F
+complete -c suzune -n "__fish_seen_subcommand_from output; and test (count (commandline -opc)) -eq 2" -a "(__suzune_sinks)"
+complete -c suzune -n "__fish_seen_subcommand_from tone; and test (count (commandline -opc)) -eq 2" -a "bass_gain bass_freq bass_q treble_gain treble_freq treble_q tilt auto_preamp"
+complete -c suzune -n "__fish_seen_subcommand_from auto_preamp; and test (count (commandline -opc)) -eq 3" -a "on off"
+complete -c suzune -n "__fish_seen_subcommand_from band; and test (count (commandline -opc)) -eq 2" -a "add set remove"
+complete -c suzune -n "__fish_seen_subcommand_from add; and test (count (commandline -opc)) -eq 3" -a "PK LSC HSC"
+complete -c suzune -n "__fish_seen_subcommand_from set; and test (count (commandline -opc)) -ge 4" -a "type= freq= gain= q="
