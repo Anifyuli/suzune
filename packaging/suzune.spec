@@ -15,8 +15,10 @@ BuildRequires:  cmake(Qt6QuickControls2)
 BuildRequires:  cmake(Qt6Network)
 BuildRequires:  cmake(Qt6Widgets)
 BuildRequires:  desktop-file-utils
+BuildRequires:  hicolor-icon-theme
 
 Requires:       /usr/bin/pactl
+Requires:       hicolor-icon-theme
 Recommends:     /usr/bin/pw-cli
 %if 0%{?suse_version}
 Requires:       qt6-declarative-imports
@@ -50,11 +52,6 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/suzune.desktop
 %doc README.md
 %{_bindir}/suzune
 %{_datadir}/applications/suzune.desktop
-%dir %{_datadir}/icons/hicolor
-%dir %{_datadir}/icons/hicolor/scalable
-%dir %{_datadir}/icons/hicolor/scalable/apps
-%dir %{_datadir}/icons/hicolor/symbolic
-%dir %{_datadir}/icons/hicolor/symbolic/apps
 %{_datadir}/icons/hicolor/scalable/apps/suzune.svg
 %{_datadir}/icons/hicolor/symbolic/apps/suzune-symbolic.svg
 

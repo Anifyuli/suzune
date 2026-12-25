@@ -28,4 +28,5 @@ install(FILES data/icons/suzune-symbolic.svg DESTINATION ${CMAKE_INSTALL_DATADIR
 enable_testing()
 add_executable(eq_test tests/eq_test.cpp src/eq.cpp)
 target_link_libraries(eq_test PRIVATE Qt6::Core)
+target_compile_options(eq_test PRIVATE -UNDEBUG) # the test is asserts: keep them in Release builds too
 add_test(NAME eq_test COMMAND eq_test)
