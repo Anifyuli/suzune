@@ -20,6 +20,7 @@ _suzune() {
         'on:enable the equalizer'
         'off:disable the equalizer'
         'config:list, show or change settings'
+        'compare:switch between the original and the equalizer'
         'devices:list detected outputs'
         'presets:list presets'
         'load:load a preset for the current output'
@@ -30,6 +31,7 @@ _suzune() {
         'save:save the current filters as a preset'
         'delete:delete a user preset'
         'rename:rename a user preset'
+        'describe:describe a user preset'
         'import:import an EQ file (.txt, .irs, .wav) and load it'
         'export:export the current filters (AutoEQ format)'
         'backup:save all settings and your presets in one file'
@@ -46,7 +48,8 @@ _suzune() {
         return
     fi
     case $words[2] in
-        load|delete|rename|save) (( CURRENT == 3 )) && _suzune_presets ;;
+        load|delete|rename|save|describe) (( CURRENT == 3 )) && _suzune_presets ;;
+        compare) (( CURRENT == 3 )) && _values value on off ;;
         config)
             if (( CURRENT == 3 )); then
                 _values setting loudness crossfeed balance softclip autostart tray visualizer visualizer-style mode font theme accent

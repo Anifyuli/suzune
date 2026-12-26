@@ -1,0 +1,35 @@
+# Experimental. Build and install for your user:
+#   flatpak-builder --user --install --force-clean --install-deps-from=flathub flatpak-build packaging/flatpak/io.github.anifyuli.suzune.yml
+#
+# The runtime has no `pipewire` program, so Suzune uses its PulseAudio engine here
+# (over pipewire-pulse on PipeWire systems): same filters, a little more latency.
+id: io.github.anifyuli.suzune
+runtime: org.kde.Platform
+runtime-version: "6.12"
+sdk: org.kde.Sdk
+command: suzune
+rename-desktop-file: suzune.desktop
+rename-icon: suzune
+finish-args:
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=all # pipewire-pulse only lets a sandbox move other apps' sound with this (and it covers the GPU)
+  - --socket=pulseaudio
+  - --share=network # AutoEQ search
+  - --talk-name=org.kde.StatusNotifierWatcher # tray icon
+modules:
+  - name: suzune
+    buildsystem: cmake-ninja
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=Release
+    post-install: # the store page has to follow the renames above
+      - sed -i 's|>suzune\.desktop</launchable>|>io.github.anifyuli.suzune.desktop</launchable>|; s|>suzune</icon>|>io.github.anifyuli.suzune</icon>|' /app/share/metainfo/io.github.anifyuli.suzune.metainfo.xml
+    sources:
+      - type: dir
+        path: ../..
+        skip:
+          - build
+          - .git
+          - .flatpak-builder
+          - flatpak-build

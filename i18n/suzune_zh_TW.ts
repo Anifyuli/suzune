@@ -202,6 +202,26 @@
         <translation> · 自動</translation>
     </message>
     <message>
+        <source>Original</source>
+        <translation>原聲</translation>
+    </message>
+    <message>
+        <source>With EQ</source>
+        <translation>等化後</translation>
+    </message>
+    <message>
+        <source>The sound without Suzune, just as loud, for a fair comparison (Ctrl+E)</source>
+        <translation>不經過 Suzune 的聲音，音量相同，便於公平比較 (Ctrl+E)</translation>
+    </message>
+    <message>
+        <source>The sound with your settings (Ctrl+E)</source>
+        <translation>套用您的設定後的聲音 (Ctrl+E)</translation>
+    </message>
+    <message>
+        <source>Compare</source>
+        <translation>比較</translation>
+    </message>
+    <message>
         <source>Frequency response</source>
         <translation>頻率響應</translation>
     </message>
@@ -566,14 +586,6 @@
         <translation>釘選至頂端</translation>
     </message>
     <message>
-        <source>Rename or delete</source>
-        <translation>重新命名或刪除</translation>
-    </message>
-    <message>
-        <source>Rename…</source>
-        <translation>重新命名…</translation>
-    </message>
-    <message>
         <source>Playing apps</source>
         <translation>正在播放的應用程式</translation>
     </message>
@@ -848,6 +860,102 @@
         <translation>曲線</translation>
     </message>
     <message>
+        <source>Guide</source>
+        <translation>指南</translation>
+    </message>
+    <message>
+        <source>Set up your sound in three steps</source>
+        <translation>三步設定好聲音</translation>
+    </message>
+    <message>
+        <source>Welcome to Suzune</source>
+        <translation>歡迎使用 Suzune</translation>
+    </message>
+    <message>
+        <source>Pick a starting point</source>
+        <translation>選擇起點</translation>
+    </message>
+    <message>
+        <source>Hear the difference</source>
+        <translation>聽聽差別</translation>
+    </message>
+    <message>
+        <source>Three short steps to a better sound. First: where do you listen?</source>
+        <translation>三個簡短步驟，讓聲音更好聽。首先：您用什麼裝置聽？</translation>
+    </message>
+    <message>
+        <source>Using headphones? Plug them in or connect them now: Suzune notices, and keeps a sound of its own for each output.</source>
+        <translation>使用耳機？現在就插入或連接：Suzune 會自動辨識，並為每個輸出分別儲存聲音設定。</translation>
+    </message>
+    <message>
+        <source>You&apos;re listening on speakers: these presets suit them.</source>
+        <translation>您正在使用喇叭：這些預設很適合。</translation>
+    </message>
+    <message>
+        <source>Look your headphones up in AutoEQ for a correction measured on that very model, or start with a preset.</source>
+        <translation>在 AutoEQ 中尋找您的耳機，取得針對該型號實測的校正，或從預設開始。</translation>
+    </message>
+    <message>
+        <source>Now: %1</source>
+        <translation>目前：%1</translation>
+    </message>
+    <message>
+        <source>Play a song you know well, then switch between the two. Both are equally loud, so you hear the sound and not the volume.</source>
+        <translation>播放一首您熟悉的歌，然後在兩者之間切換。兩者音量相同，聽到的就是音色的差別。</translation>
+    </message>
+    <message>
+        <source>Too much or too little? Season it with the bass and treble knobs on the Equalizer page. This comparison stays at the bottom left.</source>
+        <translation>太多或太少？在「等化器」頁面用低音和高音旋鈕調味。這個比較開關始終在左下角。</translation>
+    </message>
+    <message>
+        <source>Skip</source>
+        <translation>略過</translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation>返回</translation>
+    </message>
+    <message>
+        <source>Close the guide; it stays available on the About page</source>
+        <translation>關閉指南；可隨時在「關於」頁面開啟</translation>
+    </message>
+    <message>
+        <source>Previous step</source>
+        <translation>上一步</translation>
+    </message>
+    <message>
+        <source>Turn on and continue</source>
+        <translation>開啟並繼續</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>完成</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>繼續</translation>
+    </message>
+    <message>
+        <source>Next step</source>
+        <translation>下一步</translation>
+    </message>
+    <message>
+        <source>Edit preset</source>
+        <translation>編輯預設</translation>
+    </message>
+    <message>
+        <source>Could not save the preset</source>
+        <translation>無法儲存預設</translation>
+    </message>
+    <message>
+        <source>Description (optional)</source>
+        <translation>說明（選填）</translation>
+    </message>
+    <message>
+        <source>Save the name and description</source>
+        <translation>儲存名稱和說明</translation>
+    </message>
+    <message>
         <source>Back up settings and presets</source>
         <translation>備份設定和預設</translation>
     </message>
@@ -886,6 +994,14 @@
     <message>
         <source>Mirror</source>
         <translation>鏡像</translation>
+    </message>
+    <message>
+        <source>Edit or delete</source>
+        <translation>編輯或刪除</translation>
+    </message>
+    <message>
+        <source>Edit…</source>
+        <translation>編輯…</translation>
     </message>
     <message>
         <source>Lifts bass and treble as you turn the volume down, the way ears need it.</source>
@@ -1096,28 +1212,12 @@
         <translation>名稱無效，或與內建預設集重複</translation>
     </message>
     <message>
-        <source>Rename preset</source>
-        <translation>重新命名預設</translation>
-    </message>
-    <message>
-        <source>Could not rename the preset</source>
-        <translation>無法重新命名預設</translation>
-    </message>
-    <message>
         <source>Another preset has this name.</source>
         <translation>已有其他預設使用此名稱。</translation>
     </message>
     <message>
         <source>A name can&apos;t contain &quot;/&quot; or start with a dot.</source>
         <translation>名稱不能包含「/」，也不能以點開頭。</translation>
-    </message>
-    <message>
-        <source>Rename</source>
-        <translation>重新命名</translation>
-    </message>
-    <message>
-        <source>Give this preset the new name</source>
-        <translation>為此預設使用新名稱</translation>
     </message>
     <message>
         <source>Import from AutoEQ</source>
@@ -1309,6 +1409,10 @@
     <message>
         <source> (off)</source>
         <translation>（關）</translation>
+    </message>
+    <message>
+        <source>Start the equalizer on login</source>
+        <translation>登入時啟動等化器</translation>
     </message>
     <message>
         <source>%1 (built with %2)</source>

@@ -1,3 +1,10 @@
+suzune (0.4.0-1) unstable; urgency=medium
+
+  * Compare the original and the EQ at the same loudness; guide on first
+    start; descriptions for your own presets
+
+ -- Anifyuli <anifyuli@users.noreply.github.com>  Sat, 26 Dec 2026 20:00:00 +0700
+
 suzune (0.3.1-1) unstable; urgency=medium
 
   * Messages at the bottom of the window show in full; restoring a backup is

@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.0 · 26 December 2026
+
+### New
+- Compare: switch between the original sound and your EQ (bottom left, Ctrl+E or `suzune compare`). Both play equally loud, judged by the music that is on, so louder can't pass for better
+- A three-step guide on first start: your output, a starting point, and the difference. Also under About > Guide
+- Your own presets can have a description: Edit… in their ⋮ menu
+- An experimental Flatpak, for distros without a package
+
+### Fixed
+- In a narrow window, the Equalizer heading no longer runs into the undo button
+
 ## 0.3.1 · 26 December 2026
 
 ### Fixed

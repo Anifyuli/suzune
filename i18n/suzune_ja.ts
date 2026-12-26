@@ -202,6 +202,26 @@
         <translation> · 自動</translation>
     </message>
     <message>
+        <source>Original</source>
+        <translation>元の音</translation>
+    </message>
+    <message>
+        <source>With EQ</source>
+        <translation>EQ あり</translation>
+    </message>
+    <message>
+        <source>The sound without Suzune, just as loud, for a fair comparison (Ctrl+E)</source>
+        <translation>Suzune を通さない音。公平に比べられるよう同じ音量です (Ctrl+E)</translation>
+    </message>
+    <message>
+        <source>The sound with your settings (Ctrl+E)</source>
+        <translation>設定を反映した音 (Ctrl+E)</translation>
+    </message>
+    <message>
+        <source>Compare</source>
+        <translation>比較</translation>
+    </message>
+    <message>
         <source>Frequency response</source>
         <translation>周波数特性</translation>
     </message>
@@ -566,14 +586,6 @@
         <translation>先頭にピン留め</translation>
     </message>
     <message>
-        <source>Rename or delete</source>
-        <translation>名前の変更または削除</translation>
-    </message>
-    <message>
-        <source>Rename…</source>
-        <translation>名前を変更…</translation>
-    </message>
-    <message>
         <source>Playing apps</source>
         <translation>再生中のアプリ</translation>
     </message>
@@ -848,6 +860,102 @@
         <translation>ライン</translation>
     </message>
     <message>
+        <source>Guide</source>
+        <translation>ガイド</translation>
+    </message>
+    <message>
+        <source>Set up your sound in three steps</source>
+        <translation>3 ステップで音を設定します</translation>
+    </message>
+    <message>
+        <source>Welcome to Suzune</source>
+        <translation>Suzune へようこそ</translation>
+    </message>
+    <message>
+        <source>Pick a starting point</source>
+        <translation>出発点を選ぶ</translation>
+    </message>
+    <message>
+        <source>Hear the difference</source>
+        <translation>違いを聴く</translation>
+    </message>
+    <message>
+        <source>Three short steps to a better sound. First: where do you listen?</source>
+        <translation>より良い音まで短い 3 ステップ。まず、何で聴いていますか？</translation>
+    </message>
+    <message>
+        <source>Using headphones? Plug them in or connect them now: Suzune notices, and keeps a sound of its own for each output.</source>
+        <translation>ヘッドホンを使う場合は、今つないでください。Suzune が自動で認識し、出力ごとに音の設定を保存します。</translation>
+    </message>
+    <message>
+        <source>You&apos;re listening on speakers: these presets suit them.</source>
+        <translation>スピーカーで再生中です。これらのプリセットが合います。</translation>
+    </message>
+    <message>
+        <source>Look your headphones up in AutoEQ for a correction measured on that very model, or start with a preset.</source>
+        <translation>AutoEQ でお使いのヘッドホンを探すと、その機種の測定に基づく補正が使えます。プリセットから始めることもできます。</translation>
+    </message>
+    <message>
+        <source>Now: %1</source>
+        <translation>現在：%1</translation>
+    </message>
+    <message>
+        <source>Play a song you know well, then switch between the two. Both are equally loud, so you hear the sound and not the volume.</source>
+        <translation>よく知っている曲を流して、2 つを切り替えてみてください。音量は同じなので、音質の違いだけがわかります。</translation>
+    </message>
+    <message>
+        <source>Too much or too little? Season it with the bass and treble knobs on the Equalizer page. This comparison stays at the bottom left.</source>
+        <translation>強すぎたり弱すぎたりしたら、イコライザー画面の低音・高音つまみで調整を。この比較は左下でいつでも使えます。</translation>
+    </message>
+    <message>
+        <source>Skip</source>
+        <translation>スキップ</translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation>戻る</translation>
+    </message>
+    <message>
+        <source>Close the guide; it stays available on the About page</source>
+        <translation>ガイドを閉じます。「情報」ページからいつでも開けます</translation>
+    </message>
+    <message>
+        <source>Previous step</source>
+        <translation>前のステップ</translation>
+    </message>
+    <message>
+        <source>Turn on and continue</source>
+        <translation>オンにして続ける</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>完了</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>続ける</translation>
+    </message>
+    <message>
+        <source>Next step</source>
+        <translation>次のステップ</translation>
+    </message>
+    <message>
+        <source>Edit preset</source>
+        <translation>プリセットを編集</translation>
+    </message>
+    <message>
+        <source>Could not save the preset</source>
+        <translation>プリセットを保存できませんでした</translation>
+    </message>
+    <message>
+        <source>Description (optional)</source>
+        <translation>説明（任意）</translation>
+    </message>
+    <message>
+        <source>Save the name and description</source>
+        <translation>名前と説明を保存します</translation>
+    </message>
+    <message>
         <source>Back up settings and presets</source>
         <translation>設定とプリセットのバックアップ</translation>
     </message>
@@ -886,6 +994,14 @@
     <message>
         <source>Mirror</source>
         <translation>ミラー</translation>
+    </message>
+    <message>
+        <source>Edit or delete</source>
+        <translation>編集または削除</translation>
+    </message>
+    <message>
+        <source>Edit…</source>
+        <translation>編集…</translation>
     </message>
     <message>
         <source>Lifts bass and treble as you turn the volume down, the way ears need it.</source>
@@ -1096,28 +1212,12 @@
         <translation>無効な名前か、内蔵プリセットの名前です</translation>
     </message>
     <message>
-        <source>Rename preset</source>
-        <translation>プリセットの名前を変更</translation>
-    </message>
-    <message>
-        <source>Could not rename the preset</source>
-        <translation>プリセットの名前を変更できませんでした</translation>
-    </message>
-    <message>
         <source>Another preset has this name.</source>
         <translation>この名前は別のプリセットで使われています。</translation>
     </message>
     <message>
         <source>A name can&apos;t contain &quot;/&quot; or start with a dot.</source>
         <translation>名前に「/」を含めたり、先頭をドットにしたりすることはできません。</translation>
-    </message>
-    <message>
-        <source>Rename</source>
-        <translation>変更</translation>
-    </message>
-    <message>
-        <source>Give this preset the new name</source>
-        <translation>このプリセットに新しい名前を付けます</translation>
     </message>
     <message>
         <source>Import from AutoEQ</source>
@@ -1309,6 +1409,10 @@
     <message>
         <source> (off)</source>
         <translation>（オフ）</translation>
+    </message>
+    <message>
+        <source>Start the equalizer on login</source>
+        <translation>ログイン時にイコライザーを起動</translation>
     </message>
     <message>
         <source>%1 (built with %2)</source>

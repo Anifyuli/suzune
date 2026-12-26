@@ -96,6 +96,18 @@ static QString presetDir()
     return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + "/presets";
 }
 
+// A user preset is a file by its name.
+static bool usableName(const QString &name)
+{
+    return !name.isEmpty() && !name.contains('/') && !name.startsWith('.');
+}
+
+static bool save(const QString &path, const QByteArray &data) // whole, or not at all
+{
+    QSaveFile f(path);
+    return f.open(QIODevice::WriteOnly) && f.write(data) == data.size() && f.commit();
+}
+
 static QString groupOf(const QVariantMap &dev)
 {
     return "devices/" + dev.value("key").toString().replace('/', '_');
@@ -265,6 +277,7 @@ void Controller::setDevice(const QVariantMap &dev)
 {
     const bool sinkChanged = dev["sink"] != device_["sink"];
     device_ = dev;
+    comparing_ = false;
     QSettings s;
     s.beginGroup(groupOf(dev));
     if (s.contains("state")) {
@@ -351,8 +364,19 @@ void Controller::setSoftClip(bool on)
     settingChanged();
 }
 
+void Controller::setComparing(bool on)
+{
+    if (on == comparing_ || !live_ || !enabled_) return;
+    comparing_ = on;
+    debounce_.start();
+    emit stateChanged();
+}
+
+bool Controller::neverUsed() const { return !QSettings().contains("enabled"); }
+
 void Controller::settingChanged()
 {
+    comparing_ = false;
     if (live_) debounce_.start();
     emit stateChanged();
 }
@@ -404,19 +428,36 @@ void Controller::setCrossfeed(bool on)
 }
 
 // What the backend runs: the current preset, plus the settings that apply to any preset.
-Preset Controller::dsp() const
+Preset Controller::dsp()
 {
     Preset e = effective(cur_);
     e.softClip = softClip();
     e.crossfeed = crossfeed();
     e.balance = balance() / 100.0;
     addLoudness(e, lift());
+    if (comparing_) { // same filters at 0 dB, so switching is only a change of values
+        const double level = loudnessChange(e, music_);
+        for (Band &b : e.bands) b.gain = 0;
+        e.preamp = level;
+        e.limit = level > 0;
+        e.crossfeed = false;
+    }
+    bandGain_.resize(kMusicBands);
+    for (int b = 0; b < kMusicBands; ++b) bandGain_[b] = std::pow(10, responseDb(e, musicBandHz(b)) / 10);
     return e;
+}
+
+void Controller::hear(const QList<double> &music)
+{
+    if (!enabled_ || bandGain_.size() != music.size()) return;
+    music_.resize(music.size());
+    for (int b = 0; b < music.size(); ++b) music_[b] += 0.01 * (music[b] / bandGain_[b] - music_[b]); // ~3 s at 30 a second
 }
 
 void Controller::setEnabled(bool on)
 {
     if (on == enabled_) return;
+    comparing_ = false;
     if (!live_) enabled_ = on;
     else if (on) { tries_ = 0; enabled_ = !device_.isEmpty() && startEq(); }
     else { backend_->stop(); enabled_ = false; }
@@ -505,6 +546,7 @@ void Controller::touched()
         emit historyChanged();
     }
     burst_.start();
+    comparing_ = false;
     emit valuesChanged();
     modified_ = true;
     saveState();
@@ -513,10 +555,38 @@ void Controller::touched()
     if (live_) debounce_.start();
 }
 
+// The user's note on a preset is a comment line in its file, so it goes along when the
+// preset is renamed, backed up or copied; other EQ apps skip it.
+static const QString kNote = "# suzune-note: ";
+
+static QString noteOf(const QString &name)
+{
+    if (name.contains('/')) return {};
+    QFile f(presetDir() + "/" + name + ".txt");
+    if (!f.open(QIODevice::ReadOnly)) return {};
+    const QString first = QString::fromUtf8(f.readLine()).trimmed();
+    return first.startsWith(kNote) ? first.mid(kNote.size()) : QString();
+}
+
+bool Controller::setPresetNote(const QString &name, const QString &raw)
+{
+    if (isBuiltin(name) || !usableName(name)) return false;
+    const QString note = raw.simplified().left(200); // one line
+    if (note == noteOf(name)) return true;
+    QFile f(presetDir() + "/" + name + ".txt");
+    if (!f.open(QIODevice::ReadOnly)) return false;
+    QByteArray text = f.readAll();
+    if (text.startsWith(kNote.toUtf8())) text = text.mid(text.indexOf('\n') + 1);
+    if (!note.isEmpty()) text.prepend((kNote + note + "\n").toUtf8());
+    if (!save(f.fileName(), text)) return false;
+    emit presetsChanged();
+    return true;
+}
+
 QString Controller::presetHint(const QString &name, bool translated) const
 {
     const char *h = kHints.value(name);
-    return !h ? QString() : translated ? tr(h) : QString::fromUtf8(h);
+    return !h ? noteOf(name) : translated ? tr(h) : QString::fromUtf8(h);
 }
 
 bool Controller::isBuiltin(const QString &name) const
@@ -565,6 +635,7 @@ void Controller::checkpoint()
 
 void Controller::restore(const Snapshot &s)
 {
+    comparing_ = false;
     cur_ = s.sound;
     preset_ = s.preset;
     modified_ = s.modified;
@@ -609,6 +680,7 @@ bool Controller::loadPreset(const QString &name)
     Preset p;
     if (!readPreset(name, p)) return false;
     checkpoint();
+    comparing_ = false;
     cur_ = p;
     preset_ = name;
     modified_ = false;
@@ -619,12 +691,6 @@ bool Controller::loadPreset(const QString &name)
     emit stateChanged();
     if (live_) debounce_.start();
     return true;
-}
-
-// A user preset is a file by its name.
-static bool usableName(const QString &name)
-{
-    return !name.isEmpty() && !name.contains('/') && !name.startsWith('.');
 }
 
 // Pins, outputs and the undo history know presets by name: they follow the new one.
@@ -656,9 +722,8 @@ bool Controller::savePreset(const QString &raw)
 {
     const QString name = raw.trimmed();
     if (!usableName(name) || isBuiltin(name)) return false;
-    QFile f(presetDir() + "/" + name + ".txt");
-    if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate)) return false;
-    f.write(toAutoEq(cur_).toUtf8());
+    const QString note = noteOf(name); // saving over a preset keeps it
+    if (!save(presetDir() + "/" + name + ".txt", ((note.isEmpty() ? QString() : kNote + note + "\n") + toAutoEq(cur_)).toUtf8())) return false;
     preset_ = name;
     modified_ = false;
     saveState();
@@ -725,12 +790,6 @@ bool Controller::exportFile(const QUrl &url) const
 QString Controller::beforeRestore()
 {
     return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + "/before-restore.json";
-}
-
-static bool save(const QString &path, const QByteArray &data) // whole, or not at all
-{
-    QSaveFile f(path);
-    return f.open(QIODevice::WriteOnly) && f.write(data) == data.size() && f.commit();
 }
 
 bool Controller::backup(const QUrl &url) const

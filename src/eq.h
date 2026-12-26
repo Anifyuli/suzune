@@ -38,6 +38,13 @@ Preset effective(const Preset &p);
 struct Lift { double bass, treble; }; // dB
 Lift loudnessLift(int strength, double volumeDb); // strength 0 (off) .. 3 (strong)
 void addLoudness(Preset &e, Lift lift);
+// Music as power in kMusicBands log-spaced bands, for loudnessChange().
+inline constexpr int kMusicBands = 64;
+double musicBandHz(int band);  // its centre
+int musicBandOf(double hz);    // -1: outside
+// How much louder (dB) an effective() preset makes this music to the ear (weighted like
+// LUFS). Empty or silent: pink noise, a fair average.
+double loudnessChange(const Preset &e, const QList<double> &music = {});
 // effective() with 0 dB filters dropped and no tone: plain AutoEQ for other apps.
 Preset baked(const Preset &p);
 // Same curve (bands + tone) re-expressed on the 10-band graphic EQ, so the sliders show it.

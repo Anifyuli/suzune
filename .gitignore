@@ -1,2 +1,5 @@
 build/
+flatpak-build/
+flatpak-repo/
+.flatpak-builder/
 *.AppImage

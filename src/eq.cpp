@@ -89,6 +89,30 @@ void addLoudness(Preset &e, Lift lift)
     e.limit = lift.bass > 0;
 }
 
+static constexpr double kMusicLo = 25, kMusicHi = 18000;
+
+double musicBandHz(int b) { return kMusicLo * std::pow(kMusicHi / kMusicLo, (b + 0.5) / kMusicBands); }
+
+int musicBandOf(double hz)
+{
+    const double b = std::log(hz / kMusicLo) / std::log(kMusicHi / kMusicLo) * kMusicBands;
+    return b >= 0 && b < kMusicBands ? int(b) : -1;
+}
+
+double loudnessChange(const Preset &e, const QList<double> &music)
+{
+    const bool known = std::any_of(music.begin(), music.end(), [](double p) { return p > 0; });
+    double before = 0, after = 0;
+    for (int b = 0; b < kMusicBands; ++b) {
+        const double f = musicBandHz(b), f2 = f * f, f4 = f2 * f2;
+        const double lows = f2 / (f2 + 38 * 38); // BS.1770: less below 38 Hz, +4 dB above 1.7 kHz
+        const double p = (known ? music.value(b) : 1) * lows * lows * (1 + 1.5 * f4 / (f4 + std::pow(1700, 4)));
+        before += p;
+        after += p * std::pow(10, responseDb(e, f) / 10);
+    }
+    return 10 * std::log10(after / before);
+}
+
 Preset baked(const Preset &p)
 {
     Preset e = effective(p);

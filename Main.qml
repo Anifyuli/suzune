@@ -38,6 +38,7 @@ ApplicationWindow {
     Settings {
         id: hints
         category: "hints"
+        property bool guideSeen: false
         property bool importHelpSeen: false // the AutoEQ "which file?" guide, until ticked off
     }
     SystemPalette { id: sysPalette; colorGroup: SystemPalette.Active }
@@ -130,7 +131,11 @@ ApplicationWindow {
     color: m3.surface
 
     readonly property int tipDelay: 1200 // ms of resting on a control before its tooltip shows
-    Timer { running: true; interval: 500; onTriggered: if (eq.takeRestored()) win.toast(qsTr("Backup restored")) }
+    Timer { running: true; interval: 500; onTriggered: {
+        if (eq.takeRestored()) win.toast(qsTr("Backup restored"))
+        else if (!hints.guideSeen && eq.neverUsed()) guide.start()
+    } }
+    onVisibleChanged: if (!visible) eq.comparing = false // don't leave the EQ bypassed unseen
     function toast(msg) {
         snackLabel.text = msg; snack.open(); snackTimer.restart()
         if (snackLabel.Accessible.announce) snackLabel.Accessible.announce(msg) // Qt 6.8+
@@ -165,6 +170,8 @@ ApplicationWindow {
 
     Shortcut { sequences: [StandardKey.Undo]; onActivated: eq.undo() }
     Shortcut { sequences: [StandardKey.Redo, "Ctrl+Shift+Z"]; onActivated: eq.redo() }
+
+    Shortcut { sequence: "Ctrl+E"; onActivated: eq.comparing = !eq.comparing }
 
     // The tagline, penned letter by letter; after a while the letters drift off the same way
     // and the next line is written. Every Tagline shows this one state.
@@ -298,6 +305,8 @@ ApplicationWindow {
             NavItem { text: qsTr("Settings"); tip: qsTr("Output, startup and appearance"); index: 3; iconName: "settings"; iconActive: "settings_fill" }
             NavItem { text: qsTr("About"); tip: qsTr("Version, credits and technical details"); index: 4; iconName: "info"; iconActive: "info_fill" }
             Item { Layout.fillHeight: true }
+
+            Compare { Layout.fillWidth: true; Layout.bottomMargin: 6 }
 
             // Current output (detected or pinned).
             Rectangle {
@@ -660,6 +669,7 @@ ApplicationWindow {
         property var options: []
         property var tips: [] // one per option
         property int current: 0
+        property bool fill: false // share the whole width
         signal picked(int index)
         Accessible.role: Accessible.Grouping
         implicitHeight: win.sp(40)
@@ -679,6 +689,7 @@ ApplicationWindow {
                     readonly property color fill: on ? win.m3.secondaryContainer : win.m3.surfaceInk
                     readonly property real fillOpacity: on ? 1 : hovered ? 0.08 : 0
                     implicitHeight: win.sp(40)
+                    width: seg.fill ? seg.width / seg.options.length : implicitWidth
                     implicitWidth: Math.max(win.sp(108), segRow.implicitWidth + 32)
                     onClicked: seg.picked(index)
                     ToolTip.visible: hovered
@@ -729,6 +740,19 @@ ApplicationWindow {
     // Wraps a Slider/Dial: click once to select it, then drag or scroll to change it.
     // Ctrl + drag / Ctrl + wheel = fine, 10x slower steps.
     // Never writes control.value (that would break its binding): emits the new value instead.
+    // A/B: the sound without Suzune and with it, equally loud.
+    component Compare: Segmented {
+        enabled: eq.enabled
+        opacity: enabled ? 1 : 0.5
+        fill: true
+        options: [qsTr("Original"), qsTr("With EQ")]
+        tips: [qsTr("The sound without Suzune, just as loud, for a fair comparison (Ctrl+E)"),
+               qsTr("The sound with your settings (Ctrl+E)")]
+        current: eq.comparing ? 0 : 1
+        onPicked: (i) => eq.comparing = i === 0
+        Accessible.name: qsTr("Compare")
+    }
+
     component FineDrag: MouseArea {
         required property Item control // Slider or Dial
         property real span: 200        // px for the full range at normal speed
@@ -902,6 +926,7 @@ ApplicationWindow {
         Layout.fillWidth: true
         Accessible.role: Accessible.Graphic
         Accessible.name: qsTr("Frequency response")
+        opacity: preset === "" && eq.comparing ? 0.35 : 1 // not what you hear right now
         Accessible.ignored: preset !== "" // part of a preset's button
 
         // The numbers have margins of their own, so the curve never runs over them.
@@ -1317,7 +1342,7 @@ ApplicationWindow {
 
             RowLayout {
                 Layout.fillWidth: true
-                SectionLabel { text: qsTr("Equalizer"); Layout.fillWidth: true }
+                SectionLabel { text: qsTr("Equalizer"); Layout.fillWidth: true; elide: Text.ElideRight }
                 IconButton {
                     icon.source: "data/icons/undo.svg"
                     icon.width: win.sp(24); icon.height: win.sp(24)
@@ -1819,7 +1844,7 @@ ApplicationWindow {
                                     Label {
                                         id: about
                                         // A built-in says what it's for (the star icon already marks it built-in).
-                                        text: (row.builtin ? (eq.presetHint(row.modelData) || qsTr("Built-in")) : qsTr("Your preset"))
+                                        text: ((eq.presets, eq.presetHint(row.modelData)) || (row.builtin ? qsTr("Built-in") : qsTr("Your preset")))
                                               + (row.isPinned ? qsTr(" · pinned") : "")
                                               + (row.active && eq.modified ? qsTr(" · modified") : "")
                                         color: win.m3.surfaceVariantInk
@@ -1858,7 +1883,7 @@ ApplicationWindow {
                                 icon.source: "data/icons/more_vert.svg"
                                 icon.width: win.sp(18); icon.height: win.sp(18)
                                 icon.color: win.m3.surfaceVariantInk
-                                tip: qsTr("Rename or delete")
+                                tip: qsTr("Edit or delete")
                                 Accessible.description: row.modelData
                                 onClicked: presetMenu.open()
                                 Menu {
@@ -1867,7 +1892,7 @@ ApplicationWindow {
                                     x: parent.width - width
                                     MenuItem {
                                         implicitHeight: win.sp(48)
-                                        text: qsTr("Rename…")
+                                        text: qsTr("Edit…")
                                         icon.source: "data/icons/edit.svg"
                                         icon.width: win.sp(18); icon.height: win.sp(18)
                                         onTriggered: renameDialog.ask(row.modelData)
@@ -2106,12 +2131,12 @@ ApplicationWindow {
                                     width: ListView.view ? ListView.view.width : win.sp(340)
                                     highlighted: ListView.isCurrentItem
                                     Accessible.name: modelData
-                                    Accessible.description: eq.presetHint(modelData)
+                                    Accessible.description: (eq.presets, eq.presetHint(modelData))
                                     contentItem: ColumnLayout {
                                         spacing: 0
                                         Label { text: modelData; font.pixelSize: win.sp(14); Layout.fillWidth: true; elide: Text.ElideRight }
                                         Label {
-                                            text: eq.presetHint(modelData) || qsTr("Your preset")
+                                            text: (eq.presets, eq.presetHint(modelData)) || qsTr("Your preset")
                                             color: win.m3.surfaceVariantInk
                                             font.pixelSize: win.sp(12)
                                             Layout.fillWidth: true
@@ -2405,6 +2430,12 @@ ApplicationWindow {
                     }
                     ActionButton {
                         kind: "outline"
+                        text: qsTr("Guide")
+                        tip: qsTr("Set up your sound in three steps")
+                        onClicked: guide.start()
+                    }
+                    ActionButton {
+                        kind: "outline"
                         text: qsTr("GitHub")
                         icon.source: "data/icons/github.svg"
                         onClicked: Qt.openUrlExternally("https://github.com/Anifyuli/suzune")
@@ -2478,18 +2509,125 @@ ApplicationWindow {
         onAccepted: if (!eq.savePreset(nameField.text)) win.toast(qsTr("Invalid name, or it belongs to a built-in preset"))
     }
 
+    // First start (and About > Guide): output, preset, listen.
+    Dialog {
+        id: guide
+        property int step: 0
+        readonly property bool speaker: ["Speaker", "Output", "HDMI", "TV"].includes(eq.deviceKind)
+        function start() { step = 0; open() }
+        function next() {
+            if (step === 0 && !eq.enabled) {
+                eq.enabled = true
+                if (!eq.enabled) { win.toast(qsTr("Could not start the equalizer")); return }
+            }
+            if (step === 2) close()
+            else ++step
+        }
+        title: [qsTr("Welcome to Suzune"), qsTr("Pick a starting point"), qsTr("Hear the difference")][step]
+        anchors.centerIn: parent
+        modal: true
+        width: Math.min(win.sp(480), win.width - 48)
+        closePolicy: Popup.CloseOnEscape
+        onClosed: { hints.guideSeen = true; eq.comparing = false }
+        component GuideText: Label {
+            Layout.fillWidth: true
+            wrapMode: Text.WordWrap
+            color: win.m3.surfaceVariantInk
+            font.pixelSize: win.sp(14)
+        }
+        StackLayout {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            currentIndex: guide.step
+            ColumnLayout {
+                spacing: 16
+                GuideText { text: qsTr("Three short steps to a better sound. First: where do you listen?") }
+                RowLayout {
+                    spacing: 12
+                    IconImage {
+                        source: "data/icons/" + win.kindIcon(eq.deviceKind) + ".svg"
+                        sourceSize: Qt.size(win.sp(28), win.sp(28))
+                        color: win.m3.primary
+                    }
+                    Label {
+                        Layout.fillWidth: true
+                        text: eq.deviceLabel || qsTr("No output found")
+                        font.pixelSize: win.sp(16)
+                        font.weight: Font.Medium
+                        wrapMode: Text.WordWrap
+                    }
+                }
+                GuideText { text: qsTr("Using headphones? Plug them in or connect them now: Suzune notices, and keeps a sound of its own for each output.") }
+                Item { Layout.fillHeight: true }
+            }
+            ColumnLayout {
+                spacing: 16
+                GuideText {
+                    text: guide.speaker ? qsTr("You're listening on speakers: these presets suit them.")
+                                        : qsTr("Look your headphones up in AutoEQ for a correction measured on that very model, or start with a preset.")
+                }
+                Flow {
+                    Layout.fillWidth: true
+                    spacing: 8
+                    ActionButton {
+                        visible: !guide.speaker
+                        text: qsTr("Search AutoEQ")
+                        tip: qsTr("Search AutoEQ for your headphones and import their correction")
+                        icon.source: "data/icons/search.svg"
+                        onClicked: autoeqDialog.open()
+                    }
+                    Repeater {
+                        model: guide.speaker ? ["Laptop Speakers", "Small Speakers", "Movies", "Flat"] : ["Warm", "Bass Booster", "Vocal Booster", "Flat"]
+                        ActionButton {
+                            required property string modelData
+                            kind: eq.preset === modelData ? "tonal" : "outline"
+                            text: modelData
+                            tip: eq.presetHint(modelData)
+                            onClicked: eq.loadPreset(modelData)
+                        }
+                    }
+                }
+                GuideText { text: qsTr("Now: %1").arg(eq.preset); color: win.m3.primary }
+                Item { Layout.fillHeight: true }
+            }
+            ColumnLayout {
+                spacing: 16
+                GuideText { text: qsTr("Play a song you know well, then switch between the two. Both are equally loud, so you hear the sound and not the volume.") }
+                Compare { Layout.fillWidth: true }
+                GuideText { text: qsTr("Too much or too little? Season it with the bass and treble knobs on the Equalizer page. This comparison stays at the bottom left.") }
+                Item { Layout.fillHeight: true }
+            }
+        }
+        footer: DialogButtonBox {
+            TextButton {
+                text: guide.step === 0 ? qsTr("Skip") : qsTr("Back")
+                tip: guide.step === 0 ? qsTr("Close the guide; it stays available on the About page") : qsTr("Previous step")
+                DialogButtonBox.buttonRole: DialogButtonBox.ActionRole
+                onClicked: guide.step === 0 ? guide.close() : --guide.step
+            }
+            ActionButton {
+                text: guide.step === 0 && !eq.enabled ? qsTr("Turn on and continue") : guide.step === 2 ? qsTr("Done") : qsTr("Continue")
+                tip: guide.step === 2 ? qsTr("Close the guide; it stays available on the About page") : qsTr("Next step")
+                enabled: guide.step > 0 || eq.deviceLabel !== ""
+                DialogButtonBox.buttonRole: DialogButtonBox.ActionRole
+                onClicked: guide.next()
+            }
+        }
+    }
+
     Dialog {
         id: renameDialog
         property string target
         readonly property string name: renameField.text.trim()
         readonly property bool taken: name !== target && eq.presets.includes(name)
         readonly property bool usable: name !== "" && !taken && !name.includes("/") && !name.startsWith(".")
-        function ask(preset) { target = preset; renameField.text = preset; open() }
-        title: qsTr("Rename preset")
+        function ask(preset) { target = preset; renameField.text = preset; noteField.text = eq.presetHint(preset); open() }
+        title: qsTr("Edit preset")
         anchors.centerIn: parent
         modal: true
         onOpened: { renameField.forceActiveFocus(); renameField.selectAll() }
-        onAccepted: if (name !== target && !eq.renamePreset(target, name)) win.toast(qsTr("Could not rename the preset"))
+        onAccepted: if ((name !== target && !eq.renamePreset(target, name)) || !eq.setPresetNote(name, noteField.text))
+                        win.toast(qsTr("Could not save the preset"))
         ColumnLayout {
             spacing: 8
             TextField {
@@ -2506,6 +2644,15 @@ ApplicationWindow {
                 color: win.m3.error
                 font.pixelSize: win.sp(12)
             }
+            TextField {
+                id: noteField
+                implicitWidth: win.sp(320)
+                font.pixelSize: win.sp(16)
+                maximumLength: 200
+                placeholderText: qsTr("Description (optional)")
+                Accessible.name: placeholderText
+                onAccepted: if (renameDialog.usable) renameDialog.accept()
+            }
         }
         footer: DialogButtonBox {
             TextButton {
@@ -2514,8 +2661,8 @@ ApplicationWindow {
                 DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
             }
             TextButton {
-                text: qsTr("Rename")
-                tip: qsTr("Give this preset the new name")
+                text: qsTr("Save")
+                tip: qsTr("Save the name and description")
                 enabled: renameDialog.usable
                 DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole
             }

@@ -20,6 +20,9 @@ class Controller : public QObject {
     Q_PROPERTY(int balance READ balance WRITE setBalance NOTIFY stateChanged)
     // Blends the channels a little, for headphones: kept for each output.
     Q_PROPERTY(bool crossfeed READ crossfeed WRITE setCrossfeed NOTIFY stateChanged)
+    // A/B: the sound without Suzune, at the same loudness. Never stored; any change to the
+    // sound goes back to the EQ.
+    Q_PROPERTY(bool comparing READ comparing WRITE setComparing NOTIFY stateChanged)
     Q_PROPERTY(QString preset READ preset NOTIFY stateChanged)
     Q_PROPERTY(bool modified READ modified NOTIFY stateChanged)
     Q_PROPERTY(QString deviceLabel READ deviceLabel NOTIFY stateChanged)
@@ -53,6 +56,9 @@ public:
     bool softClip() const;
     void setSoftClip(bool on);
     static QStringList loudnessLevels() { return {"off", "subtle", "normal", "strong"}; }
+    bool comparing() const { return comparing_; }
+    void setComparing(bool on);
+    Q_INVOKABLE bool neverUsed() const; // the EQ was never turned on: time for the guide
     QString loudness() const;
     void setLoudness(const QString &level);
     QVariantMap loudnessNow() const;
@@ -82,6 +88,7 @@ public:
     bool live() const { return live_; }
     void outputsChanged(); // a sink, card or the default changed: check soon
     void setExcluded(const QStringList &apps); // these bypass the EQ
+    void hear(const QList<double> &music); // the output's spectrum, for a fair A/B
 
     bool canUndo() const { return !undo_.isEmpty(); }
     bool canRedo() const { return !redo_.isEmpty(); }
@@ -98,7 +105,8 @@ public:
     Q_INVOKABLE bool deletePreset(const QString &name);
     Q_INVOKABLE bool renamePreset(const QString &from, const QString &to); // false: bad name, or taken
     Q_INVOKABLE bool isBuiltin(const QString &name) const;
-    Q_INVOKABLE QString presetHint(const QString &name, bool translated = true) const; // what a built-in is for; "" for user presets
+    Q_INVOKABLE QString presetHint(const QString &name, bool translated = true) const; // what a built-in is for, or the user's own note
+    Q_INVOKABLE bool setPresetNote(const QString &name, const QString &note); // user presets
     Q_INVOKABLE void setPinned(const QString &name, bool pinned);
     QStringList pinned() const;
     QVariantList devicePresets() const;
@@ -129,7 +137,7 @@ signals:
     void historyChanged();
 
 private:
-    Preset dsp() const;
+    Preset dsp();
     double volume() const { return volumes_.value(sink(), 100); }
     Lift lift() const;
     void settingChanged();
@@ -155,8 +163,10 @@ private:
     Preset cur_;
     QString preset_ = "Flat";
     QVariantMap device_; // key, sink, label, kind
-    bool live_, enabled_ = false, modified_ = false;
+    bool live_, enabled_ = false, modified_ = false, comparing_ = false;
     QVariantList devices_;
+    QList<double> music_;      // the last few seconds of it, without the EQ
+    QList<double> bandGain_;   // power gain of the running filters in each band
     QHash<QString, double> volumes_; // sink -> percent, for loudness
     QVariantList devicePresetsSeen_; // last list QML was told about
     QTimer debounce_, poll_, burst_, calm_;

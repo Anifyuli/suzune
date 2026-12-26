@@ -2,6 +2,8 @@
 #include "controller.h"
 #include <QBuffer>
 #include <QClipboard>
+#include <QDBusConnection>
+#include <QDBusMessage>
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
@@ -25,6 +27,8 @@
 #include <unistd.h>
 #include <cmath>
 
+static bool inFlatpak() { return qEnvironmentVariableIsSet("FLATPAK_ID"); }
+
 static QString autostartFile()
 {
     return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + "/autostart/suzune.desktop";
@@ -44,7 +48,8 @@ static QIcon themed(std::initializer_list<const char *> names, const char *bundl
 // palette's text colour instead.
 static QIcon trayIcon()
 {
-    if (QIcon::hasThemeIcon("suzune-symbolic")) return QIcon::fromTheme("suzune-symbolic");
+    // The desktop can't see the icons inside a Flatpak, so there it gets the pixels.
+    if (!inFlatpak() && QIcon::hasThemeIcon("suzune-symbolic")) return QIcon::fromTheme("suzune-symbolic");
     QFile f(":/qt/qml/Suzune/data/icons/suzune-symbolic.svg");
     if (!f.open(QIODevice::ReadOnly)) return QGuiApplication::windowIcon();
     const QByteArray svg = f.readAll().replace("#232629", QGuiApplication::palette().windowText().color().name().toLatin1());
@@ -90,7 +95,7 @@ Shell::Shell(Controller *eq, QObject *parent) : QObject(parent), eq_(eq), starte
     presets_.setToolTipsVisible(true);
     presets_.setIcon(themed({"bookmarks", "starred", "favorite"}, "star"));
     menu_.addMenu(&presets_);
-    connect(eq_, &Controller::presetsChanged, this, &Shell::rebuildPresets);
+    connect(eq_, &Controller::presetsChanged, this, [this] { presetsKey_.clear(); rebuildPresets(); }); // a note may have changed
     connect(eq_, &Controller::stateChanged, this, &Shell::rebuildPresets);
     rebuildPresets();
     menu_.addSeparator();
@@ -139,7 +144,7 @@ void Shell::sync()
 }
 
 bool Shell::autostart() const { return autostartOn(); }
-bool Shell::autostartOn() { return QFile::exists(autostartFile()); }
+bool Shell::autostartOn() { return inFlatpak() ? QSettings().value("autostart").toBool() : QFile::exists(autostartFile()); }
 
 void Shell::setAutostart(bool on)
 {
@@ -149,6 +154,16 @@ void Shell::setAutostart(bool on)
 
 bool Shell::writeAutostart(bool on)
 {
+    if (inFlatpak()) { // ask the desktop, through its portal
+        auto ask = QDBusMessage::createMethodCall("org.freedesktop.portal.Desktop", "/org/freedesktop/portal/desktop",
+                                                  "org.freedesktop.portal.Background", "RequestBackground");
+        ask << QString() << QVariantMap{{"autostart", on}, {"commandline", QStringList{"suzune", "--headless"}},
+                                        {"reason", QCoreApplication::translate("Shell", "Start the equalizer on login")}};
+        // ponytail: takes the request as granted; listen to its Response signal if desktops start refusing.
+        if (QDBusConnection::sessionBus().call(ask).type() == QDBusMessage::ErrorMessage) return false;
+        QSettings().setValue("autostart", on);
+        return true;
+    }
     if (on) {
         QDir().mkpath(QFileInfo(autostartFile()).path());
         QFile f(autostartFile());

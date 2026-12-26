@@ -6,17 +6,18 @@ _suzune() {
     local cur=${COMP_WORDS[COMP_CWORD]} prev=${COMP_WORDS[1]}
     local IFS=$'\n'
     if (( COMP_CWORD == 1 )); then
-        COMPREPLY=($(compgen -W $'--headless\nstatus\non\noff\nconfig\ndevices\npresets\nload\nnext\nprev\nundo\nredo\nsave\ndelete\nrename\nimport\nexport\nbackup\nrestore\npreamp\nband\ntone\noutput\nquit\nhelp' -- "$cur"))
+        COMPREPLY=($(compgen -W $'--headless\nstatus\non\noff\nconfig\ncompare\ndevices\npresets\nload\nnext\nprev\nundo\nredo\nsave\ndelete\nrename\ndescribe\nimport\nexport\nbackup\nrestore\npreamp\nband\ntone\noutput\nquit\nhelp' -- "$cur"))
         return
     fi
     case $prev in
-        load|delete|rename|save)
+        load|delete|rename|save|describe)
             (( COMP_CWORD == 2 )) || return
             # preset names may hold spaces: quote what we offer
             local p; COMPREPLY=()
             for p in $(_suzune_presets); do
                 [[ $p == "$cur"* ]] && COMPREPLY+=("$(printf '%q' "$p")")
             done ;;
+        compare) (( COMP_CWORD == 2 )) && COMPREPLY=($(compgen -W $'on\noff' -- "$cur")) ;;
         config)
             if (( COMP_CWORD == 2 )); then
                 COMPREPLY=($(compgen -W $'loudness\ncrossfeed\nbalance\nsoftclip\nautostart\ntray\nvisualizer\nvisualizer-style\nmode\nfont\ntheme\naccent' -- "$cur"))

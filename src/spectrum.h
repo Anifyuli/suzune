@@ -33,6 +33,7 @@ public:
 signals:
     void activeChanged();
     void barsChanged();
+    void heard(const QList<double> &music); // what plays right now, as kMusicBands (eq.h)
 
 private:
     void capture();

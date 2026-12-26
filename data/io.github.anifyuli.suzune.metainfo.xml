@@ -122,6 +122,9 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.4.0" date="2026-12-26">
+      <description><p>Compare the original sound and your EQ at the same loudness, a short guide on first start, and descriptions for your own presets.</p></description>
+    </release>
     <release version="0.3.1" date="2026-12-26">
       <description><p>Messages at the bottom of the window show in full, restoring a backup is confirmed, and tooltips wait a little longer.</p></description>
     </release>

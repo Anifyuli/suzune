@@ -21,6 +21,8 @@ Without a command the window opens (or an open window is raised).
                                       visualizer-style mode font theme accent
                                 loudness is off, subtle, normal or strong;
                                 balance goes from -100 (left) to 100 (right)
+  compare [on|off]              hear the original at the same loudness (on), or the
+                                EQ again (off); alone it switches (bind it to a key)
   devices                       list detected outputs
   presets                       list presets (* = active)
   load <preset>                 load a preset for the current output
@@ -30,6 +32,7 @@ Without a command the window opens (or an open window is raised).
   save <name>                   save the current filters as a preset
   delete <preset>               delete a user preset
   rename <preset> <new name>    rename a user preset
+  describe <preset> <text>      add a description to a user preset ("" removes it)
   import <file>                 import an EQ file and load it: AutoEQ/EqualizerAPO
                                 text, or an impulse response (.irs, .wav)
   export <file>                 export the current filters (AutoEQ format)
@@ -206,6 +209,12 @@ int runCli(Controller &eq, Shell *shell, const QStringList &a, const QDir &cwd, 
         if (eq.enabled() != (cmd == "on")) return fail("could not enable the equalizer");
         return changed();
     }
+    if (cmd == "compare" && (a.size() == 1 || a.value(1) == "on" || a.value(1) == "off")) {
+        if (!eq.live() || !eq.enabled()) return fail("the equalizer is not running");
+        eq.setComparing(a.size() == 1 ? !eq.comparing() : a[1] == "on");
+        out << (eq.comparing() ? "original" : "equalizer") << "\n";
+        return 0;
+    }
     if (cmd == "config" && a.size() <= 3) return config(eq, shell, a.mid(1), out);
     if (cmd == "quit") {
         if (!eq.live()) return fail("Suzune is not running");
@@ -233,6 +242,8 @@ int runCli(Controller &eq, Shell *shell, const QStringList &a, const QDir &cwd, 
         return eq.savePreset(a[1]) ? 0 : fail("invalid name, or it belongs to a built-in preset");
     if (a.size() == 3 && cmd == "rename")
         return eq.renamePreset(a[1], a[2]) ? 0 : fail("no user preset named '" + a[1] + "', or the new name is taken or not allowed");
+    if (a.size() == 3 && cmd == "describe")
+        return eq.setPresetNote(a[1], a[2]) ? 0 : fail("no user preset named '" + a[1] + "'");
     if (a.size() == 2 && cmd == "delete")
         return eq.deletePreset(a[1]) ? 0 : fail("no user preset named '" + a[1] + "'");
     if (a.size() == 2 && cmd == "import") {

@@ -202,6 +202,26 @@
         <translation> · otomatis</translation>
     </message>
     <message>
+        <source>Original</source>
+        <translation>Asli</translation>
+    </message>
+    <message>
+        <source>With EQ</source>
+        <translation>Dengan EQ</translation>
+    </message>
+    <message>
+        <source>The sound without Suzune, just as loud, for a fair comparison (Ctrl+E)</source>
+        <translation>Suara tanpa Suzune, sama kerasnya, supaya perbandingannya adil (Ctrl+E)</translation>
+    </message>
+    <message>
+        <source>The sound with your settings (Ctrl+E)</source>
+        <translation>Suara dengan setelanmu (Ctrl+E)</translation>
+    </message>
+    <message>
+        <source>Compare</source>
+        <translation>Bandingkan</translation>
+    </message>
+    <message>
         <source>Frequency response</source>
         <translation>Respons frekuensi</translation>
     </message>
@@ -566,14 +586,6 @@
         <translation>Sematkan di atas</translation>
     </message>
     <message>
-        <source>Rename or delete</source>
-        <translation>Ganti nama atau hapus</translation>
-    </message>
-    <message>
-        <source>Rename…</source>
-        <translation>Ganti nama…</translation>
-    </message>
-    <message>
         <source>Playing apps</source>
         <translation>Aplikasi yang diputar</translation>
     </message>
@@ -848,6 +860,102 @@
         <translation>Garis</translation>
     </message>
     <message>
+        <source>Guide</source>
+        <translation>Panduan</translation>
+    </message>
+    <message>
+        <source>Set up your sound in three steps</source>
+        <translation>Atur suaramu dalam tiga langkah</translation>
+    </message>
+    <message>
+        <source>Welcome to Suzune</source>
+        <translation>Selamat datang di Suzune</translation>
+    </message>
+    <message>
+        <source>Pick a starting point</source>
+        <translation>Pilih titik awal</translation>
+    </message>
+    <message>
+        <source>Hear the difference</source>
+        <translation>Dengarkan bedanya</translation>
+    </message>
+    <message>
+        <source>Three short steps to a better sound. First: where do you listen?</source>
+        <translation>Tiga langkah singkat menuju suara yang lebih enak. Pertama: kamu mendengarkan lewat apa?</translation>
+    </message>
+    <message>
+        <source>Using headphones? Plug them in or connect them now: Suzune notices, and keeps a sound of its own for each output.</source>
+        <translation>Pakai headphone? Colokkan atau sambungkan sekarang: Suzune akan mengenalinya, dan menyimpan suara tersendiri untuk tiap output.</translation>
+    </message>
+    <message>
+        <source>You&apos;re listening on speakers: these presets suit them.</source>
+        <translation>Kamu mendengarkan lewat speaker: preset ini cocok untuknya.</translation>
+    </message>
+    <message>
+        <source>Look your headphones up in AutoEQ for a correction measured on that very model, or start with a preset.</source>
+        <translation>Cari headphone-mu di AutoEQ untuk koreksi yang diukur dari model yang sama, atau mulai dari preset.</translation>
+    </message>
+    <message>
+        <source>Now: %1</source>
+        <translation>Sekarang: %1</translation>
+    </message>
+    <message>
+        <source>Play a song you know well, then switch between the two. Both are equally loud, so you hear the sound and not the volume.</source>
+        <translation>Putar lagu yang kamu hafal, lalu bandingkan keduanya. Volumenya disamakan, jadi yang terdengar bedanya memang suaranya.</translation>
+    </message>
+    <message>
+        <source>Too much or too little? Season it with the bass and treble knobs on the Equalizer page. This comparison stays at the bottom left.</source>
+        <translation>Kurang atau berlebihan? Bumbui dengan knob bass dan treble di halaman Equalizer. Pembanding ini selalu ada di kiri bawah.</translation>
+    </message>
+    <message>
+        <source>Skip</source>
+        <translation>Lewati</translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation>Kembali</translation>
+    </message>
+    <message>
+        <source>Close the guide; it stays available on the About page</source>
+        <translation>Tutup panduan; tetap tersedia di halaman Tentang</translation>
+    </message>
+    <message>
+        <source>Previous step</source>
+        <translation>Langkah sebelumnya</translation>
+    </message>
+    <message>
+        <source>Turn on and continue</source>
+        <translation>Nyalakan dan lanjut</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>Selesai</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Lanjut</translation>
+    </message>
+    <message>
+        <source>Next step</source>
+        <translation>Langkah berikutnya</translation>
+    </message>
+    <message>
+        <source>Edit preset</source>
+        <translation>Edit preset</translation>
+    </message>
+    <message>
+        <source>Could not save the preset</source>
+        <translation>Preset tidak bisa disimpan</translation>
+    </message>
+    <message>
+        <source>Description (optional)</source>
+        <translation>Keterangan (opsional)</translation>
+    </message>
+    <message>
+        <source>Save the name and description</source>
+        <translation>Simpan nama dan keterangan</translation>
+    </message>
+    <message>
         <source>Back up settings and presets</source>
         <translation>Cadangkan setelan dan preset</translation>
     </message>
@@ -886,6 +994,14 @@
     <message>
         <source>Mirror</source>
         <translation>Cermin</translation>
+    </message>
+    <message>
+        <source>Edit or delete</source>
+        <translation>Edit atau hapus</translation>
+    </message>
+    <message>
+        <source>Edit…</source>
+        <translation>Edit…</translation>
     </message>
     <message>
         <source>Lifts bass and treble as you turn the volume down, the way ears need it.</source>
@@ -1096,28 +1212,12 @@
         <translation>Nama tidak valid, atau milik preset bawaan</translation>
     </message>
     <message>
-        <source>Rename preset</source>
-        <translation>Ganti nama preset</translation>
-    </message>
-    <message>
-        <source>Could not rename the preset</source>
-        <translation>Nama preset tidak bisa diganti</translation>
-    </message>
-    <message>
         <source>Another preset has this name.</source>
         <translation>Nama ini sudah dipakai preset lain.</translation>
     </message>
     <message>
         <source>A name can&apos;t contain &quot;/&quot; or start with a dot.</source>
         <translation>Nama tidak boleh berisi &quot;/&quot; atau diawali titik.</translation>
-    </message>
-    <message>
-        <source>Rename</source>
-        <translation>Ganti nama</translation>
-    </message>
-    <message>
-        <source>Give this preset the new name</source>
-        <translation>Beri preset ini nama baru</translation>
     </message>
     <message>
         <source>Import from AutoEQ</source>
@@ -1309,6 +1409,10 @@
     <message>
         <source> (off)</source>
         <translation> (mati)</translation>
+    </message>
+    <message>
+        <source>Start the equalizer on login</source>
+        <translation>Nyalakan equalizer saat login</translation>
     </message>
     <message>
         <source>%1 (built with %2)</source>

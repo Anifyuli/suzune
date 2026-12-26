@@ -1,10 +1,10 @@
 cmake_minimum_required(VERSION 3.21)
-project(suzune-simpletune VERSION 0.3.1 LANGUAGES CXX)
+project(suzune-simpletune VERSION 0.4.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(Qt6 6.5 REQUIRED COMPONENTS Quick QuickControls2 Network Widgets LinguistTools)
+find_package(Qt6 6.5 REQUIRED COMPONENTS Quick QuickControls2 Network Widgets DBus LinguistTools)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(PULSE REQUIRED IMPORTED_TARGET libpulse libpulse-simple)
 pkg_check_modules(PIPEWIRE REQUIRED IMPORTED_TARGET libpipewire-0.3)
@@ -34,7 +34,7 @@ add_dependencies(suzune suzune-softclip suzune-pipewire)
 target_compile_definitions(suzune PRIVATE SUZUNE_VERSION="${PROJECT_VERSION}" SUZUNE_CMAKE_VERSION="${CMAKE_VERSION}"
     SUZUNE_PLUGIN_RELDIR="${SUZUNE_PLUGIN_RELDIR}")
 target_link_libraries(suzune PRIVATE
-    Qt6::Quick Qt6::QuickControls2 Qt6::Network Qt6::Widgets PkgConfig::PULSE)
+    Qt6::Quick Qt6::QuickControls2 Qt6::Network Qt6::Widgets Qt6::DBus PkgConfig::PULSE)
 
 install(TARGETS suzune)
 install(TARGETS suzune-softclip suzune-pipewire LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}/suzune)

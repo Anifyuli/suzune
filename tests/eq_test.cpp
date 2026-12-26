@@ -200,6 +200,20 @@ int main()
         assert(fromImpulse("RIFF....WAVEfmt ").bands.isEmpty() && fromImpulse(wav(ir, 32).left(60)).bands.isEmpty());
     }
 
+    { // A/B level: a plain gain counts in full, a cut in one place only a little
+        Preset p;
+        assert(near(loudnessChange(effective(p)), 0));
+        p.preamp = -6;
+        assert(near(loudnessChange(effective(p)), -6));
+        assert(near(loudnessChange(effective(p), QList<double>(kMusicBands, 0.5)), -6));
+        p.bands << Band{"PK", 1000, 6, 1};
+        assert(loudnessChange(effective(p)) > -6 && loudnessChange(effective(p)) < -3);
+        QList<double> voice(kMusicBands, 0.0);
+        voice[musicBandOf(1000)] = 1; // all of it where the boost is
+        assert(near(loudnessChange(effective(p), voice), 0, 0.1));
+        assert(musicBandOf(musicBandHz(0)) == 0 && musicBandOf(musicBandHz(63)) == 63 && musicBandOf(20000) == -1);
+    }
+
     { // loudness: more at lower volume, none at full, the mids keep their level
         Preset full = effective({}), low = full, quiet = full;
         addLoudness(full, loudnessLift(2, 0));

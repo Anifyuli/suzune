@@ -31,7 +31,9 @@
 // instance over a socket in $XDG_RUNTIME_DIR, which only this user can reach.
 static QString socketPath()
 {
-    return QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation) + "/suzune.sock";
+    // In a Flatpak only this folder is shared between two launches.
+    const QString flatpak = qEnvironmentVariable("FLATPAK_ID");
+    return QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation) + (flatpak.isEmpty() ? "" : "/app/" + flatpak) + "/suzune.sock";
 }
 
 static void setNames()
@@ -83,7 +85,7 @@ static int run(int argc, char *argv[], QByteArray &restart, bool &hidden)
     if (sendToRunning({"show"}) >= 0) return 0;
 
     app.setApplicationDisplayName("Suzune Simpletune");
-    app.setDesktopFileName("suzune");
+    app.setDesktopFileName(qEnvironmentVariable("FLATPAK_ID", "suzune"));
     app.setWindowIcon(QIcon::fromTheme("suzune", QIcon(":/qt/qml/Suzune/data/suzune.svg")));
     app.setQuitOnLastWindowClosed(false); // closing goes to the tray; Main.qml quits otherwise
     QQuickStyle::setStyle("Material");
@@ -95,6 +97,7 @@ static int run(int argc, char *argv[], QByteArray &restart, bool &hidden)
     Spectrum spectrum;
     spectrum.setSink(eq.sink());
     QObject::connect(&eq, &Controller::stateChanged, &spectrum, [&] { spectrum.setSink(eq.sink()); });
+    QObject::connect(&spectrum, &Spectrum::heard, &eq, &Controller::hear);
     Shell shell(&eq);
     Streams streams(&eq);
     AutoEqSearch autoeq(&eq);

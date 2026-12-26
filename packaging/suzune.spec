@@ -1,5 +1,5 @@
 Name:           suzune
-Version:        0.3.1
+Version:        0.4.0
 Release:        1%{?snap}%{?dist}
 Summary:        Simple output equalizer for PipeWire and PulseAudio
 # Code GPL-3.0-or-later; bundled Material icons Apache-2.0; bundled Roboto font OFL-1.1
@@ -15,6 +15,7 @@ BuildRequires:  cmake(Qt6Quick) >= 6.5
 BuildRequires:  cmake(Qt6QuickControls2)
 BuildRequires:  cmake(Qt6Network)
 BuildRequires:  cmake(Qt6Widgets)
+BuildRequires:  cmake(Qt6DBus)
 BuildRequires:  cmake(Qt6LinguistTools)
 BuildRequires:  desktop-file-utils
 BuildRequires:  hicolor-icon-theme
@@ -68,6 +69,10 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/suzune.desktop
 %{_datadir}/fish/vendor_completions.d/suzune.fish
 
 %changelog
+* Sat Dec 26 2026 Anifyuli - 0.4.0-1
+- Compare the original and the EQ at the same loudness; guide on first start;
+  descriptions for your own presets
+
 * Sat Dec 26 2026 Anifyuli - 0.3.1-1
 - Messages at the bottom of the window show in full; restoring a backup is
   confirmed; tooltips wait longer

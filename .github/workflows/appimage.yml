@@ -71,6 +71,32 @@ jobs:
         with:
           files: "Suzune_Simpletune-*.AppImage"
 
+  flatpak:
+    # Experimental: a failure here doesn't hold back the release.
+    runs-on: ubuntu-24.04
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y flatpak flatpak-builder appstream-compose
+          flatpak --user remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          flatpak-builder --user --install-deps-from=flathub --disable-rofiles-fuse --force-clean --repo=flatpak-repo flatpak-build \
+            packaging/flatpak/io.github.anifyuli.suzune.yml
+          version="${GITHUB_REF_NAME#v}"
+          [ "$GITHUB_REF_TYPE" = tag ] || version="$(git rev-parse --short HEAD)"
+          flatpak build-bundle flatpak-repo "Suzune_Simpletune-$version-x86_64-experimental.flatpak" io.github.anifyuli.suzune \
+            --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo
+      - uses: actions/upload-artifact@v4
+        with:
+          name: suzune-flatpak
+          path: "Suzune_Simpletune-*.flatpak"
+      - if: github.ref_type == 'tag'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: "Suzune_Simpletune-*.flatpak"
+
   obs:
     # Sends the release to OBS (openSUSE, Debian, Ubuntu packages). Credentials come
     # from the "obs" environment: OBS_USER (variable or secret) and OBS_PASSWORD

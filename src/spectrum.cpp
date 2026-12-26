@@ -84,6 +84,12 @@ void Spectrum::tick()
         }
     }
     fft(x);
+    if (raw > 1e-4f) {
+        QList<double> music(kMusicBands, 0.0);
+        for (int k = 1; k < kSize / 2; ++k)
+            if (const int b = musicBandOf(double(k) * kRate / kSize); b >= 0) music[b] += std::norm(x[k]);
+        emit heard(music);
+    }
 
     bool any = false;
     const double binHz = double(kRate) / kSize, lo = 30, hi = 16000;

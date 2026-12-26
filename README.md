@@ -29,6 +29,8 @@ presets, a graphic EQ and tone controls, remembered per output device.
 - 🎨 **Your look**: light or dark theme, accent colour and visualizer style
 - ⌨️ **Command line** with Bash, Zsh and Fish completion (`suzune help`)
 - 🔎 **Find your headphones**: search AutoEQ right in the app, one click to import
+- ⚖️ **Fair A/B**: switch between the original and your EQ at the same loudness (Ctrl+E)
+- 👋 **A short guide** on first start, and descriptions for your own presets
 - ↩️ **Undo and redo**, a level meter and a clip light
 - 🌙 **Loudness**: fuller bass and treble at low volume, in three strengths
 - 🎧 **Crossfeed and balance**: easier headphone listening for old stereo recordings, and a left/right slider
@@ -95,6 +97,30 @@ Download it from [Releases](https://github.com/Anifyuli/suzune/releases/latest).
 > On PipeWire, Suzune runs the `pipewire` program from your system for its filters
 > (package `pipewire-bin` or `pipewire`; nearly always installed already).
 
+### Flatpak (experimental)
+
+> [!WARNING]
+> The Flatpak is an experiment: it isn't on Flathub yet, and it doesn't update by itself.
+> If your distro has a package above, use that one.
+
+Download the `.flatpak` file from [Releases](https://github.com/Anifyuli/suzune/releases/latest), then:
+
+```sh
+flatpak install --user ./Suzune_Simpletune-*-experimental.flatpak
+flatpak run io.github.anifyuli.suzune
+```
+
+What is different there:
+
+- It uses the PulseAudio engine (through `pipewire-pulse` on PipeWire systems): the same filters, with a little more delay.
+- Settings and presets are its own. Bring yours over with **Settings → Backup**.
+- Some app icons are missing on the Apps page.
+- On the command line, `suzune` becomes `flatpak run io.github.anifyuli.suzune`.
+
+Don't run it together with another Suzune package.
+
+To build it yourself, see [packaging/flatpak](packaging/flatpak/io.github.anifyuli.suzune.yml).
+
 ## 🎧 Import a preset for your headphones
 
 Suzune reads the **ParametricEQ** text format that AutoEQ and Equalizer APO use:
@@ -147,6 +173,8 @@ suzune config theme light  # change one (applies at once if Suzune is running)
 suzune config softclip on
 suzune config balance -10   # right side 10% quieter
 suzune backup suzune.json   # all settings and your presets; `restore` brings them back
+suzune compare             # switch between the original and the EQ: bind it to a shortcut key
+suzune describe "My preset" "For late evenings"
 suzune off
 ```
 
