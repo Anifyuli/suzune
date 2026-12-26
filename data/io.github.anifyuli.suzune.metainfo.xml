@@ -122,6 +122,9 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.3.1" date="2026-12-26">
+      <description><p>Messages at the bottom of the window show in full, restoring a backup is confirmed, and tooltips wait a little longer.</p></description>
+    </release>
     <release version="0.3.0" date="2026-12-26">
       <description><p>Loudness for low volumes, crossfeed for headphones, left/right balance, and a backup of all settings and presets in one file.</p></description>
     </release>

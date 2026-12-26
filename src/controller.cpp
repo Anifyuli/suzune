@@ -766,9 +766,18 @@ bool Controller::restoreBackup(const QUrl &url)
     s.clear();
     for (auto it = settings.begin(); it != settings.end(); ++it)
         s.setValue(it.key(), it->isArray() ? QVariant(it->toVariant().toStringList()) : it->toVariant());
+    s.setValue("restored", true);
     s.sync();
     if (all["autostart"].isBool() && all["autostart"].toBool() != Shell::autostartOn()) Shell::writeAutostart(all["autostart"].toBool());
     return s.status() == QSettings::NoError;
+}
+
+bool Controller::takeRestored()
+{
+    QSettings s;
+    const bool yes = s.value("restored").toBool();
+    s.remove("restored");
+    return yes;
 }
 
 QVariantList Controller::response(int points, const QString &preset) const

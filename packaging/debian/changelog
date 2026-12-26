@@ -1,3 +1,10 @@
+suzune (0.3.1-1) unstable; urgency=medium
+
+  * Messages at the bottom of the window show in full; restoring a backup is
+    confirmed; tooltips wait longer
+
+ -- Anifyuli <anifyuli@users.noreply.github.com>  Sat, 26 Dec 2026 19:00:00 +0700
+
 suzune (0.3.0-1) unstable; urgency=medium
 
   * Loudness, crossfeed, left/right balance; backup and restore

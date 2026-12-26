@@ -414,6 +414,10 @@
         <translation>Band %1</translation>
     </message>
     <message>
+        <source>Backup restored</source>
+        <translation>Cadangan dipulihkan</translation>
+    </message>
+    <message>
         <source>Sliders, tone knobs and filters</source>
         <translation>Slider, knob nada, dan filter</translation>
     </message>

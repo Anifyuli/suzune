@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.1 · 26 December 2026
+
+### Fixed
+- Short messages at the bottom of the window ("Backup saved" and others) show in full: they were mostly below its edge
+- After restoring a backup, Suzune says so when it opens again
+- Tooltips wait a little longer before they show
+
 ## 0.3.0 · 26 December 2026
 
 ### New

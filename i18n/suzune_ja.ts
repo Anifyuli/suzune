@@ -414,6 +414,10 @@
         <translation>バンド %1</translation>
     </message>
     <message>
+        <source>Backup restored</source>
+        <translation>バックアップを復元しました</translation>
+    </message>
+    <message>
         <source>Sliders, tone knobs and filters</source>
         <translation>スライダー、トーンノブ、フィルター</translation>
     </message>

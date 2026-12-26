@@ -113,6 +113,7 @@ public:
     Q_INVOKABLE bool backup(const QUrl &url) const;
     Q_INVOKABLE bool restoreBackup(const QUrl &url); // false: not a backup (nothing changed), or not writable
     static QString beforeRestore();
+    Q_INVOKABLE bool takeRestored(); // true once after a restore, for the window to say so
     Q_INVOKABLE QVariantList bandsNow() const { return bands(); } // live values, for painting
     Q_INVOKABLE QVariantList response(int points, const QString &preset = {}) const; // dB, 20 Hz..20 kHz log-spaced; preset "" = current
 

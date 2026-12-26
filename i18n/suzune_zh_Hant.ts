@@ -414,6 +414,10 @@
         <translation>頻段 %1</translation>
     </message>
     <message>
+        <source>Backup restored</source>
+        <translation>備份已還原</translation>
+    </message>
+    <message>
         <source>Sliders, tone knobs and filters</source>
         <translation>滑桿、音調旋鈕和濾波器</translation>
     </message>

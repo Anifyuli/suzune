@@ -129,13 +129,15 @@ ApplicationWindow {
     Material.containerStyle: Material.Outlined
     color: m3.surface
 
+    readonly property int tipDelay: 1200 // ms of resting on a control before its tooltip shows
+    Timer { running: true; interval: 500; onTriggered: if (eq.takeRestored()) win.toast(qsTr("Backup restored")) }
     function toast(msg) {
         snackLabel.text = msg; snack.open(); snackTimer.restart()
         if (snackLabel.Accessible.announce) snackLabel.Accessible.announce(msg) // Qt 6.8+
     }
     function setTip(button, text) { // a dialog's standard button
         button.ToolTip.text = text
-        button.ToolTip.delay = 600
+        button.ToolTip.delay = win.tipDelay
         button.ToolTip.visible = Qt.binding(() => button.hovered)
     }
     function hz(f) { return f >= 1000 ? (f / 1000).toFixed(f % 1000 ? 1 : 0) + "k" : Math.round(f) }
@@ -455,7 +457,7 @@ ApplicationWindow {
         property string iconActive: iconName
         property string tip
         ToolTip.visible: hovered && tip !== ""
-        ToolTip.delay: 600
+        ToolTip.delay: win.tipDelay
         ToolTip.text: tip
         Accessible.description: tip
         readonly property bool current: pages.currentIndex === index
@@ -559,7 +561,7 @@ ApplicationWindow {
         id: action
         property string tip
         ToolTip.visible: hovered && tip !== ""
-        ToolTip.delay: 600
+        ToolTip.delay: win.tipDelay
         ToolTip.text: tip
         Accessible.description: tip
         property string kind: "tonal"
@@ -592,7 +594,7 @@ ApplicationWindow {
         property string tip
         flat: true
         ToolTip.visible: hovered && tip !== ""
-        ToolTip.delay: 600
+        ToolTip.delay: win.tipDelay
         ToolTip.text: tip
         Accessible.description: tip
     }
@@ -603,7 +605,7 @@ ApplicationWindow {
         property string tip // tooltip, and what a screen reader says
         Accessible.name: tip
         ToolTip.visible: hovered || visualFocus
-        ToolTip.delay: 600
+        ToolTip.delay: win.tipDelay
         ToolTip.text: tip
     }
 
@@ -680,7 +682,7 @@ ApplicationWindow {
                     implicitWidth: Math.max(win.sp(108), segRow.implicitWidth + 32)
                     onClicked: seg.picked(index)
                     ToolTip.visible: hovered
-                    ToolTip.delay: 600
+                    ToolTip.delay: win.tipDelay
                     ToolTip.text: seg.tips[index] ?? ""
                     Accessible.description: ToolTip.text
                     Accessible.role: Accessible.RadioButton
@@ -1153,7 +1155,7 @@ ApplicationWindow {
         }
         HoverHandler { id: meterHover }
         ToolTip.visible: meterHover.hovered
-        ToolTip.delay: 400
+        ToolTip.delay: win.tipDelay
         ToolTip.text: spectrum.clipped
                       ? (eq.softClip ? qsTr("The output hit 0 dB: lower the preamp.")
                                      : qsTr("The output hit 0 dB and crackles: lower the preamp, turn on Auto preamp, or turn on Soft clip in Settings."))
@@ -1490,7 +1492,7 @@ ApplicationWindow {
                                     Accessible.name: qsTr("Auto preamp")
                                     Accessible.description: ToolTip.text
                                     ToolTip.visible: hovered
-                                    ToolTip.delay: 600
+                                    ToolTip.delay: win.tipDelay
                                     ToolTip.text: qsTr("Lowers the volume just enough to prevent clipping")
                                     onToggled: eq.setTone("auto_preamp", checked ? 1 : 0)
                                 }
@@ -1784,7 +1786,7 @@ ApplicationWindow {
                             Accessible.name: modelData
                             Accessible.description: about.text
                             ToolTip.visible: hovered && (title.truncated || about.truncated) // what doesn't fit
-                            ToolTip.delay: 600
+                            ToolTip.delay: win.tipDelay
                             ToolTip.text: modelData + "\n" + about.text
                             Accessible.checkable: true
                             Accessible.checked: active
@@ -1944,7 +1946,7 @@ ApplicationWindow {
                             checked: app.s.excluded ?? false
                             onToggled: streams.setExcluded(app.s.app, checked)
                             ToolTip.visible: hovered
-                            ToolTip.delay: 600
+                            ToolTip.delay: win.tipDelay
                             ToolTip.text: qsTr("Play this app without the equalizer")
                         }
                     }
@@ -2200,7 +2202,7 @@ ApplicationWindow {
                                 topInset: 6; bottomInset: 6
                                 onClicked: look.accent = isSystem ? "system" : String(swatch)
                                 ToolTip.visible: hovered
-                                ToolTip.delay: 500
+                                ToolTip.delay: win.tipDelay
                                 ToolTip.text: isSystem ? qsTr("System accent") : swatches.names[modelData]
                                 Accessible.role: Accessible.RadioButton
                                 Accessible.name: ToolTip.text
@@ -2815,11 +2817,18 @@ ApplicationWindow {
     // M3 snackbar.
     Popup {
         id: snack
+        parent: Overlay.overlay // the whole window: the content area starts below the header
         x: (win.width - width) / 2
         y: win.height - height - 24
         padding: 16
         background: Rectangle { radius: 4; color: win.m3.inverseSurface }
-        Label { id: snackLabel; color: win.m3.inverseSurfaceInk; font.pixelSize: win.sp(14) }
+        Label {
+            id: snackLabel
+            width: Math.min(implicitWidth, win.width - 80)
+            wrapMode: Text.WordWrap
+            color: win.m3.inverseSurfaceInk
+            font.pixelSize: win.sp(14)
+        }
         Timer { id: snackTimer; interval: 3000; onTriggered: snack.close() }
     }
 }
