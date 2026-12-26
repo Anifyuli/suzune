@@ -102,6 +102,14 @@
       <image type="source" width="1280" height="800">https://raw.githubusercontent.com/Anifyuli/suzune/main/data/screenshots/autoeq.png</image>
     </screenshot>
     <screenshot>
+      <caption>Presets made for your laptop's speakers</caption>
+      <caption xml:lang="id">Preset yang dibuat untuk speaker laptopmu</caption>
+      <caption xml:lang="ja">お使いのノートパソコンのスピーカー向けプリセット</caption>
+      <caption xml:lang="zh-CN">为你的笔记本扬声器制作的预设</caption>
+      <caption xml:lang="zh-TW">為你的筆電喇叭製作的預設</caption>
+      <image type="source" width="1280" height="800">https://raw.githubusercontent.com/Anifyuli/suzune/main/data/screenshots/laptop.png</image>
+    </screenshot>
+    <screenshot>
       <caption>A short guide gets you started</caption>
       <caption xml:lang="id">Panduan singkat untuk memulai</caption>
       <caption xml:lang="ja">はじめての方には短いガイド</caption>

@@ -21,6 +21,7 @@ presets, a graphic EQ and tone controls, remembered per output device.
 <img src="data/screenshots/compare.png" alt="Original or with EQ" width="240">
 <img src="data/screenshots/presets.png" alt="Presets" width="240">
 <img src="data/screenshots/autoeq.png" alt="AutoEQ search" width="240">
+<img src="data/screenshots/laptop.png" alt="Presets for laptop speakers" width="240">
 <img src="data/screenshots/filters.png" alt="Parametric filters" width="240">
 <img src="data/screenshots/apps.png" alt="Volume for each app" width="240">
 <img src="data/screenshots/sound.png" alt="Loudness, crossfeed and balance" width="240">
