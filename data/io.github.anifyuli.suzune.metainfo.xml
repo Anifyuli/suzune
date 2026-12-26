@@ -78,12 +78,36 @@
       <image type="source" width="1280" height="800">https://raw.githubusercontent.com/Anifyuli/suzune/main/data/screenshots/equalizer.png</image>
     </screenshot>
     <screenshot>
+      <caption>Switch between the original and your sound, equally loud</caption>
+      <caption xml:lang="id">Bandingkan suara asli dan suaramu, sama kerasnya</caption>
+      <caption xml:lang="ja">元の音と調整後の音を同じ音量で聞き比べ</caption>
+      <caption xml:lang="zh-CN">在相同响度下切换原声与你的声音</caption>
+      <caption xml:lang="zh-TW">在相同響度下切換原聲與你的聲音</caption>
+      <image type="source" width="1280" height="800">https://raw.githubusercontent.com/Anifyuli/suzune/main/data/screenshots/compare.png</image>
+    </screenshot>
+    <screenshot>
       <caption>Pick a preset, find your headphones in AutoEQ, or save your own</caption>
       <caption xml:lang="id">Pilih preset, cari headphone-mu di AutoEQ, atau simpan buatanmu</caption>
       <caption xml:lang="ja">プリセットを選ぶ、AutoEQ でヘッドホンを探す、自分の設定を保存する</caption>
       <caption xml:lang="zh-CN">选择预设、在 AutoEQ 中查找耳机，或保存自己的预设</caption>
       <caption xml:lang="zh-TW">選擇預設、在 AutoEQ 中尋找耳機，或儲存自己的預設</caption>
       <image type="source" width="1280" height="800">https://raw.githubusercontent.com/Anifyuli/suzune/main/data/screenshots/presets.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Thousands of measured headphones, found by name</caption>
+      <caption xml:lang="id">Ribuan headphone terukur, cari dengan namanya</caption>
+      <caption xml:lang="ja">測定済みの数千のヘッドホンを名前で検索</caption>
+      <caption xml:lang="zh-CN">按名称查找数千款经过测量的耳机</caption>
+      <caption xml:lang="zh-TW">依名稱尋找數千款經過測量的耳機</caption>
+      <image type="source" width="1280" height="800">https://raw.githubusercontent.com/Anifyuli/suzune/main/data/screenshots/autoeq.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>A short guide gets you started</caption>
+      <caption xml:lang="id">Panduan singkat untuk memulai</caption>
+      <caption xml:lang="ja">はじめての方には短いガイド</caption>
+      <caption xml:lang="zh-CN">简短的引导帮你上手</caption>
+      <caption xml:lang="zh-TW">簡短的引導幫你上手</caption>
+      <image type="source" width="1280" height="800">https://raw.githubusercontent.com/Anifyuli/suzune/main/data/screenshots/guide.png</image>
     </screenshot>
     <screenshot>
       <caption>Parametric filters for finer work</caption>
@@ -100,6 +124,14 @@
       <caption xml:lang="zh-CN">每个应用单独的音量，还可让某些应用不经过均衡器</caption>
       <caption xml:lang="zh-TW">每個應用程式單獨的音量，還可讓某些應用程式不經過等化器</caption>
       <image type="source" width="1280" height="800">https://raw.githubusercontent.com/Anifyuli/suzune/main/data/screenshots/apps.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Loudness, crossfeed and balance</caption>
+      <caption xml:lang="id">Loudness, crossfeed, dan balance</caption>
+      <caption xml:lang="ja">ラウドネス、クロスフィード、左右バランス</caption>
+      <caption xml:lang="zh-CN">响度补偿、交叉馈送与左右平衡</caption>
+      <caption xml:lang="zh-TW">響度補償、交叉饋送與左右平衡</caption>
+      <image type="source" width="1280" height="800">https://raw.githubusercontent.com/Anifyuli/suzune/main/data/screenshots/sound.png</image>
     </screenshot>
     <screenshot>
       <caption>Your colours, or those of your desktop</caption>

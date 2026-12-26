@@ -17,6 +17,15 @@ presets, a graphic EQ and tone controls, remembered per output device.
 
 <img src="data/screenshots/equalizer.png" alt="The equalizer: spectrum, response curve and ten sliders" width="720">
 
+<p>
+<img src="data/screenshots/compare.png" alt="Original or with EQ" width="240">
+<img src="data/screenshots/presets.png" alt="Presets" width="240">
+<img src="data/screenshots/autoeq.png" alt="AutoEQ search" width="240">
+<img src="data/screenshots/filters.png" alt="Parametric filters" width="240">
+<img src="data/screenshots/apps.png" alt="Volume for each app" width="240">
+<img src="data/screenshots/sound.png" alt="Loudness, crossfeed and balance" width="240">
+</p>
+
 </div>
 
 ## ✨ Features
@@ -121,6 +130,10 @@ What is different there:
 Don't run it together with another Suzune package.
 
 To build it yourself, see [packaging/flatpak](packaging/flatpak/io.github.anifyuli.suzune.yml).
+
+## 💻 Presets for laptop speakers
+
+[suzune-presets](https://github.com/Anifyuli/suzune-presets) has ready-made ones for 65 laptops from ASUS, Dell and Lenovo.
 
 ## 🎧 Import a preset for your headphones
 
