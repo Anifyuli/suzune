@@ -168,6 +168,7 @@ QList<SinkInfo> Pulse::sinks()
             s.name = i->name;
             s.description = QString::fromUtf8(i->description);
             s.ports = int(i->n_ports);
+            s.volume = pa_cvolume_max(&i->volume) * 100.0 / PA_VOLUME_NORM; // max: not the balance
             s.props = toHash(i->proplist);
             if (i->active_port) {
                 s.port = i->active_port->name;

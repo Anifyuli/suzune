@@ -30,6 +30,9 @@ presets, a graphic EQ and tone controls, remembered per output device.
 - ⌨️ **Command line** with Bash, Zsh and Fish completion (`suzune help`)
 - 🔎 **Find your headphones**: search AutoEQ right in the app, one click to import
 - ↩️ **Undo and redo**, a level meter and a clip light
+- 🌙 **Loudness**: fuller bass and treble at low volume, in three strengths
+- 🎧 **Crossfeed and balance**: easier headphone listening for old stereo recordings, and a left/right slider
+- 💾 **Backup**: all settings and your presets in one file
 - 🔉 **Soft clip**: keep the preamp near 0 dB for full loudness, and loud peaks round off instead of crackling
 - 🧭 **Presets for everyday use**: laptop speakers, movies, gaming, late night, video calls and more, each with a one-line description
 - 🌏 **Speaks your language**: English, Indonesian, Japanese, Simplified and Traditional Chinese (incl. Taiwan)
@@ -142,6 +145,8 @@ suzune next                # next preset (pinned ones if any): bind it to a shor
 suzune config              # list the settings
 suzune config theme light  # change one (applies at once if Suzune is running)
 suzune config softclip on
+suzune config balance -10   # right side 10% quieter
+suzune backup suzune.json   # all settings and your presets; `restore` brings them back
 suzune off
 ```
 

@@ -1,5 +1,6 @@
 #include "../src/eq.h"
 #include "../src/autoeq.h"
+#include "../src/softclip.h"
 #include <cassert>
 #include <cmath>
 #include <cstdio>
@@ -197,6 +198,65 @@ int main()
         for (size_t i = 0; i < room.size(); ++i) room[i] = std::exp(-double(i) / 12000) * std::sin(double(i * i % 7919));
         assert(fromImpulse(wav(room, 32)).bands.isEmpty());
         assert(fromImpulse("RIFF....WAVEfmt ").bands.isEmpty() && fromImpulse(wav(ir, 32).left(60)).bands.isEmpty());
+    }
+
+    { // loudness: more at lower volume, none at full, the mids keep their level
+        Preset full = effective({}), low = full, quiet = full;
+        addLoudness(full, loudnessLift(2, 0));
+        addLoudness(low, loudnessLift(2, -24));
+        addLoudness(quiet, loudnessLift(2, -60));
+        assert(loudnessLift(0, -40).bass == 0 && loudnessLift(1, -24).bass < loudnessLift(2, -24).bass
+               && loudnessLift(2, -24).bass < loudnessLift(3, -24).bass && loudnessLift(3, -99).bass <= 10);
+        const auto lift = [](const Preset &p, double f) { return responseDb(p, f) - responseDb(p, 1000); };
+        assert(full.bands.size() == quiet.bands.size() && near(lift(full, 40), 0) && near(responseDb(full, 1000), 0));
+        assert(lift(low, 30) > 4 && lift(quiet, 30) > lift(low, 30) && lift(low, 16000) > 1 && lift(low, 16000) < 3);
+        assert(!full.limit && quiet.limit && near(responseDb(low, 1000), 0, 0.5));
+    }
+
+    { // crossfeed, balance, soft clip
+        Finish f(48000);
+        float l = 0.3f, r = -0.9f;
+        f.process(l, r, false, 0, false, false);
+        assert(l == 0.3f && r == -0.9f); // all off: untouched
+        const auto settled = [&](float balance) { // changes glide
+            for (int i = 0; i < 4000; ++i) { l = r = 0.4f; f.process(l, r, false, balance, false, false); }
+        };
+        settled(0.25f);
+        assert(near(l, 0.3, 1e-6) && r == 0.4f);
+        settled(-1);
+        assert(l == 0.4f && near(r, 0, 1e-6));
+        settled(0);
+        assert(l == 0.4f && r == 0.4f);
+        { // limiter: +5 dB of bass comes out below 0 dBFS and clean; then it lets go
+            Finish f(48000);
+            double sin1 = 0, cos1 = 0, all = 0;
+            for (int i = 0; i < 96000; ++i) {
+                const double w = 6.283185307 * 50 * i / 48000;
+                float l = float(1.78 * std::sin(w)), r = l;
+                f.process(l, r, false, 0, false, true);
+                assert(std::fabs(l) <= 1);
+                if (i >= 48000) { sin1 += l * std::sin(w); cos1 += l * std::cos(w); all += double(l) * l; }
+            }
+            const double tone = (sin1 * sin1 + cos1 * cos1) / 24000;
+            std::printf("limiter distortion %.2f%%\n", 100 * std::sqrt(std::max(0.0, all - tone) / tone));
+            assert(all - tone < 0.03 * 0.03 * tone);
+            for (int i = 0; i < 240000; ++i) { l = r = 0.4f; f.process(l, r, false, 0, false, false); }
+            assert(l == 0.4f);
+        }
+        // Level at each ear for a tone in the left channel only, or in both.
+        const auto level = [](double hz, bool both) {
+            Finish f(48000);
+            std::pair<double, double> peak;
+            for (int i = 0; i < 48000; ++i) {
+                float l = float(std::sin(6.283185307 * hz * i / 48000)), r = both ? l : 0;
+                f.process(l, r, true, 0, false, false);
+                if (i > 24000) peak = {std::max<double>(peak.first, std::fabs(l)), std::max<double>(peak.second, std::fabs(r))};
+            }
+            return peak;
+        };
+        assert(near(20 * std::log10(level(50, false).second / level(50, false).first), -4.5, 0.2)); // lows cross over
+        assert(20 * std::log10(level(8000, false).second / level(8000, false).first) < -20);      // highs hardly
+        assert(near(level(50, true).first, 1, 0.01) && level(3000, true).first < 1);              // centre: no louder
     }
 
     std::puts("eq_test: ok");

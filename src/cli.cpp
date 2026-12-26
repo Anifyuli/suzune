@@ -16,8 +16,11 @@ Without a command the window opens (or an open window is raised).
   on | off                      enable or disable the equalizer
   config                        list the settings
   config <key> [value]          show or change one, e.g. config theme light
-                                keys: softclip autostart tray visualizer
+                                keys: loudness crossfeed balance softclip
+                                      autostart tray visualizer
                                       visualizer-style mode font theme accent
+                                loudness is off, subtle, normal or strong;
+                                balance goes from -100 (left) to 100 (right)
   devices                       list detected outputs
   presets                       list presets (* = active)
   load <preset>                 load a preset for the current output
@@ -30,6 +33,8 @@ Without a command the window opens (or an open window is raised).
   import <file>                 import an EQ file and load it: AutoEQ/EqualizerAPO
                                 text, or an impulse response (.irs, .wav)
   export <file>                 export the current filters (AutoEQ format)
+  backup <file>                 save all settings and your presets in one file
+  restore <file>                bring them back (replaces the current settings)
   preamp <dB>                   set the preamp
   band add <PK|LSC|HSC> <Hz> <dB> [Q]
   band set <n> [type=..] [freq=..] [gain=..] [q=..]
@@ -52,6 +57,8 @@ static void printStatus(Controller &eq, QTextStream &out)
 {
     out << "Output:  " << eq.deviceLabel() << " (" << eq.deviceKind() << ")\n"
         << "EQ:      " << (eq.enabled() ? "on" : "off") << ", " << eq.backendName()
+        << (eq.loudness() != "off" ? ", loudness " + eq.loudness() : QString()) << (eq.crossfeed() ? ", crossfeed" : "")
+        << (eq.balance() ? QString(", balance %1").arg(eq.balance()) : QString())
         << (eq.softClip() ? ", soft clip" : "") << "\n"
         << "Preset:  " << eq.preset() << (eq.modified() ? " (modified)" : "") << "\n"
         << "Preamp:  " << fmt(eq.preamp()) << " dB\n";
@@ -84,6 +91,9 @@ QString onOff(bool b) { return b ? "on" : "off"; }
 const QList<Setting> &settings()
 {
     static const QList<Setting> s{
+        {"loudness", Controller::loudnessLevels(), "loudness", "off"},
+        {"crossfeed", {"on", "off"}, nullptr, "off"}, // of the output in use
+        {"balance", {}, "balance", "0"},
         {"softclip", {"on", "off"}, "softClip", "off"},
         {"autostart", {"on", "off"}, nullptr, "off"},
         {"tray", {"on", "off"}, "tray", "on"},
@@ -110,6 +120,7 @@ QString shown(const Setting &s, const QVariant &v)
 QString current(const Setting &s, Controller &eq)
 {
     if (QString(s.key) == "autostart") return onOff(Shell::autostartOn());
+    if (QString(s.key) == "crossfeed") return onOff(eq.crossfeed());
     if (QString(s.key) == "softclip") return onOff(eq.softClip());
     const QSettings q;
     if (!q.contains(s.storeKey)) return s.def;
@@ -129,6 +140,13 @@ int config(Controller &eq, Shell *shell, const QStringList &a, QTextStream &out)
 
     const QString v = a[1];
     const QString k = s.key;
+    bool isNumber;
+    if (const int n = v.toInt(&isNumber); k == "balance") {
+        if (!isNumber || n < -100 || n > 100) { out << "error: balance takes a number from -100 (left) to 100 (right)\n"; return 1; }
+        eq.setBalance(n);
+        if (!eq.live()) out << "Suzune is not running: saved, applied on next start.\n";
+        return 0;
+    }
     if (k == "accent" ? !(v == "system" || QRegularExpression("^#[0-9a-fA-F]{6}$").match(v).hasMatch())
                       : !s.values.contains(v)) {
         out << "error: " << k << " takes " << (k == "accent" ? QString("#rrggbb or system") : s.values.join(" | ")) << "\n";
@@ -137,6 +155,8 @@ int config(Controller &eq, Shell *shell, const QStringList &a, QTextStream &out)
     const bool on = v == "on" || v == "advanced" || v == "system";
 
     if (k == "softclip") eq.setSoftClip(on);
+    else if (k == "loudness") eq.setLoudness(v);
+    else if (k == "crossfeed") eq.setCrossfeed(on);
     else if (k == "autostart") { if (!Shell::writeAutostart(on)) { out << "error: could not write the autostart entry\n"; return 1; } }
     else if (shell && k == "tray") shell->setTray(on);
     else if (shell && k == "visualizer") shell->setVisualizer(on);
@@ -223,6 +243,14 @@ int runCli(Controller &eq, Shell *shell, const QStringList &a, const QDir &cwd, 
     }
     if (a.size() == 2 && cmd == "export")
         return eq.exportFile(QUrl::fromLocalFile(cwd.absoluteFilePath(a[1]))) ? 0 : fail("cannot write " + a[1]);
+    if (a.size() == 2 && cmd == "backup")
+        return eq.backup(QUrl::fromLocalFile(cwd.absoluteFilePath(a[1]))) ? 0 : fail("cannot write " + a[1]);
+    if (a.size() == 2 && cmd == "restore") {
+        if (!eq.restoreBackup(QUrl::fromLocalFile(cwd.absoluteFilePath(a[1])))) return fail("not a Suzune backup, or it could not be restored");
+        out << "Restored. The previous settings are in " << Controller::beforeRestore() << "\n";
+        if (shell) emit shell->restartRequested(false);
+        return 0;
+    }
     if (a.size() == 2 && cmd == "preamp") {
         double v;
         if (!number(a[1], v)) return fail("preamp must be a number in dB");

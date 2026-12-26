@@ -628,7 +628,7 @@ ApplicationWindow {
     }
 
     // M3 list item: headline, supporting text, trailing control.
-    component SettingRow: RowLayout {
+    component SettingRow: GridLayout {
         property string title
         property string subtitle
         default property alias control: holder.data
@@ -639,7 +639,10 @@ ApplicationWindow {
             c.Accessible.description = Qt.binding(() => subtitle)
         }
         Layout.fillWidth: true
-        spacing: 16
+        // A wide control goes below its text when the window is too narrow for both.
+        columns: width - holder.implicitWidth < win.sp(160) ? 1 : 2
+        columnSpacing: 16
+        rowSpacing: 8
         ColumnLayout {
             Layout.fillWidth: true
             spacing: 2
@@ -2008,8 +2011,52 @@ ApplicationWindow {
                     }
                 }
                 SettingRow {
+                    title: qsTr("Loudness")
+                    subtitle: qsTr("Lifts bass and treble as you turn the volume down, the way ears need it.") + (eq.loudness === "off" ? "" : "\n"
+                              + (eq.loudnessNow.bass < 0.05 ? qsTr("Volume %1%: no change").arg(eq.loudnessNow.volume)
+                                 : qsTr("Volume %1%: bass +%2 dB, treble +%3 dB").arg(eq.loudnessNow.volume)
+                                   .arg(eq.loudnessNow.bass.toFixed(1)).arg(eq.loudnessNow.treble.toFixed(1))))
+                    Segmented {
+                        readonly property var values: ["off", "subtle", "normal", "strong"]
+                        options: [qsTr("Off"), qsTr("Subtle"), qsTr("Normal"), qsTr("Strong")]
+                        tips: [qsTr("The sound as it is, at any volume"),
+                               qsTr("For headphones that already have plenty of bass"),
+                               qsTr("Right for most people"),
+                               qsTr("For laptop and other small speakers")]
+                        current: values.indexOf(eq.loudness)
+                        onPicked: (i) => eq.loudness = values[i]
+                    }
+                }
+                SettingRow {
+                    title: qsTr("Crossfeed")
+                    subtitle: qsTr("For headphones: lets each ear hear a little of the other side, as with speakers. Easier on old stereo recordings. Remembered for each output.")
+                    Switch {
+                        checked: eq.crossfeed
+                        onToggled: eq.crossfeed = checked
+                    }
+                }
+                SettingRow {
+                    title: qsTr("Balance")
+                    subtitle: eq.balance === 0 ? qsTr("Centred: both sides play equally loud.")
+                            : eq.balance < 0 ? qsTr("The right side is %1% quieter.").arg(-eq.balance)
+                                             : qsTr("The left side is %1% quieter.").arg(eq.balance)
+                    Row {
+                        spacing: 4
+                        Label { text: qsTr("L", "left"); font.pixelSize: win.sp(14); anchors.verticalCenter: parent.verticalCenter; Accessible.ignored: true }
+                        Slider {
+                            width: win.sp(200)
+                            from: -100; to: 100; stepSize: 1
+                            value: eq.balance
+                            onMoved: eq.balance = Math.abs(value) < 4 && pressed ? 0 : value // the centre is easy to hit
+                            Accessible.name: qsTr("Balance")
+                        }
+                        Label { text: qsTr("R", "right"); font.pixelSize: win.sp(14); anchors.verticalCenter: parent.verticalCenter; Accessible.ignored: true }
+                    }
+                }
+                SettingRow {
                     title: qsTr("Soft clip")
-                    subtitle: qsTr("Rounds off loud peaks instead of letting them crackle, so you can keep the preamp near 0 dB for full loudness. Quiet and normal levels (below -3 dBFS) stay untouched.")
+                    subtitle: qsTr("Rounds off loud peaks instead of letting them crackle, so you can keep the preamp near 0 dB for full loudness. Quiet and normal levels (below -3 dBFS) stay untouched.") + " "
+                              + qsTr("Loudness doesn't need it: it keeps its own peaks in check.")
                     Switch {
                         checked: eq.softClip
                         onToggled: eq.softClip = checked
@@ -2247,6 +2294,25 @@ ApplicationWindow {
                     subtitle: shell.trayAvailable ? qsTr("Closing the window keeps the equalizer running.")
                                                   : qsTr("No system tray found on this desktop.")
                     Switch { enabled: shell.trayAvailable; checked: shell.tray; onToggled: shell.tray = checked }
+                }
+                SettingRow {
+                    title: qsTr("Backup")
+                    subtitle: qsTr("All settings and your own presets in one file, to keep safe or take to another computer.")
+                    Row {
+                        spacing: 8
+                        ActionButton {
+                            kind: "outline"
+                            text: qsTr("Back up…")
+                            tip: qsTr("Save your settings and presets to a file")
+                            onClicked: backupDialog.open()
+                        }
+                        ActionButton {
+                            kind: "outline"
+                            text: qsTr("Restore…")
+                            tip: qsTr("Bring back settings and presets from a backup")
+                            onClicked: restoreFile.open()
+                        }
+                    }
                 }
             }
         }
@@ -2697,6 +2763,53 @@ ApplicationWindow {
         defaultSuffix: "txt"
         nameFilters: [qsTr("AutoEQ ParametricEQ (*.txt)")]
         onAccepted: win.toast(eq.exportFile(selectedFile) ? qsTr("Preset exported") : qsTr("Could not write the file"))
+    }
+
+    FileDialog {
+        id: backupDialog
+        title: qsTr("Back up settings and presets")
+        fileMode: FileDialog.SaveFile
+        defaultSuffix: "json"
+        nameFilters: [qsTr("Suzune backup (*.json)")]
+        onAccepted: win.toast(eq.backup(selectedFile) ? qsTr("Backup saved") : qsTr("Could not write the file"))
+    }
+
+    FileDialog {
+        id: restoreFile
+        title: qsTr("Choose a backup")
+        nameFilters: [qsTr("Suzune backup (*.json)")]
+        onAccepted: restoreDialog.open()
+    }
+
+    Dialog {
+        id: restoreDialog
+        title: qsTr("Restore this backup?")
+        anchors.centerIn: parent
+        modal: true
+        ColumnLayout {
+            Label {
+                Layout.preferredWidth: win.sp(400)
+                wrapMode: Text.WordWrap
+                color: win.m3.surfaceVariantInk
+                text: qsTr("It replaces your current settings, and presets with the same name. Your other presets stay. Suzune then restarts, so the sound pauses for a moment.")
+            }
+        }
+        footer: DialogButtonBox {
+            TextButton {
+                text: qsTr("Cancel")
+                tip: qsTr("Close without changing anything")
+                DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
+            }
+            ActionButton {
+                text: qsTr("Restore")
+                tip: qsTr("Replace the current settings with the backup")
+                DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole
+            }
+        }
+        onAccepted: {
+            if (eq.restoreBackup(restoreFile.selectedFile)) shell.restartRequested()
+            else win.toast(qsTr("This file isn't a Suzune backup, or it could not be restored"))
+        }
     }
 
     // M3 snackbar.

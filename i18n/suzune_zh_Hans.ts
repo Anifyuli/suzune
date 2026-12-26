@@ -622,6 +622,44 @@
         <translation>自动</translation>
     </message>
     <message>
+        <source>Loudness</source>
+        <translation>响度补偿</translation>
+    </message>
+    <message>
+        <source>Crossfeed</source>
+        <translation>串音混合</translation>
+    </message>
+    <message>
+        <source>For headphones: lets each ear hear a little of the other side, as with speakers. Easier on old stereo recordings. Remembered for each output.</source>
+        <translation>适合耳机：让每只耳朵也能听到一点另一侧的声音，就像听音箱一样。听老立体声录音更舒服。每个输出分别记住。</translation>
+    </message>
+    <message>
+        <source>Balance</source>
+        <translation>左右平衡</translation>
+    </message>
+    <message>
+        <source>Centred: both sides play equally loud.</source>
+        <translation>居中：两侧音量相同。</translation>
+    </message>
+    <message>
+        <source>The right side is %1% quieter.</source>
+        <translation>右侧降低 %1%。</translation>
+    </message>
+    <message>
+        <source>The left side is %1% quieter.</source>
+        <translation>左侧降低 %1%。</translation>
+    </message>
+    <message>
+        <source>L</source>
+        <comment>left</comment>
+        <translation>左</translation>
+    </message>
+    <message>
+        <source>R</source>
+        <comment>right</comment>
+        <translation>右</translation>
+    </message>
+    <message>
         <source>Soft clip</source>
         <translation>软削波</translation>
     </message>
@@ -806,8 +844,92 @@
         <translation>曲线</translation>
     </message>
     <message>
+        <source>Back up settings and presets</source>
+        <translation>备份设置和预设</translation>
+    </message>
+    <message>
+        <source>Suzune backup (*.json)</source>
+        <translation>Suzune 备份 (*.json)</translation>
+    </message>
+    <message>
+        <source>Backup saved</source>
+        <translation>备份已保存</translation>
+    </message>
+    <message>
+        <source>Choose a backup</source>
+        <translation>选择备份</translation>
+    </message>
+    <message>
+        <source>Restore this backup?</source>
+        <translation>恢复此备份？</translation>
+    </message>
+    <message>
+        <source>It replaces your current settings, and presets with the same name. Your other presets stay. Suzune then restarts, so the sound pauses for a moment.</source>
+        <translation>当前设置和同名预设将被替换，其他预设会保留。随后 Suzune 会重新启动，声音会短暂中断。</translation>
+    </message>
+    <message>
+        <source>Restore</source>
+        <translation>恢复</translation>
+    </message>
+    <message>
+        <source>Replace the current settings with the backup</source>
+        <translation>用备份替换当前设置</translation>
+    </message>
+    <message>
+        <source>This file isn&apos;t a Suzune backup, or it could not be restored</source>
+        <translation>此文件不是 Suzune 备份，或无法恢复</translation>
+    </message>
+    <message>
         <source>Mirror</source>
         <translation>镜像</translation>
+    </message>
+    <message>
+        <source>Lifts bass and treble as you turn the volume down, the way ears need it.</source>
+        <translation>音量调低时按人耳特性提升低音和高音。</translation>
+    </message>
+    <message>
+        <source>Volume %1%: no change</source>
+        <translation>音量 %1%：无变化</translation>
+    </message>
+    <message>
+        <source>Volume %1%: bass +%2 dB, treble +%3 dB</source>
+        <translation>音量 %1%：低音 +%2 dB，高音 +%3 dB</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>关闭</translation>
+    </message>
+    <message>
+        <source>Subtle</source>
+        <translation>弱</translation>
+    </message>
+    <message>
+        <source>Normal</source>
+        <translation>标准</translation>
+    </message>
+    <message>
+        <source>Strong</source>
+        <translation>强</translation>
+    </message>
+    <message>
+        <source>The sound as it is, at any volume</source>
+        <translation>任何音量下都保持原声</translation>
+    </message>
+    <message>
+        <source>For headphones that already have plenty of bass</source>
+        <translation>适合低音本来就足的耳机</translation>
+    </message>
+    <message>
+        <source>Right for most people</source>
+        <translation>适合大多数人</translation>
+    </message>
+    <message>
+        <source>For laptop and other small speakers</source>
+        <translation>适合笔记本电脑等小音箱</translation>
+    </message>
+    <message>
+        <source>Loudness doesn&apos;t need it: it keeps its own peaks in check.</source>
+        <translation>响度补偿自带峰值保护，无需开启此项。</translation>
     </message>
     <message>
         <source>Application</source>
@@ -832,6 +954,30 @@
     <message>
         <source>No system tray found on this desktop.</source>
         <translation>此桌面上未找到系统托盘。</translation>
+    </message>
+    <message>
+        <source>Backup</source>
+        <translation>备份</translation>
+    </message>
+    <message>
+        <source>All settings and your own presets in one file, to keep safe or take to another computer.</source>
+        <translation>将所有设置和您自己的预设保存为一个文件，便于保管或带到另一台电脑。</translation>
+    </message>
+    <message>
+        <source>Back up…</source>
+        <translation>备份…</translation>
+    </message>
+    <message>
+        <source>Save your settings and presets to a file</source>
+        <translation>将设置和预设保存到文件</translation>
+    </message>
+    <message>
+        <source>Restore…</source>
+        <translation>恢复…</translation>
+    </message>
+    <message>
+        <source>Bring back settings and presets from a backup</source>
+        <translation>从备份中恢复设置和预设</translation>
     </message>
     <message>
         <source>Version %1</source>

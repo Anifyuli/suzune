@@ -20,7 +20,9 @@ struct Preset {
     // Keys: bass_gain bass_freq bass_q treble_gain treble_freq treble_q tilt auto_preamp,
     // plus the graphic EQ g31 g62 g125 g250 g500 g1000 g2000 g4000 g8000 g16000 (dB)
     QMap<QString, double> tone;
-    bool softClip = false; // app setting, not saved in presets: set on the DSP copy only
+    // Settings, not saved in presets: set on the DSP copy only.
+    bool softClip = false, crossfeed = false, limit = false;
+    double balance = 0; // -1 (left only) .. 1 (right only)
 };
 
 QStringList toneKeys();
@@ -30,6 +32,12 @@ bool setToneValue(Preset &p, const QString &key, double v); // clamps; false if 
 // Bands + tone filters + (auto) preamp, ready for DSP. The tone filters are
 // always present (maybe at 0 dB) so the filter graph shape never changes.
 Preset effective(const Preset &p);
+// Ears lose the lows first, then the highs, as sound gets quieter: adds that back to an
+// effective() preset, more the further the output's volume is below 0 dB. Always two
+// filters (0 dB at full volume). The rest keeps its level: the limiter catches the peaks.
+struct Lift { double bass, treble; }; // dB
+Lift loudnessLift(int strength, double volumeDb); // strength 0 (off) .. 3 (strong)
+void addLoudness(Preset &e, Lift lift);
 // effective() with 0 dB filters dropped and no tone: plain AutoEQ for other apps.
 Preset baked(const Preset &p);
 // Same curve (bands + tone) re-expressed on the 10-band graphic EQ, so the sliders show it.

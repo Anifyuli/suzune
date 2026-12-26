@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0 · 26 December 2026
+
+### New
+- Loudness (subtle, normal or strong): bass and treble rise as you turn the volume down, and Settings shows by how much. It keeps loud peaks from crackling by itself
+- Crossfeed for headphones: easier on old stereo recordings, remembered for each output
+- Left/right balance
+- Back up all settings and your presets in one file, and restore them here or on another computer
+
 ## 0.2.2 · 26 December 2026
 
 ### New

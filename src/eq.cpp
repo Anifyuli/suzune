@@ -76,6 +76,19 @@ Preset effective(const Preset &p)
     return e;
 }
 
+Lift loudnessLift(int strength, double volumeDb)
+{
+    if (strength <= 0) return {0, 0};
+    const double bass = std::min(0.1 * strength * std::max(0.0, -volumeDb), 4.0 + 2 * strength);
+    return {bass, 0.4 * bass};
+}
+
+void addLoudness(Preset &e, Lift lift)
+{
+    e.bands << Band{"LSC", 120, lift.bass, 0.7} << Band{"HSC", 8000, lift.treble, 0.7};
+    e.limit = lift.bass > 0;
+}
+
 Preset baked(const Preset &p)
 {
     Preset e = effective(p);

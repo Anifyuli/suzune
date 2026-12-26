@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(suzune-simpletune VERSION 0.2.2 LANGUAGES CXX)
+project(suzune-simpletune VERSION 0.3.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -21,7 +21,7 @@ qt_add_translations(suzune TS_FILES i18n/suzune_id.ts i18n/suzune_ja.ts
     i18n/suzune_zh_Hans.ts i18n/suzune_zh_Hant.ts i18n/suzune_zh_TW.ts
     LUPDATE_OPTIONS -locations none)
 include(GNUInstallDirs)
-# Soft-clip LADSPA plugin, loaded by the PipeWire filter-chain. The app finds it next to
+# LADSPA plugin (crossfeed, balance, soft clip), loaded by the PipeWire filter-chain. The app finds it next to
 # itself (build dir) or at this path relative to its own (install, AppImage).
 add_library(suzune-softclip MODULE src/ladspa_softclip.cpp)
 set_target_properties(suzune-softclip PROPERTIES PREFIX "" CXX_VISIBILITY_PRESET hidden)

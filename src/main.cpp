@@ -60,7 +60,7 @@ static int sendToRunning(const QStringList &args)
 }
 
 // restart: what to start in place of this process once everything here is closed.
-static int run(int argc, char *argv[], QByteArray &restart)
+static int run(int argc, char *argv[], QByteArray &restart, bool &hidden)
 {
     QStringList args;
     for (int i = 1; i < argc; ++i) args << QString::fromLocal8Bit(argv[i]);
@@ -120,7 +120,8 @@ static int run(int argc, char *argv[], QByteArray &restart)
         malloc_trim(0); // glibc keeps freed memory otherwise
 #endif
     });
-    QObject::connect(&shell, &Shell::restartRequested, &app, [&] {
+    QObject::connect(&shell, &Shell::restartRequested, &app, [&](bool show) {
+        hidden = !show && !(window() && window()->isVisible());
         restart = QFile::encodeName(Shell::program());
         QMetaObject::invokeMethod(&app, &QCoreApplication::quit, Qt::QueuedConnection);
     });
@@ -187,9 +188,10 @@ static int run(int argc, char *argv[], QByteArray &restart)
 int main(int argc, char *argv[])
 {
     QByteArray restart;
-    const int code = run(argc, argv, restart);
+    bool hidden = false;
+    const int code = run(argc, argv, restart, hidden);
     if (restart.isEmpty()) return code;
-    execl(restart.constData(), restart.constData(), static_cast<char *>(nullptr));
+    execl(restart.constData(), restart.constData(), hidden ? "--headless" : nullptr, static_cast<char *>(nullptr));
     std::perror("suzune: could not start the updated version");
     return 1;
 }

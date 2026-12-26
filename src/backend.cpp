@@ -51,7 +51,7 @@ class PipeWireBackend : public Backend {
     std::unique_ptr<PwControl> pw;
     std::map<std::string, float> sent; // control values the running graph has
     QStringList excluded;
-    const QString clipPlugin = pluginPath("suzune-softclip.so"); // empty: plugin missing, no soft clip
+    const QString clipPlugin = pluginPath("suzune-softclip.so"); // empty: plugin missing, no crossfeed, balance or soft clip
 
     static QStringList shapeOf(const Preset &p)
     {
@@ -71,6 +71,9 @@ class PipeWireBackend : public Backend {
         Preset out;
         out.preamp = p.preamp;
         out.softClip = p.softClip;
+        out.crossfeed = p.crossfeed;
+        out.balance = p.balance;
+        out.limit = p.limit;
         for (auto it = pools.begin(); it != pools.end(); ++it) {
             int n = 0;
             for (const Band &b : p.bands)
@@ -83,22 +86,25 @@ class PipeWireBackend : public Backend {
 
     QString conf(const Preset &p) const
     {
-        QStringList nodes{QString(R"({ type = builtin name = pre label = bq_highshelf control = { "Freq" = 0.0 "Q" = 1.0 "Gain" = %1 } })").arg(num(p.preamp))};
-        QStringList links;
-        QString prev = "pre";
-        for (int i = 0; i < p.bands.size(); ++i) {
-            const Band &b = p.bands[i];
-            nodes << QString(R"({ type = builtin name = b%1 label = %2 control = { "Freq" = %3 "Q" = %4 "Gain" = %5 } })")
-                         .arg(i).arg(pwLabel(b.type), num(b.freq), num(b.q), num(b.gain));
-            links << QString(R"({ output = "%1:Out" input = "b%2:In" })").arg(prev).arg(i);
-            prev = QString("b%1").arg(i);
+        QStringList nodes, links, outputs;
+        for (const QString ch : {"L", "R"}) {
+            QString prev = "pre" + ch;
+            nodes << QString(R"({ type = builtin name = %1 label = bq_highshelf control = { "Freq" = 0.0 "Q" = 1.0 "Gain" = %2 } })").arg(prev, num(p.preamp));
+            for (int i = 0; i < p.bands.size(); ++i) {
+                const Band &b = p.bands[i];
+                const QString name = QString("b%1%2").arg(i).arg(ch);
+                nodes << QString(R"({ type = builtin name = %1 label = %2 control = { "Freq" = %3 "Q" = %4 "Gain" = %5 } })")
+                             .arg(name, pwLabel(b.type), num(b.freq), num(b.q), num(b.gain));
+                links << QString(R"({ output = "%1:Out" input = "%2:In" })").arg(prev, name);
+                prev = name;
+            }
+            if (!clipPlugin.isEmpty()) links << QString(R"({ output = "%1:Out" input = "end:In%2" })").arg(prev, ch);
+            outputs << (clipPlugin.isEmpty() ? QString(R"("%1:Out")").arg(prev) : QString(R"("end:Out%1")").arg(ch));
         }
-        // Always in the graph when installed, so turning it on or off is a param change.
-        if (!clipPlugin.isEmpty()) {
-            nodes << QString(R"({ type = ladspa name = clip plugin = "%1" label = suzune_softclip control = { "Enable" = %2 } })")
-                         .arg(clipPlugin).arg(p.softClip ? 1 : 0);
-            links << QString(R"({ output = "%1:Out" input = "clip:In" })").arg(prev);
-        }
+        // Always in the graph when installed, so turning things on or off is a param change.
+        if (!clipPlugin.isEmpty())
+            nodes << QString(R"({ type = ladspa name = end plugin = "%1" label = suzune_finish control = { "Crossfeed" = %2 "Balance" = %3 "Clip" = %4 "Limit" = %5 } })")
+                         .arg(clipPlugin).arg(int(p.crossfeed)).arg(num(p.balance)).arg(int(p.softClip)).arg(int(p.limit));
         return QString(R"(
 context.properties = { log.level = 0 }
 context.spa-libs = {
@@ -119,25 +125,35 @@ context.modules = [
             filter.graph = {
                 nodes = [ %1 ]
                 links = [ %2 ]
+                inputs = [ "preL:In" "preR:In" ]
+                outputs = [ %5 ]
             }
             capture.props  = { node.name = "%3" media.class = Audio/Sink }
             playback.props = { node.name = "%3.out" node.passive = true target.object = "%4" state.restore-target = false }
         }
     }
 ]
-)").arg(nodes.join("\n"), links.join("\n"), kSink, target);
+)").arg(nodes.join("\n"), links.join("\n"), kSink, target, outputs.join(" "));
     }
 
     std::map<std::string, float> controls(const Preset &p) const
     {
-        std::map<std::string, float> c{{"pre:Gain", float(p.preamp)}};
-        for (int i = 0; i < p.bands.size(); ++i) {
-            const std::string b = "b" + std::to_string(i);
-            c[b + ":Freq"] = float(p.bands[i].freq);
-            c[b + ":Q"] = float(p.bands[i].q);
-            c[b + ":Gain"] = float(p.bands[i].gain);
+        std::map<std::string, float> c;
+        for (const std::string ch : {"L", "R"}) {
+            c["pre" + ch + ":Gain"] = float(p.preamp);
+            for (int i = 0; i < p.bands.size(); ++i) {
+                const std::string b = "b" + std::to_string(i) + ch;
+                c[b + ":Freq"] = float(p.bands[i].freq);
+                c[b + ":Q"] = float(p.bands[i].q);
+                c[b + ":Gain"] = float(p.bands[i].gain);
+            }
         }
-        if (!clipPlugin.isEmpty()) c["clip:Enable"] = p.softClip;
+        if (!clipPlugin.isEmpty()) {
+            c["end:Crossfeed"] = p.crossfeed;
+            c["end:Balance"] = float(p.balance);
+            c["end:Clip"] = p.softClip;
+            c["end:Limit"] = p.limit;
+        }
         return c;
     }
 
@@ -260,7 +276,9 @@ class PulseBackend : public Backend {
         std::vector<Coefs> c;
         std::vector<std::array<double, 4>> z; // per band: s1,s2 for L and R
         double gain = 1;
-        bool clip = false;
+        bool clip = false, crossfeed = false, limit = false;
+        float balance = 0;
+        Finish finish(ss.rate);
         float buf[frames * 2];
         while (in && o && streaming) {
             if (pa_simple_read(in, buf, bytes, &err) < 0) break;
@@ -270,6 +288,9 @@ class PulseBackend : public Backend {
                 if (z.size() != c.size()) z.assign(c.size(), {});
                 gain = std::pow(10.0, pending.preamp / 20);
                 clip = pending.softClip;
+                crossfeed = pending.crossfeed;
+                balance = float(pending.balance);
+                limit = pending.limit;
                 dirty = false;
             }
             for (uint32_t i = 0; i < frames * 2; ++i) {
@@ -282,8 +303,9 @@ class PulseBackend : public Backend {
                     s[ch + 1] = c[k].b2 * x - c[k].a2 * y;
                     x = y;
                 }
-                buf[i] = clip ? softClip(float(x)) : float(x);
+                buf[i] = float(x);
             }
+            for (uint32_t i = 0; i < frames * 2; i += 2) finish.process(buf[i], buf[i + 1], crossfeed, balance, clip, limit);
             if (pa_simple_write(o, buf, bytes, &err) < 0) break;
         }
         if (in) pa_simple_free(in);

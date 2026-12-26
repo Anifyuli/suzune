@@ -1,9 +1,13 @@
 #include "controller.h"
 #include "pulse.h"
+#include "shell.h"
 #include <QHash>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QSaveFile>
 #include <QSettings>
 #include <QStandardPaths>
 #include <algorithm>
@@ -101,6 +105,7 @@ Controller::Controller(bool live, QObject *parent)
     : QObject(parent), backend_(makeBackend()), live_(live)
 {
     connect(this, &Controller::bandsChanged, this, &Controller::valuesChanged); // a load/add/remove changes values too
+    connect(this, &Controller::stateChanged, this, &Controller::loudnessNowChanged);
     // stateChanged fires on every tweak; the per-output list (a Repeater of combo
     // boxes in Settings) is only re-sent when it actually changed.
     connect(this, &Controller::stateChanged, this, [this] {
@@ -150,8 +155,10 @@ Controller::~Controller() = default; // backend dtor removes the EQ sink
 void Controller::refreshDevices()
 {
     QVariantList l;
+    QHash<QString, double> volumes;
     for (const SinkInfo &s : Pulse::get().sinks()) {
         if (s.name == kSink) continue;
+        volumes[s.name] = s.volume;
         const bool bt = s.props["device.bus"] == "bluetooth" || s.props["device.api"] == "bluez5";
 
         QString kind = "Output";
@@ -162,6 +169,11 @@ void Controller::refreshDevices()
         const QString label = (!bt && s.ports > 1 && !s.portDescription.isEmpty()) ? s.portDescription + " — " + s.description : s.description;
         l << QVariantMap{{"key", s.port.isEmpty() ? s.name : s.name + "#" + s.port},
                          {"sink", s.name}, {"label", label}, {"kind", kind}};
+    }
+    if (volumes != volumes_) {
+        volumes_ = volumes;
+        if (live_ && enabled_ && loudness() != "off") debounce_.start();
+        emit loudnessNowChanged();
     }
     if (l != devices_) {
         devices_ = l;
@@ -336,15 +348,69 @@ void Controller::setSoftClip(bool on)
 {
     if (on == softClip()) return;
     QSettings().setValue("softClip", on);
-    if (live_ && enabled_) backend_->update(dsp());
+    settingChanged();
+}
+
+void Controller::settingChanged()
+{
+    if (live_) debounce_.start();
     emit stateChanged();
 }
 
-// What the backend runs: the current preset, plus the app-wide soft clip setting.
+QString Controller::loudness() const
+{
+    const QString level = QSettings().value("loudness").toString();
+    return loudnessLevels().contains(level) ? level : "off";
+}
+
+void Controller::setLoudness(const QString &level)
+{
+    if (level == loudness() || !loudnessLevels().contains(level)) return;
+    QSettings().setValue("loudness", level);
+    settingChanged();
+}
+
+Lift Controller::lift() const // the sound server's percent is a cubic scale
+{
+    return loudnessLift(int(loudnessLevels().indexOf(loudness())), 60 * std::log10(std::clamp(volume() / 100, 0.01, 1.0)));
+}
+
+QVariantMap Controller::loudnessNow() const
+{
+    const Lift l = lift();
+    return {{"volume", qRound(volume())}, {"bass", l.bass}, {"treble", l.treble}};
+}
+
+int Controller::balance() const { return std::clamp(QSettings().value("balance").toInt(), -100, 100); }
+
+void Controller::setBalance(int percent)
+{
+    percent = std::clamp(percent, -100, 100);
+    if (percent == balance()) return;
+    QSettings().setValue("balance", percent);
+    settingChanged();
+}
+
+bool Controller::crossfeed() const
+{
+    return !device_.isEmpty() && QSettings().value(groupOf(device_) + "/crossfeed").toBool();
+}
+
+void Controller::setCrossfeed(bool on)
+{
+    if (device_.isEmpty() || on == crossfeed()) return;
+    QSettings().setValue(groupOf(device_) + "/crossfeed", on);
+    settingChanged();
+}
+
+// What the backend runs: the current preset, plus the settings that apply to any preset.
 Preset Controller::dsp() const
 {
     Preset e = effective(cur_);
     e.softClip = softClip();
+    e.crossfeed = crossfeed();
+    e.balance = balance() / 100.0;
+    addLoudness(e, lift());
     return e;
 }
 
@@ -654,6 +720,55 @@ bool Controller::exportFile(const QUrl &url) const
     QFile f(url.toLocalFile());
     if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate)) return false;
     return f.write(toAutoEq(baked(cur_)).toUtf8()) > 0; // tone baked in, works in any EQ app
+}
+
+QString Controller::beforeRestore()
+{
+    return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + "/before-restore.json";
+}
+
+static bool save(const QString &path, const QByteArray &data) // whole, or not at all
+{
+    QSaveFile f(path);
+    return f.open(QIODevice::WriteOnly) && f.write(data) == data.size() && f.commit();
+}
+
+bool Controller::backup(const QUrl &url) const
+{
+    const QSettings s;
+    QJsonObject settings, own;
+    for (const QString &k : s.allKeys())
+        if (const auto v = QJsonValue::fromVariant(s.value(k)); !v.isNull()) settings[k] = v;
+    for (const QString &name : presets()) {
+        if (isBuiltin(name)) continue;
+        QFile f(presetDir() + "/" + name + ".txt");
+        if (!f.open(QIODevice::ReadOnly)) return false;
+        own[name] = QString::fromUtf8(f.readAll());
+    }
+    const QJsonObject all{{"suzuneBackup", 1}, {"autostart", Shell::autostartOn()}, {"settings", settings}, {"presets", own}};
+    return save(url.toLocalFile(), QJsonDocument(all).toJson());
+}
+
+bool Controller::restoreBackup(const QUrl &url)
+{
+    QFile f(url.toLocalFile());
+    if (!f.open(QIODevice::ReadOnly)) return false;
+    const QJsonObject all = QJsonDocument::fromJson(f.read(32 << 20)).object();
+    if (all["suzuneBackup"].toInt() != 1 || !all["settings"].isObject() || !all["presets"].isObject()) return false;
+    const QJsonObject settings = all["settings"].toObject(), own = all["presets"].toObject();
+    for (auto it = own.begin(); it != own.end(); ++it) // names become file names
+        if (!usableName(it.key()) || isBuiltin(it.key()) || !it->isString()) return false;
+
+    if (!backup(QUrl::fromLocalFile(beforeRestore()))) return false;
+    for (auto it = own.begin(); it != own.end(); ++it)
+        if (!save(presetDir() + "/" + it.key() + ".txt", it->toString().toUtf8())) return false;
+    QSettings s;
+    s.clear();
+    for (auto it = settings.begin(); it != settings.end(); ++it)
+        s.setValue(it.key(), it->isArray() ? QVariant(it->toVariant().toStringList()) : it->toVariant());
+    s.sync();
+    if (all["autostart"].isBool() && all["autostart"].toBool() != Shell::autostartOn()) Shell::writeAutostart(all["autostart"].toBool());
+    return s.status() == QSettings::NoError;
 }
 
 QVariantList Controller::response(int points, const QString &preset) const

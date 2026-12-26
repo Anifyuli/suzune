@@ -44,6 +44,11 @@
       <li xml:lang="ja">アプリごとの音量、ミュート、「EQ から除外」</li>
       <li xml:lang="zh-CN">每个应用的音量、静音和“不使用均衡器”</li>
       <li xml:lang="zh-TW">每個應用程式的音量、靜音和「不使用等化器」</li>
+      <li>Loudness for low volumes, crossfeed for headphones, and balance</li>
+      <li xml:lang="id">Loudness untuk volume pelan, crossfeed untuk headphone, dan balans</li>
+      <li xml:lang="ja">小音量のためのラウドネス、ヘッドホン向けクロスフィード、左右バランス</li>
+      <li xml:lang="zh-CN">低音量响度补偿、耳机串音混合和左右平衡</li>
+      <li xml:lang="zh-TW">低音量響度補償、耳機串音混合和左右平衡</li>
       <li>System tray, command line and shell completion</li>
       <li xml:lang="id">Baki sistem, baris perintah, dan pelengkapan otomatis shell</li>
       <li xml:lang="ja">システムトレイ、コマンドライン、シェル補完</li>
@@ -117,6 +122,9 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.3.0" date="2026-12-26">
+      <description><p>Loudness for low volumes, crossfeed for headphones, left/right balance, and a backup of all settings and presets in one file.</p></description>
+    </release>
     <release version="0.2.2" date="2026-12-26">
       <description><p>Suzune switches to the new version by itself after an update, and the app menu and store page are translated.</p></description>
     </release>

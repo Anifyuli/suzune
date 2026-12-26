@@ -32,6 +32,8 @@ _suzune() {
         'rename:rename a user preset'
         'import:import an EQ file (.txt, .irs, .wav) and load it'
         'export:export the current filters (AutoEQ format)'
+        'backup:save all settings and your presets in one file'
+        'restore:bring back settings and presets from a backup'
         'preamp:set the preamp in dB'
         'band:add, change or remove a filter band'
         'tone:show or set a tone control'
@@ -47,19 +49,22 @@ _suzune() {
         load|delete|rename|save) (( CURRENT == 3 )) && _suzune_presets ;;
         config)
             if (( CURRENT == 3 )); then
-                _values setting softclip autostart tray visualizer visualizer-style mode font theme accent
+                _values setting loudness crossfeed balance softclip autostart tray visualizer visualizer-style mode font theme accent
             elif (( CURRENT == 4 )); then
                 case $words[3] in
-                    softclip|autostart|tray|visualizer) _values value on off ;;
+                    crossfeed|softclip|autostart|tray|visualizer) _values value on off ;;
                     visualizer-style) _values style bars peaks mirror dots line wave ;;
                     mode) _values mode simple advanced ;;
                     font) _values font roboto system ;;
                     theme) _values theme dark light system desktop ;;
+                    loudness) _values strength off subtle normal strong ;;
+                    balance) _message '-100 (left) to 100 (right)' ;;
                     accent) _message '#rrggbb or system' ;;
                 esac
             fi ;;
         import) (( CURRENT == 3 )) && _files -g '*.txt' ;;
-        export) (( CURRENT == 3 )) && _files ;;
+        export|backup) (( CURRENT == 3 )) && _files ;;
+        restore) (( CURRENT == 3 )) && _files -g '*.json' ;;
         output) (( CURRENT == 3 )) && _suzune_sinks ;;
         tone)
             if (( CURRENT == 3 )); then

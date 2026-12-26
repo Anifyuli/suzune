@@ -622,6 +622,44 @@
         <translation>自動</translation>
     </message>
     <message>
+        <source>Loudness</source>
+        <translation>ラウドネス</translation>
+    </message>
+    <message>
+        <source>Crossfeed</source>
+        <translation>クロスフィード</translation>
+    </message>
+    <message>
+        <source>For headphones: lets each ear hear a little of the other side, as with speakers. Easier on old stereo recordings. Remembered for each output.</source>
+        <translation>ヘッドホン向け：スピーカーのように、反対側の音も少しだけ聞こえるようにします。古いステレオ録音が聴きやすくなります。出力ごとに記憶します。</translation>
+    </message>
+    <message>
+        <source>Balance</source>
+        <translation>バランス</translation>
+    </message>
+    <message>
+        <source>Centred: both sides play equally loud.</source>
+        <translation>中央：左右の音量は同じです。</translation>
+    </message>
+    <message>
+        <source>The right side is %1% quieter.</source>
+        <translation>右側が %1% 小さくなっています。</translation>
+    </message>
+    <message>
+        <source>The left side is %1% quieter.</source>
+        <translation>左側が %1% 小さくなっています。</translation>
+    </message>
+    <message>
+        <source>L</source>
+        <comment>left</comment>
+        <translation>左</translation>
+    </message>
+    <message>
+        <source>R</source>
+        <comment>right</comment>
+        <translation>右</translation>
+    </message>
+    <message>
         <source>Soft clip</source>
         <translation>ソフトクリップ</translation>
     </message>
@@ -806,8 +844,92 @@
         <translation>ライン</translation>
     </message>
     <message>
+        <source>Back up settings and presets</source>
+        <translation>設定とプリセットのバックアップ</translation>
+    </message>
+    <message>
+        <source>Suzune backup (*.json)</source>
+        <translation>Suzune バックアップ (*.json)</translation>
+    </message>
+    <message>
+        <source>Backup saved</source>
+        <translation>バックアップを保存しました</translation>
+    </message>
+    <message>
+        <source>Choose a backup</source>
+        <translation>バックアップを選択</translation>
+    </message>
+    <message>
+        <source>Restore this backup?</source>
+        <translation>このバックアップを復元しますか？</translation>
+    </message>
+    <message>
+        <source>It replaces your current settings, and presets with the same name. Your other presets stay. Suzune then restarts, so the sound pauses for a moment.</source>
+        <translation>現在の設定と、同じ名前のプリセットが置き換えられます。ほかのプリセットは残ります。その後 Suzune が再起動するため、音が少しの間途切れます。</translation>
+    </message>
+    <message>
+        <source>Restore</source>
+        <translation>復元</translation>
+    </message>
+    <message>
+        <source>Replace the current settings with the backup</source>
+        <translation>現在の設定をバックアップで置き換えます</translation>
+    </message>
+    <message>
+        <source>This file isn&apos;t a Suzune backup, or it could not be restored</source>
+        <translation>このファイルは Suzune のバックアップではないか、復元できませんでした</translation>
+    </message>
+    <message>
         <source>Mirror</source>
         <translation>ミラー</translation>
+    </message>
+    <message>
+        <source>Lifts bass and treble as you turn the volume down, the way ears need it.</source>
+        <translation>音量を下げるほど、耳の特性に合わせて低音と高音を持ち上げます。</translation>
+    </message>
+    <message>
+        <source>Volume %1%: no change</source>
+        <translation>音量 %1%：変化なし</translation>
+    </message>
+    <message>
+        <source>Volume %1%: bass +%2 dB, treble +%3 dB</source>
+        <translation>音量 %1%：低音 +%2 dB、高音 +%3 dB</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>オフ</translation>
+    </message>
+    <message>
+        <source>Subtle</source>
+        <translation>弱</translation>
+    </message>
+    <message>
+        <source>Normal</source>
+        <translation>標準</translation>
+    </message>
+    <message>
+        <source>Strong</source>
+        <translation>強</translation>
+    </message>
+    <message>
+        <source>The sound as it is, at any volume</source>
+        <translation>どの音量でもそのままの音</translation>
+    </message>
+    <message>
+        <source>For headphones that already have plenty of bass</source>
+        <translation>低音がもともと豊かなヘッドホンに</translation>
+    </message>
+    <message>
+        <source>Right for most people</source>
+        <translation>ほとんどの方におすすめ</translation>
+    </message>
+    <message>
+        <source>For laptop and other small speakers</source>
+        <translation>ノートパソコンなどの小さなスピーカーに</translation>
+    </message>
+    <message>
+        <source>Loudness doesn&apos;t need it: it keeps its own peaks in check.</source>
+        <translation>ラウドネスは自分でピークを抑えるので、これは不要です。</translation>
     </message>
     <message>
         <source>Application</source>
@@ -832,6 +954,30 @@
     <message>
         <source>No system tray found on this desktop.</source>
         <translation>このデスクトップにはシステムトレイがありません。</translation>
+    </message>
+    <message>
+        <source>Backup</source>
+        <translation>バックアップ</translation>
+    </message>
+    <message>
+        <source>All settings and your own presets in one file, to keep safe or take to another computer.</source>
+        <translation>すべての設定と自作プリセットを 1 つのファイルに。保管や別のパソコンへの移行に使えます。</translation>
+    </message>
+    <message>
+        <source>Back up…</source>
+        <translation>バックアップ…</translation>
+    </message>
+    <message>
+        <source>Save your settings and presets to a file</source>
+        <translation>設定とプリセットをファイルに保存します</translation>
+    </message>
+    <message>
+        <source>Restore…</source>
+        <translation>復元…</translation>
+    </message>
+    <message>
+        <source>Bring back settings and presets from a backup</source>
+        <translation>バックアップから設定とプリセットを戻します</translation>
     </message>
     <message>
         <source>Version %1</source>

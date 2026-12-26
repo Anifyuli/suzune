@@ -622,6 +622,44 @@
         <translation>Otomatis</translation>
     </message>
     <message>
+        <source>Loudness</source>
+        <translation>Loudness</translation>
+    </message>
+    <message>
+        <source>Crossfeed</source>
+        <translation>Crossfeed</translation>
+    </message>
+    <message>
+        <source>For headphones: lets each ear hear a little of the other side, as with speakers. Easier on old stereo recordings. Remembered for each output.</source>
+        <translation>Untuk headphone: tiap telinga ikut mendengar sedikit suara dari sisi lain, seperti saat memakai speaker. Lebih nyaman untuk rekaman stereo lama. Diingat untuk tiap output.</translation>
+    </message>
+    <message>
+        <source>Balance</source>
+        <translation>Balans</translation>
+    </message>
+    <message>
+        <source>Centred: both sides play equally loud.</source>
+        <translation>Di tengah: kedua sisi sama keras.</translation>
+    </message>
+    <message>
+        <source>The right side is %1% quieter.</source>
+        <translation>Sisi kanan %1% lebih pelan.</translation>
+    </message>
+    <message>
+        <source>The left side is %1% quieter.</source>
+        <translation>Sisi kiri %1% lebih pelan.</translation>
+    </message>
+    <message>
+        <source>L</source>
+        <comment>left</comment>
+        <translation>Ki</translation>
+    </message>
+    <message>
+        <source>R</source>
+        <comment>right</comment>
+        <translation>Ka</translation>
+    </message>
+    <message>
         <source>Soft clip</source>
         <translation>Soft clip</translation>
     </message>
@@ -806,8 +844,92 @@
         <translation>Garis</translation>
     </message>
     <message>
+        <source>Back up settings and presets</source>
+        <translation>Cadangkan setelan dan preset</translation>
+    </message>
+    <message>
+        <source>Suzune backup (*.json)</source>
+        <translation>Cadangan Suzune (*.json)</translation>
+    </message>
+    <message>
+        <source>Backup saved</source>
+        <translation>Cadangan tersimpan</translation>
+    </message>
+    <message>
+        <source>Choose a backup</source>
+        <translation>Pilih cadangan</translation>
+    </message>
+    <message>
+        <source>Restore this backup?</source>
+        <translation>Pulihkan cadangan ini?</translation>
+    </message>
+    <message>
+        <source>It replaces your current settings, and presets with the same name. Your other presets stay. Suzune then restarts, so the sound pauses for a moment.</source>
+        <translation>Setelan saat ini dan preset bernama sama akan diganti. Presetmu yang lain tetap ada. Setelah itu Suzune dimulai ulang, jadi suara terjeda sebentar.</translation>
+    </message>
+    <message>
+        <source>Restore</source>
+        <translation>Pulihkan</translation>
+    </message>
+    <message>
+        <source>Replace the current settings with the backup</source>
+        <translation>Ganti setelan saat ini dengan cadangan</translation>
+    </message>
+    <message>
+        <source>This file isn&apos;t a Suzune backup, or it could not be restored</source>
+        <translation>Berkas ini bukan cadangan Suzune, atau tidak bisa dipulihkan</translation>
+    </message>
+    <message>
         <source>Mirror</source>
         <translation>Cermin</translation>
+    </message>
+    <message>
+        <source>Lifts bass and treble as you turn the volume down, the way ears need it.</source>
+        <translation>Menaikkan bass dan treble saat volume dikecilkan, sesuai cara telinga mendengar.</translation>
+    </message>
+    <message>
+        <source>Volume %1%: no change</source>
+        <translation>Volume %1%: tidak ada perubahan</translation>
+    </message>
+    <message>
+        <source>Volume %1%: bass +%2 dB, treble +%3 dB</source>
+        <translation>Volume %1%: bass +%2 dB, treble +%3 dB</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Mati</translation>
+    </message>
+    <message>
+        <source>Subtle</source>
+        <translation>Halus</translation>
+    </message>
+    <message>
+        <source>Normal</source>
+        <translation>Sedang</translation>
+    </message>
+    <message>
+        <source>Strong</source>
+        <translation>Kuat</translation>
+    </message>
+    <message>
+        <source>The sound as it is, at any volume</source>
+        <translation>Suara apa adanya, di volume berapa pun</translation>
+    </message>
+    <message>
+        <source>For headphones that already have plenty of bass</source>
+        <translation>Untuk headphone yang bass-nya sudah tebal</translation>
+    </message>
+    <message>
+        <source>Right for most people</source>
+        <translation>Cocok untuk kebanyakan orang</translation>
+    </message>
+    <message>
+        <source>For laptop and other small speakers</source>
+        <translation>Untuk speaker laptop dan speaker kecil lainnya</translation>
+    </message>
+    <message>
+        <source>Loudness doesn&apos;t need it: it keeps its own peaks in check.</source>
+        <translation>Loudness tidak memerlukannya karena sudah punya pengaman sendiri.</translation>
     </message>
     <message>
         <source>Application</source>
@@ -832,6 +954,30 @@
     <message>
         <source>No system tray found on this desktop.</source>
         <translation>System tray tidak ditemukan di desktop ini.</translation>
+    </message>
+    <message>
+        <source>Backup</source>
+        <translation>Cadangan</translation>
+    </message>
+    <message>
+        <source>All settings and your own presets in one file, to keep safe or take to another computer.</source>
+        <translation>Semua setelan dan preset buatanmu dalam satu berkas, untuk disimpan atau dibawa ke komputer lain.</translation>
+    </message>
+    <message>
+        <source>Back up…</source>
+        <translation>Cadangkan…</translation>
+    </message>
+    <message>
+        <source>Save your settings and presets to a file</source>
+        <translation>Simpan setelan dan presetmu ke berkas</translation>
+    </message>
+    <message>
+        <source>Restore…</source>
+        <translation>Pulihkan…</translation>
+    </message>
+    <message>
+        <source>Bring back settings and presets from a backup</source>
+        <translation>Kembalikan setelan dan preset dari cadangan</translation>
     </message>
     <message>
         <source>Version %1</source>

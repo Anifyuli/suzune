@@ -6,7 +6,7 @@ _suzune() {
     local cur=${COMP_WORDS[COMP_CWORD]} prev=${COMP_WORDS[1]}
     local IFS=$'\n'
     if (( COMP_CWORD == 1 )); then
-        COMPREPLY=($(compgen -W $'--headless\nstatus\non\noff\nconfig\ndevices\npresets\nload\nnext\nprev\nundo\nredo\nsave\ndelete\nrename\nimport\nexport\npreamp\nband\ntone\noutput\nquit\nhelp' -- "$cur"))
+        COMPREPLY=($(compgen -W $'--headless\nstatus\non\noff\nconfig\ndevices\npresets\nload\nnext\nprev\nundo\nredo\nsave\ndelete\nrename\nimport\nexport\nbackup\nrestore\npreamp\nband\ntone\noutput\nquit\nhelp' -- "$cur"))
         return
     fi
     case $prev in
@@ -19,10 +19,11 @@ _suzune() {
             done ;;
         config)
             if (( COMP_CWORD == 2 )); then
-                COMPREPLY=($(compgen -W $'softclip\nautostart\ntray\nvisualizer\nvisualizer-style\nmode\nfont\ntheme\naccent' -- "$cur"))
+                COMPREPLY=($(compgen -W $'loudness\ncrossfeed\nbalance\nsoftclip\nautostart\ntray\nvisualizer\nvisualizer-style\nmode\nfont\ntheme\naccent' -- "$cur"))
             elif (( COMP_CWORD == 3 )); then
                 case ${COMP_WORDS[2]} in
-                    softclip|autostart|tray|visualizer) COMPREPLY=($(compgen -W $'on\noff' -- "$cur")) ;;
+                    loudness) COMPREPLY=($(compgen -W $'off\nsubtle\nnormal\nstrong' -- "$cur")) ;;
+                    crossfeed|softclip|autostart|tray|visualizer) COMPREPLY=($(compgen -W $'on\noff' -- "$cur")) ;;
                     visualizer-style) COMPREPLY=($(compgen -W $'bars\npeaks\nmirror\ndots\nline\nwave' -- "$cur")) ;;
                     mode) COMPREPLY=($(compgen -W $'simple\nadvanced' -- "$cur")) ;;
                     font) COMPREPLY=($(compgen -W $'roboto\nsystem' -- "$cur")) ;;
@@ -30,7 +31,7 @@ _suzune() {
                     accent) COMPREPLY=($(compgen -W $'system' -- "$cur")) ;;
                 esac
             fi ;;
-        import|export) (( COMP_CWORD == 2 )) && COMPREPLY=($(compgen -f -- "$cur")) ;;
+        import|export|backup|restore) (( COMP_CWORD == 2 )) && COMPREPLY=($(compgen -f -- "$cur")) ;;
         output) (( COMP_CWORD == 2 )) && COMPREPLY=($(compgen -W "auto"$'\n'"$(_suzune_sinks)" -- "$cur")) ;;
         tone)
             if (( COMP_CWORD == 2 )); then

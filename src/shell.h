@@ -54,7 +54,7 @@ signals:
     // owns those (its Settings group "appearance") and applies them.
     void appearanceRequested(const QString &key, const QString &value);
     void toggleWindowRequested();
-    void restartRequested();
+    void restartRequested(bool show = true); // false: with a window only if there is one now
     void showWindowRequested();
 
 protected:

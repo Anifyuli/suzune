@@ -13,6 +13,13 @@ class Controller : public QObject {
     Q_PROPERTY(bool enabled READ enabled WRITE setEnabled NOTIFY stateChanged)
     // Rounds off peaks above -3 dBFS at the end of the chain (all outputs, all presets).
     Q_PROPERTY(bool softClip READ softClip WRITE setSoftClip NOTIFY stateChanged)
+    // Fuller lows and highs at low volume (all outputs, all presets): off | subtle | normal | strong.
+    Q_PROPERTY(QString loudness READ loudness WRITE setLoudness NOTIFY stateChanged)
+    Q_PROPERTY(QVariantMap loudnessNow READ loudnessNow NOTIFY loudnessNowChanged) // {volume (%), bass, treble (dB)}
+    // -100 (left only) .. 100 (right only); all outputs: it's about the listener's ears.
+    Q_PROPERTY(int balance READ balance WRITE setBalance NOTIFY stateChanged)
+    // Blends the channels a little, for headphones: kept for each output.
+    Q_PROPERTY(bool crossfeed READ crossfeed WRITE setCrossfeed NOTIFY stateChanged)
     Q_PROPERTY(QString preset READ preset NOTIFY stateChanged)
     Q_PROPERTY(bool modified READ modified NOTIFY stateChanged)
     Q_PROPERTY(QString deviceLabel READ deviceLabel NOTIFY stateChanged)
@@ -45,6 +52,14 @@ public:
 
     bool softClip() const;
     void setSoftClip(bool on);
+    static QStringList loudnessLevels() { return {"off", "subtle", "normal", "strong"}; }
+    QString loudness() const;
+    void setLoudness(const QString &level);
+    QVariantMap loudnessNow() const;
+    int balance() const;
+    void setBalance(int percent);
+    bool crossfeed() const;
+    void setCrossfeed(bool on);
 
     bool enabled() const { return enabled_; }
     void setEnabled(bool on);
@@ -92,11 +107,18 @@ public:
     Q_INVOKABLE void forgetDevice(const QString &group); // not for the output in use
     Q_INVOKABLE bool importFile(const QUrl &url);
     Q_INVOKABLE bool exportFile(const QUrl &url) const;
+    // All settings and the user's own presets in one file. Restoring replaces the settings,
+    // keeps presets the file doesn't have, and needs a restart to show (see Shell). What was
+    // there before goes to beforeRestore().
+    Q_INVOKABLE bool backup(const QUrl &url) const;
+    Q_INVOKABLE bool restoreBackup(const QUrl &url); // false: not a backup (nothing changed), or not writable
+    static QString beforeRestore();
     Q_INVOKABLE QVariantList bandsNow() const { return bands(); } // live values, for painting
     Q_INVOKABLE QVariantList response(int points, const QString &preset = {}) const; // dB, 20 Hz..20 kHz log-spaced; preset "" = current
 
 signals:
     void stateChanged();
+    void loudnessNowChanged(); // also when the output's volume does
     void bandsChanged();
     void valuesChanged(); // tone/preamp; also follows bandsChanged
     void devicePresetsChanged(); // only when the list would differ (not on every slider step)
@@ -107,6 +129,9 @@ signals:
 
 private:
     Preset dsp() const;
+    double volume() const { return volumes_.value(sink(), 100); }
+    Lift lift() const;
+    void settingChanged();
     void touched();
     void saveState() const;
     void poll();
@@ -131,6 +156,7 @@ private:
     QVariantMap device_; // key, sink, label, kind
     bool live_, enabled_ = false, modified_ = false;
     QVariantList devices_;
+    QHash<QString, double> volumes_; // sink -> percent, for loudness
     QVariantList devicePresetsSeen_; // last list QML was told about
     QTimer debounce_, poll_, burst_, calm_;
     int tries_ = 0; // restarts of the EQ since it was last calm

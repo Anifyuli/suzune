@@ -10,6 +10,7 @@
 struct SinkInfo {
     QString name, description, port, portDescription, portType; // port: the active one
     int ports = 0;
+    double volume = 100; // percent
     quint32 index = 0;
     QHash<QString, QString> props;
 };
