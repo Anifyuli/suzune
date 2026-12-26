@@ -113,6 +113,7 @@ flatpak run io.github.anifyuli.suzune
 What is different there:
 
 - It uses the PulseAudio engine (through `pipewire-pulse` on PipeWire systems): the same filters, with a little more delay.
+- It asks for access to all devices and the sound server. PipeWire only lets a sandboxed app move other apps' sound into the equalizer with that access; without it, the equalizer has no effect. Suzune opens no camera, microphone or USB device.
 - Settings and presets are its own. Bring yours over with **Settings → Backup**.
 - Some app icons are missing on the Apps page.
 - On the command line, `suzune` becomes `flatpak run io.github.anifyuli.suzune`.

@@ -18,6 +18,7 @@
 #include <QProcess>
 #include <QRegularExpression>
 #include <QStandardPaths>
+#include <QStyleHints>
 #include <QSysInfo>
 #include <QVariantMap>
 #include <pulse/version.h>
@@ -44,15 +45,17 @@ static QIcon themed(std::initializer_list<const char *> names, const char *bundl
 }
 
 // Monochrome tray icon. Installed, it comes from the icon theme by name, so the panel
-// recolours it to match. Run from the build dir, the bundled copy is drawn in the
-// palette's text colour instead.
+// recolours it to match. Where the desktop has no such icon (AppImage, build dir), the
+// bundled copy is drawn to suit its light or dark scheme instead.
 static QIcon trayIcon()
 {
-    // The desktop can't see the icons inside a Flatpak, so there it gets the pixels.
-    if (!inFlatpak() && QIcon::hasThemeIcon("suzune-symbolic")) return QIcon::fromTheme("suzune-symbolic");
+    // The desktop only sees a Flatpak's icons that carry its id.
+    const QString name = qEnvironmentVariable("FLATPAK_ID", "suzune") + "-symbolic";
+    if (QIcon::hasThemeIcon(name)) return QIcon::fromTheme(name);
     QFile f(":/qt/qml/Suzune/data/icons/suzune-symbolic.svg");
     if (!f.open(QIODevice::ReadOnly)) return QGuiApplication::windowIcon();
-    const QByteArray svg = f.readAll().replace("#232629", QGuiApplication::palette().windowText().color().name().toLatin1());
+    const bool dark = QGuiApplication::styleHints()->colorScheme() == Qt::ColorScheme::Dark;
+    const QByteArray svg = f.readAll().replace("#232629", dark ? "#fcfcfc" : "#232629");
     QIcon icon;
     for (int s : {16, 22, 24, 32, 48, 64}) { // rendered at each size: crisp, not upscaled
         QBuffer buf(const_cast<QByteArray *>(&svg));
@@ -86,6 +89,7 @@ Shell::Shell(Controller *eq, QObject *parent) : QObject(parent), eq_(eq), starte
 {
     qApp->installEventFilter(this);
     icon_.setIcon(trayIcon());
+    connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged, this, [this] { icon_.setIcon(trayIcon()); });
     menu_.addAction(QGuiApplication::windowIcon(), tr("Show Suzune Simpletune"), this, &Shell::showWindowRequested);
     // A plain action whose icon + text show the state (sync() swaps them); click toggles.
     enable_ = menu_.addAction(QString(), this, [this] { eq_->setEnabled(!eq_->enabled()); });

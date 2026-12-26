@@ -56,8 +56,12 @@ jobs:
           egl=AppDir/usr/plugins/wayland-graphics-integration-client
           mkdir -p "$egl"
           cp "$QT_ROOT_DIR/plugins/wayland-graphics-integration-client/libqt-plugin-wayland-egl.so" "$egl/"
+          # It also leaves out SVG icons: without this, none from the desktop's theme load.
+          icons=AppDir/usr/plugins/iconengines
+          mkdir -p "$icons"
+          cp "$QT_ROOT_DIR/plugins/iconengines/libqsvgicon.so" "$icons/"
           LINUXDEPLOY_OUTPUT_VERSION="$version" ./linuxdeploy-x86_64.AppImage --appdir AppDir --plugin qt --output appimage \
-            --deploy-deps-only "$egl" \
+            --deploy-deps-only "$egl" --deploy-deps-only "$icons" \
             -d AppDir/usr/share/applications/suzune.desktop \
             -i AppDir/usr/share/icons/hicolor/scalable/apps/suzune.svg
 
@@ -96,6 +100,20 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: "Suzune_Simpletune-*.flatpak"
+
+  flatpark:
+    # Tells FlatPark about the release, so its users get it within minutes. Needs no
+    # secret; until the app is listed there it is refused, which changes nothing here.
+    needs: appimage
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    permissions: {}
+    steps:
+      - uses: flatpark/publish-action@v1
+        with:
+          app-id: io.github.anifyuli.suzune
+          tag: ${{ github.ref_name }}
 
   obs:
     # Sends the release to OBS (openSUSE, Debian, Ubuntu packages). Credentials come

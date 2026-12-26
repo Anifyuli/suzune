@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.1 · 26 December 2026
+
+### Fixed
+- AppImage and Flatpak: the tray icon follows the desktop's light or dark theme. It was always black, so hard to see on a dark panel
+- AppImage: icons from the desktop's theme load again, on the Apps page and in the tray menu
+
 ## 0.4.0 · 26 December 2026
 
 ### New

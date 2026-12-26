@@ -1,3 +1,9 @@
+suzune (0.4.1-1) unstable; urgency=medium
+
+  * AppImage and Flatpak: the tray icon follows the light or dark theme
+
+ -- Anifyuli <anifyuli@users.noreply.github.com>  Sat, 26 Dec 2026 21:00:00 +0700
+
 suzune (0.4.0-1) unstable; urgency=medium
 
   * Compare the original and the EQ at the same loudness; guide on first
