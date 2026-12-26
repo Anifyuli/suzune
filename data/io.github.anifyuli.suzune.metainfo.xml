@@ -67,6 +67,9 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.2.1" date="2026-12-26">
+      <description><p>The AppImage opens on Wayland.</p></description>
+    </release>
     <release version="0.2.0" date="2026-12-26">
       <description><p>No more device change at login, a faster and self-recovering equalizer, impulse response import, preset renaming, desktop colours, more visualizer styles, and less memory.</p></description>
     </release>

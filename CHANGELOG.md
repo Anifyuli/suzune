@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1 · 26 December 2026
+
+### Fixed
+- The AppImage opens on Wayland: it lacked the OpenGL part of Qt for it and quit at start
+
 ## 0.2.0 · 26 December 2026
 
 ### New

@@ -22,7 +22,7 @@ presets, a graphic EQ and tone controls, remembered per output device.
 ## ✨ Features
 
 - 🎚️ **Graphic EQ and tone controls**: 10 sliders with a guide to what each range does, plus bass, treble and tilt knobs
-- 🎧 **AutoEQ presets**: import a `ParametricEQ.txt` for your headphones, or start from 21 built-in presets
+- 🎧 **AutoEQ presets**: import a `ParametricEQ.txt` for your headphones, or start from 28 built-in presets
 - 🔌 **Per-output presets**: each headphone, speaker or Bluetooth device keeps its own sound
 - 📱 **Per-app control**: volume, mute and "exclude from EQ" for every playing app
 - 📌 **Pinned favourites** and a quick preset switch in the system tray

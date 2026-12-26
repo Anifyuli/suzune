@@ -52,7 +52,12 @@ jobs:
           export QMAKE="$QT_ROOT_DIR/bin/qmake"
           version="${GITHUB_REF_NAME#v}"
           [ "$GITHUB_REF_TYPE" = tag ] || version="$(git rev-parse --short HEAD)"
+          # The Qt plugin leaves out Wayland's OpenGL support: without it no window opens there.
+          egl=AppDir/usr/plugins/wayland-graphics-integration-client
+          mkdir -p "$egl"
+          cp "$QT_ROOT_DIR/plugins/wayland-graphics-integration-client/libqt-plugin-wayland-egl.so" "$egl/"
           LINUXDEPLOY_OUTPUT_VERSION="$version" ./linuxdeploy-x86_64.AppImage --appdir AppDir --plugin qt --output appimage \
+            --deploy-deps-only "$egl" \
             -d AppDir/usr/share/applications/suzune.desktop \
             -i AppDir/usr/share/icons/hicolor/scalable/apps/suzune.svg
 

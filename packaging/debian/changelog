@@ -1,3 +1,9 @@
+suzune (0.2.1-1) unstable; urgency=medium
+
+  * AppImage opens on Wayland; no change to the packages
+
+ -- Anifyuli <anifyuli@users.noreply.github.com>  Sat, 26 Dec 2026 13:00:00 +0700
+
 suzune (0.2.0-1) unstable; urgency=medium
 
   * No audio device change at login, direct PipeWire and PulseAudio
