@@ -1,3 +1,9 @@
+suzune (0.4.3-1) unstable; urgency=medium
+
+  * Dialogs dim the window in the dark theme; the Delete button stays readable
+
+ -- Anifyuli <anifyuli@users.noreply.github.com>  Sat, 26 Dec 2026 23:00:00 +0700
+
 suzune (0.4.2-1) unstable; urgency=medium
 
   * AppImage: light or dark is known outside KDE; start on login keeps working

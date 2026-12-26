@@ -154,6 +154,9 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.4.3" date="2026-12-26">
+      <description><p>Dialogs dim the window in the dark theme instead of washing it out, and the Delete button stays readable after a theme change.</p></description>
+    </release>
     <release version="0.4.2" date="2026-12-26">
       <description><p>In the AppImage, the tray icon and the System theme know the desktop's light or dark setting outside KDE too, and start on login keeps working.</p></description>
     </release>

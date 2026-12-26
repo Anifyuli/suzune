@@ -510,6 +510,16 @@ ApplicationWindow {
         Material.roundedScale: Material.MediumScale
     }
 
+    // Qt's Material style dims with white in a dark theme, which washes the window out.
+    component ModalDialog: Dialog {
+        modal: true
+        Material.background: win.m3.surfaceContainerHigh // apart from the dimmed window
+        Overlay.modal: Rectangle {
+            color: Qt.rgba(0, 0, 0, win.dark ? 0.6 : 0.4)
+            Behavior on opacity { NumberAnimation { duration: 150 } }
+        }
+    }
+
     // A slim pill with no track: the style's own bar is 15 px of grey.
     component ThinBar: ScrollBar {
         id: bar
@@ -575,11 +585,21 @@ ApplicationWindow {
         Accessible.description: tip
         property string kind: "tonal"
         readonly property color ink: kind === "tonal" ? win.m3.primaryContainerInk : kind === "danger" ? win.m3.errorInk : win.m3.primary
-        Material.foreground: ink
         icon.width: win.sp(18); icon.height: win.sp(18)
         icon.color: enabled ? ink : Material.hintTextColor
         leftPadding: icon.source.toString() ? 16 : 24
         rightPadding: 24
+        // Not through Material.foreground: a dialog's button box puts its own over it when
+        // the theme changes, which left green on red.
+        contentItem: IconLabel {
+            spacing: action.spacing
+            mirrored: action.mirrored
+            display: action.display
+            icon: action.icon
+            text: action.text
+            font: action.font
+            color: action.icon.color
+        }
         background: Rectangle {
             implicitWidth: 64
             implicitHeight: win.sp(action.Material.buttonHeight)
@@ -2484,11 +2504,10 @@ ApplicationWindow {
 
     // ------------------------------------------------------------- dialogs
 
-    Dialog {
+    ModalDialog {
         id: saveDialog
         title: qsTr("Save preset")
         anchors.centerIn: parent
-        modal: true
         standardButtons: Dialog.Save | Dialog.Cancel
         // implicitWidth, not width: the dialog sizes itself from its content's implicit
         // size, so a plain width left the field wider than the dialog around it.
@@ -2510,7 +2529,7 @@ ApplicationWindow {
     }
 
     // First start (and About > Guide): output, preset, listen.
-    Dialog {
+    ModalDialog {
         id: guide
         property int step: 0
         readonly property bool speaker: ["Speaker", "Output", "HDMI", "TV"].includes(eq.deviceKind)
@@ -2525,7 +2544,6 @@ ApplicationWindow {
         }
         title: [qsTr("Welcome to Suzune"), qsTr("Pick a starting point"), qsTr("Hear the difference")][step]
         anchors.centerIn: parent
-        modal: true
         width: Math.min(win.sp(480), win.width - 48)
         closePolicy: Popup.CloseOnEscape
         onClosed: { hints.guideSeen = true; eq.comparing = false }
@@ -2615,7 +2633,7 @@ ApplicationWindow {
         }
     }
 
-    Dialog {
+    ModalDialog {
         id: renameDialog
         property string target
         readonly property string name: renameField.text.trim()
@@ -2624,7 +2642,6 @@ ApplicationWindow {
         function ask(preset) { target = preset; renameField.text = preset; noteField.text = eq.presetHint(preset); open() }
         title: qsTr("Edit preset")
         anchors.centerIn: parent
-        modal: true
         onOpened: { renameField.forceActiveFocus(); renameField.selectAll() }
         onAccepted: if ((name !== target && !eq.renamePreset(target, name)) || !eq.setPresetNote(name, noteField.text))
                         win.toast(qsTr("Could not save the preset"))
@@ -2671,11 +2688,10 @@ ApplicationWindow {
 
     // Which AutoEQ download Suzune reads: autoeq.app offers a dozen formats and only
     // one of them fits, so say so before the file picker.
-    Dialog {
+    ModalDialog {
         id: importHelp
         title: qsTr("Import from AutoEQ")
         anchors.centerIn: parent
-        modal: true
         ColumnLayout {
             spacing: 12
             Label {
@@ -2725,11 +2741,10 @@ ApplicationWindow {
     }
 
     // Find headphones in the AutoEQ repository and import their ParametricEQ in one click.
-    Dialog {
+    ModalDialog {
         id: autoeqDialog
         title: qsTr("Find your headphones")
         anchors.centerIn: parent
-        modal: true
         width: Math.min(win.sp(520), win.width - 48)
         height: Math.min(560, win.height - 48)
         onOpened: { searchField.forceActiveFocus(); searchField.selectAll() }
@@ -2805,11 +2820,10 @@ ApplicationWindow {
         }
     }
 
-    Dialog {
+    ModalDialog {
         id: changelogDialog
         title: qsTr("What's new")
         anchors.centerIn: parent
-        modal: true
         width: Math.min(win.sp(560), win.width - 48)
         height: Math.min(560, win.height - 48)
         standardButtons: Dialog.Close
@@ -2834,14 +2848,13 @@ ApplicationWindow {
         }
     }
 
-    Dialog {
+    ModalDialog {
         id: deleteDialog
         property string target
         // Outputs set to this preset in Settings > Preset per output.
         readonly property var outputs: eq.devicePresets.filter(d => d.preset === target).map(d => d.label)
         title: qsTr("Delete this preset?")
         anchors.centerIn: parent
-        modal: true
         ColumnLayout {
             spacing: 12
             RowLayout {
@@ -2930,11 +2943,10 @@ ApplicationWindow {
         onAccepted: restoreDialog.open()
     }
 
-    Dialog {
+    ModalDialog {
         id: restoreDialog
         title: qsTr("Restore this backup?")
         anchors.centerIn: parent
-        modal: true
         ColumnLayout {
             Label {
                 Layout.preferredWidth: win.sp(400)

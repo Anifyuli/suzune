@@ -1,5 +1,5 @@
 Name:           suzune
-Version:        0.4.2
+Version:        0.4.3
 Release:        1%{?snap}%{?dist}
 Summary:        Simple output equalizer for PipeWire and PulseAudio
 # Code GPL-3.0-or-later; bundled Material icons Apache-2.0; bundled Roboto font OFL-1.1
@@ -69,6 +69,9 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/suzune.desktop
 %{_datadir}/fish/vendor_completions.d/suzune.fish
 
 %changelog
+* Sat Dec 26 2026 Anifyuli - 0.4.3-1
+- Dialogs dim the window in the dark theme; the Delete button stays readable
+
 * Sat Dec 26 2026 Anifyuli - 0.4.2-1
 - AppImage: light or dark is known outside KDE; start on login keeps working
 

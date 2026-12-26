@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.3 · 26 December 2026
+
+### Fixed
+- Dark theme: the window behind a dialog is dimmed, not washed out with white, and dialogs stand out from it
+- The label of the Delete button stays readable after switching between the light and dark theme
+
 ## 0.4.2 · 26 December 2026
 
 ### Fixed
