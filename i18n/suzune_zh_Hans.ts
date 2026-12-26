@@ -1,4 +1,5 @@
-<?xml version='1.0' encoding='utf-8'?>
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
 <TS version="2.1" language="zh_Hans">
 <context>
     <name>AutoEqSearch</name>
@@ -7,7 +8,7 @@
         <translation>无法连接 AutoEQ 列表。请检查网络连接后重试。</translation>
     </message>
     <message>
-        <source>Could not download "%1". Check your connection and try again.</source>
+        <source>Could not download &quot;%1&quot;. Check your connection and try again.</source>
         <translation>无法下载“%1”。请检查网络连接后重试。</translation>
     </message>
 </context>
@@ -149,6 +150,14 @@
         <translation>高音灿然，低音深沉，诚哉斯言</translation>
     </message>
     <message>
+        <source>Come, lend thine ear to a gentler harmony</source>
+        <translation>请君侧耳，静聆雅韵</translation>
+    </message>
+    <message>
+        <source>A most harmonious contrivance, upon my word</source>
+        <translation>和谐精妙之器，诚不我欺</translation>
+    </message>
+    <message>
         <source>Preset</source>
         <translation>预设</translation>
     </message>
@@ -191,6 +200,10 @@
     <message>
         <source> · automatic</source>
         <translation> · 自动</translation>
+    </message>
+    <message>
+        <source>Frequency response</source>
+        <translation>频率响应</translation>
     </message>
     <message>
         <source>Clipping</source>
@@ -237,7 +250,7 @@
         <translation>中低音</translation>
     </message>
     <message>
-        <source>Low mids (500 Hz): fullness. Too much sounds muffled or 'cardboard'; a small cut cleans things up.</source>
+        <source>Low mids (500 Hz): fullness. Too much sounds muffled or &apos;cardboard&apos;; a small cut cleans things up.</source>
         <translation>中低音（500 Hz）：饱满度。过多会显得发闷，像“纸箱”一样；稍微衰减可让声音更干净。</translation>
     </message>
     <message>
@@ -261,7 +274,7 @@
         <translation>高音</translation>
     </message>
     <message>
-        <source>Treble (8–16 kHz): air and sparkle — cymbals, breath. Cut if it sounds sharp or sibilant ('s' sounds hiss).</source>
+        <source>Treble (8–16 kHz): air and sparkle — cymbals, breath. Cut if it sounds sharp or sibilant (&apos;s&apos; sounds hiss).</source>
         <translation>高音（8–16 kHz）：空气感与光泽——镲片、呼吸声。若声音尖锐或齿音明显（“s”音嘶嘶作响），可衰减。</translation>
     </message>
     <message>
@@ -281,11 +294,11 @@
         <translation>保存</translation>
     </message>
     <message>
-        <source>Saved "%1"</source>
+        <source>Saved &quot;%1&quot;</source>
         <translation>已保存“%1”</translation>
     </message>
     <message>
-        <source>Update "%1" with the current sound</source>
+        <source>Update &quot;%1&quot; with the current sound</source>
         <translation>用当前声音更新“%1”</translation>
     </message>
     <message>
@@ -297,7 +310,7 @@
         <translation>重置</translation>
     </message>
     <message>
-        <source>Undo your changes: back to "%1" as saved</source>
+        <source>Undo your changes: back to &quot;%1&quot; as saved</source>
         <translation>撤销更改：恢复为已保存的“%1”</translation>
     </message>
     <message>
@@ -309,11 +322,11 @@
         <translation>%1 个滤波器</translation>
     </message>
     <message>
-        <source>The sliders and knobs show "%1". %2 in Advanced keep the narrow details they can't draw, so it sounds exactly as designed.</source>
+        <source>The sliders and knobs show &quot;%1&quot;. %2 in Advanced keep the narrow details they can&apos;t draw, so it sounds exactly as designed.</source>
         <translation>滑块和旋钮显示的是“%1”。高级模式中的%2保留了它们无法绘出的细节，因此声音与设计完全一致。</translation>
     </message>
     <message>
-        <source>"%1" is shaped by %2, shown in the curve above. The sliders and knobs start at 0 and fine-tune on top of them.</source>
+        <source>&quot;%1&quot; is shaped by %2, shown in the curve above. The sliders and knobs start at 0 and fine-tune on top of them.</source>
         <translation>“%1”由%2塑造，显示在上方曲线中。滑块和旋钮从 0 开始，在其基础上微调。</translation>
     </message>
     <message>
@@ -325,7 +338,7 @@
         <translation>音调</translation>
     </message>
     <message>
-        <source>Undo your tone changes: back to "%1" as saved</source>
+        <source>Undo your tone changes: back to &quot;%1&quot; as saved</source>
         <translation>撤销音调更改：恢复为已保存的“%1”</translation>
     </message>
     <message>
@@ -401,8 +414,60 @@
         <translation>频段 %1</translation>
     </message>
     <message>
+        <source>Sliders, tone knobs and filters</source>
+        <translation>滑块、音调旋钮和滤波器</translation>
+    </message>
+    <message>
+        <source>Pick, save, import and export presets</source>
+        <translation>选择、保存、导入和导出预设</translation>
+    </message>
+    <message>
+        <source>Volume, mute and exclude for each app</source>
+        <translation>每个应用的音量、静音和排除</translation>
+    </message>
+    <message>
+        <source>Output, startup and appearance</source>
+        <translation>输出、自动启动和外观</translation>
+    </message>
+    <message>
+        <source>Version, credits and technical details</source>
+        <translation>版本、致谢和技术信息</translation>
+    </message>
+    <message>
+        <source>Save the current sound as a new preset</source>
+        <translation>将当前声音保存为新预设</translation>
+    </message>
+    <message>
+        <source>Switch to Advanced to see and edit the filters</source>
+        <translation>切换到高级模式以查看和编辑滤波器</translation>
+    </message>
+    <message>
+        <source>Only the knobs you need most</source>
+        <translation>仅显示最常用的旋钮</translation>
+    </message>
+    <message>
+        <source>Every tone knob, plus the parametric filters</source>
+        <translation>全部音调旋钮以及参量滤波器</translation>
+    </message>
+    <message>
+        <source>Lowers the volume just enough to prevent clipping</source>
+        <translation>将音量降低到刚好不会削波</translation>
+    </message>
+    <message>
+        <source>Add a filter, starting at 1 kHz</source>
+        <translation>添加一个滤波器，从 1 kHz 开始</translation>
+    </message>
+    <message>
         <source>Remove</source>
         <translation>移除</translation>
+    </message>
+    <message>
+        <source>Remove this filter</source>
+        <translation>移除此滤波器</translation>
+    </message>
+    <message>
+        <source>Filter type</source>
+        <translation>滤波器类型</translation>
     </message>
     <message>
         <source>Peaking (PK)</source>
@@ -425,12 +490,16 @@
         <translation>品质因数（Q）</translation>
     </message>
     <message>
-        <source>Import AutoEQ</source>
-        <translation>导入 AutoEQ</translation>
-    </message>
-    <message>
         <source>Export</source>
         <translation>导出</translation>
+    </message>
+    <message>
+        <source>Save the current sound as a ParametricEQ file</source>
+        <translation>将当前声音保存为 ParametricEQ 文件</translation>
+    </message>
+    <message>
+        <source>Import file reads AutoEQ and Equalizer APO presets (.txt) and convolver impulse responses (.irs, .wav), which become filters you can edit.</source>
+        <translation>“导入文件”可读取 AutoEQ 和 Equalizer APO 预设 (.txt)，以及卷积器脉冲响应 (.irs、.wav)，后者会转换为可编辑的滤波器。</translation>
     </message>
     <message>
         <source>Pinned</source>
@@ -453,6 +522,14 @@
         <translation>更多（%1）</translation>
     </message>
     <message>
+        <source>Show fewer presets</source>
+        <translation>显示较少预设</translation>
+    </message>
+    <message>
+        <source>Show all built-in presets</source>
+        <translation>显示所有内置预设</translation>
+    </message>
+    <message>
         <source>Nothing here yet. Save your current curve or import one from AutoEQ.</source>
         <translation>这里还没有内容。保存当前曲线或从 AutoEQ 导入。</translation>
     </message>
@@ -471,6 +548,14 @@
     <message>
         <source>Pin to top</source>
         <translation>置顶</translation>
+    </message>
+    <message>
+        <source>Rename or delete</source>
+        <translation>重命名或删除</translation>
+    </message>
+    <message>
+        <source>Rename…</source>
+        <translation>重命名…</translation>
     </message>
     <message>
         <source>Playing apps</source>
@@ -495,6 +580,10 @@
     <message>
         <source>Mute</source>
         <translation>静音</translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation>音量</translation>
     </message>
     <message>
         <source>Enable equalizer</source>
@@ -581,11 +670,23 @@
         <translation>系统</translation>
     </message>
     <message>
+        <source>The font that comes with Suzune</source>
+        <translation>Suzune 自带的字体</translation>
+    </message>
+    <message>
+        <source>The font your desktop uses</source>
+        <translation>桌面使用的字体</translation>
+    </message>
+    <message>
         <source>Theme</source>
         <translation>主题</translation>
     </message>
     <message>
-        <source>Follows your desktop's light or dark setting.</source>
+        <source>Uses your desktop&apos;s colour scheme: background, text and accent.</source>
+        <translation>使用桌面的配色方案：背景、文字和强调色。</translation>
+    </message>
+    <message>
+        <source>Follows your desktop&apos;s light or dark setting.</source>
         <translation>跟随桌面的浅色或深色设置。</translation>
     </message>
     <message>
@@ -601,6 +702,18 @@
         <translation>深色</translation>
     </message>
     <message>
+        <source>Desktop colours</source>
+        <translation>桌面配色</translation>
+    </message>
+    <message>
+        <source>Always light</source>
+        <translation>始终浅色</translation>
+    </message>
+    <message>
+        <source>Always dark</source>
+        <translation>始终深色</translation>
+    </message>
+    <message>
         <source>Accent colour</source>
         <translation>强调色</translation>
     </message>
@@ -609,12 +722,56 @@
         <translation>整个调色板跟随其色相；亮度经过调整以保证可读的对比度。</translation>
     </message>
     <message>
+        <source>Green</source>
+        <translation>绿色</translation>
+    </message>
+    <message>
+        <source>Teal</source>
+        <translation>青色</translation>
+    </message>
+    <message>
+        <source>Light blue</source>
+        <translation>浅蓝色</translation>
+    </message>
+    <message>
+        <source>Blue</source>
+        <translation>蓝色</translation>
+    </message>
+    <message>
+        <source>Violet</source>
+        <translation>蓝紫色</translation>
+    </message>
+    <message>
+        <source>Purple</source>
+        <translation>紫色</translation>
+    </message>
+    <message>
+        <source>Pink</source>
+        <translation>粉色</translation>
+    </message>
+    <message>
+        <source>Red</source>
+        <translation>红色</translation>
+    </message>
+    <message>
+        <source>Orange</source>
+        <translation>橙色</translation>
+    </message>
+    <message>
+        <source>Yellow</source>
+        <translation>黄色</translation>
+    </message>
+    <message>
         <source>System accent</source>
         <translation>系统强调色</translation>
     </message>
     <message>
         <source>Custom…</source>
         <translation>自定义…</translation>
+    </message>
+    <message>
+        <source>Pick any accent colour</source>
+        <translation>选择任意强调色</translation>
     </message>
     <message>
         <source>Spectrum visualizer</source>
@@ -627,10 +784,6 @@
     <message>
         <source>Visualizer style</source>
         <translation>可视化样式</translation>
-    </message>
-    <message>
-        <source>Bars, a smooth line, or bars mirrored around the centre.</source>
-        <translation>柱状、平滑曲线，或以中心对称的柱状。</translation>
     </message>
     <message>
         <source>Bars</source>
@@ -689,8 +842,12 @@
         <translation>基于 Qt %1 构建</translation>
     </message>
     <message>
-        <source>What's new</source>
+        <source>What&apos;s new</source>
         <translation>新功能</translation>
+    </message>
+    <message>
+        <source>See what changed in each version</source>
+        <translation>查看各版本的更新内容</translation>
     </message>
     <message>
         <source>GitHub</source>
@@ -713,7 +870,7 @@
         <translation>命令行</translation>
     </message>
     <message>
-        <source>Run "suzune help" for presets, tone and device control from a terminal.</source>
+        <source>Run &quot;suzune help&quot; for presets, tone and device control from a terminal.</source>
         <translation>运行“suzune help”，即可在终端中控制预设、音调和设备。</translation>
     </message>
     <message>
@@ -727,6 +884,10 @@
     <message>
         <source>Copy</source>
         <translation>复制</translation>
+    </message>
+    <message>
+        <source>Copy the versions to the clipboard</source>
+        <translation>将版本信息复制到剪贴板</translation>
     </message>
     <message>
         <source>Technical details copied</source>
@@ -753,7 +914,7 @@
         <translation>灵感来源</translation>
     </message>
     <message>
-        <source>AutoEQ's parametric presets and EasyEffects</source>
+        <source>AutoEQ&apos;s parametric presets and EasyEffects</source>
         <translation>AutoEQ 的参数预设与 EasyEffects</translation>
     </message>
     <message>
@@ -765,8 +926,36 @@
         <translation>预设名称</translation>
     </message>
     <message>
+        <source>Close without changing anything</source>
+        <translation>关闭而不做任何更改</translation>
+    </message>
+    <message>
         <source>Invalid name, or it belongs to a built-in preset</source>
         <translation>名称无效，或与内置预设重名</translation>
+    </message>
+    <message>
+        <source>Rename preset</source>
+        <translation>重命名预设</translation>
+    </message>
+    <message>
+        <source>Could not rename the preset</source>
+        <translation>无法重命名预设</translation>
+    </message>
+    <message>
+        <source>Another preset has this name.</source>
+        <translation>已有其他预设使用此名称。</translation>
+    </message>
+    <message>
+        <source>A name can&apos;t contain &quot;/&quot; or start with a dot.</source>
+        <translation>名称不能包含“/”，也不能以点开头。</translation>
+    </message>
+    <message>
+        <source>Rename</source>
+        <translation>重命名</translation>
+    </message>
+    <message>
+        <source>Give this preset the new name</source>
+        <translation>为此预设使用新名称</translation>
     </message>
     <message>
         <source>Import from AutoEQ</source>
@@ -777,15 +966,15 @@
         <translation>1. 打开 &lt;b&gt;autoeq.app&lt;/b&gt;，选择你的耳机。&lt;br&gt;2. 在 &lt;i&gt;Select equalizer app&lt;/i&gt; 中选择 &lt;b&gt;EqualizerAPO ParametricEq&lt;/b&gt;。&lt;br&gt;3. 下载文件，然后在此选择它。</translation>
     </message>
     <message>
-        <source>The file is named like "… ParametricEQ.txt" and has lines such as "Filter 1: ON PK Fc 105 Hz Gain 5.5 dB Q 0.70". GraphicEq, EasyEffects and the other formats can't be read.</source>
-        <translation>文件名类似“… ParametricEQ.txt”，其中包含“Filter 1: ON PK Fc 105 Hz Gain 5.5 dB Q 0.70”这样的行。GraphicEq、EasyEffects 及其他格式无法读取。</translation>
+        <source>The file is named like &quot;… ParametricEQ.txt&quot; and has lines such as &quot;Filter 1: ON PK Fc 105 Hz Gain 5.5 dB Q 0.70&quot;. GraphicEQ files and impulse responses (.irs, .wav) work too: Suzune turns their curve into filters. EasyEffects presets (.json) can&apos;t be read.</source>
+        <translation>文件名类似“… ParametricEQ.txt”，其中包含“Filter 1: ON PK Fc 105 Hz Gain 5.5 dB Q 0.70”这样的行。GraphicEQ 文件和脉冲响应（.irs、.wav）也可以使用：Suzune 会把其曲线转换为滤波器。EasyEffects 预设（.json）无法读取。</translation>
     </message>
     <message>
         <source>Other sources in the same format: the parametric EQ export of &lt;b&gt;squig.link&lt;/b&gt; graph sites, and the &lt;b&gt;… ParametricEQ.txt&lt;/b&gt; files in the AutoEQ repository on GitHub.</source>
         <translation>其他使用相同格式的来源：&lt;b&gt;squig.link&lt;/b&gt; 类曲线网站的参数均衡导出，以及 GitHub 上 AutoEQ 仓库中的 &lt;b&gt;… ParametricEQ.txt&lt;/b&gt; 文件。</translation>
     </message>
     <message>
-        <source>Don't show this again</source>
+        <source>Don&apos;t show this again</source>
         <translation>不再显示</translation>
     </message>
     <message>
@@ -793,12 +982,36 @@
         <translation>打开 autoeq.app</translation>
     </message>
     <message>
+        <source>Open autoeq.app in your browser</source>
+        <translation>在浏览器中打开 autoeq.app</translation>
+    </message>
+    <message>
         <source>Cancel</source>
         <translation>取消</translation>
     </message>
     <message>
+        <source>How the music is drawn at the top of the window.</source>
+        <translation>音乐在窗口顶部的显示方式。</translation>
+    </message>
+    <message>
+        <source>Bars with peaks</source>
+        <translation>带峰值的柱形</translation>
+    </message>
+    <message>
+        <source>Dots</source>
+        <translation>圆点</translation>
+    </message>
+    <message>
+        <source>Wave</source>
+        <translation>波浪</translation>
+    </message>
+    <message>
         <source>Choose file…</source>
         <translation>选择文件…</translation>
+    </message>
+    <message>
+        <source>Pick a file on your computer</source>
+        <translation>选择电脑上的文件</translation>
     </message>
     <message>
         <source>Find your headphones</source>
@@ -825,15 +1038,19 @@
         <translation>来源：%1</translation>
     </message>
     <message>
+        <source>Close this window</source>
+        <translation>关闭此窗口</translation>
+    </message>
+    <message>
         <source>Delete this preset?</source>
         <translation>删除此预设？</translation>
     </message>
     <message>
-        <source>It's removed from your presets for good. This can't be undone, but you can import or save it again.</source>
+        <source>It&apos;s removed from your presets for good. This can&apos;t be undone, but you can import or save it again.</source>
         <translation>它将从你的预设中永久删除。此操作无法撤销，但你可以重新导入或保存。</translation>
     </message>
     <message>
-        <source>It's the preset in use: the sound stays as it is until you pick another one.</source>
+        <source>It&apos;s the preset in use: the sound stays as it is until you pick another one.</source>
         <translation>这是正在使用的预设：在你选择其他预设之前，声音保持不变。</translation>
     </message>
     <message>
@@ -845,8 +1062,28 @@
         <translation>删除</translation>
     </message>
     <message>
-        <source>Import an AutoEQ ParametricEQ.txt</source>
-        <translation>导入 AutoEQ ParametricEQ.txt</translation>
+        <source>Search AutoEQ</source>
+        <translation>搜索 AutoEQ</translation>
+    </message>
+    <message>
+        <source>Search AutoEQ for your headphones and import their correction</source>
+        <translation>在 AutoEQ 中搜索你的耳机并导入其校正</translation>
+    </message>
+    <message>
+        <source>Import file…</source>
+        <translation>导入文件…</translation>
+    </message>
+    <message>
+        <source>Import an EQ file</source>
+        <translation>导入 EQ 文件</translation>
+    </message>
+    <message>
+        <source>Delete this preset for good</source>
+        <translation>永久删除此预设</translation>
+    </message>
+    <message>
+        <source>EQ files (*.txt *.irs *.wav)</source>
+        <translation>EQ 文件 (*.txt *.irs *.wav)</translation>
     </message>
     <message>
         <source>AutoEQ ParametricEQ (*.txt)</source>
@@ -857,16 +1094,12 @@
         <translation>所有文件 (*)</translation>
     </message>
     <message>
-        <source>Imported as "%1"</source>
+        <source>Imported as &quot;%1&quot;</source>
         <translation>已导入为“%1”</translation>
     </message>
     <message>
-        <source>Find your headphones in AutoEQ, or import a ParametricEQ.txt</source>
-        <translation>在 AutoEQ 中查找你的耳机，或导入 ParametricEQ.txt</translation>
-    </message>
-    <message>
-        <source>Not a ParametricEQ file: on autoeq.app, choose "EqualizerAPO ParametricEq"</source>
-        <translation>不是 ParametricEQ 文件：请在 autoeq.app 上选择“EqualizerAPO ParametricEq”</translation>
+        <source>No EQ curve found in this file. Room and reverb impulse responses can&apos;t be turned into an EQ.</source>
+        <translation>此文件中没有找到 EQ 曲线。房间和混响的脉冲响应无法转换为 EQ。</translation>
     </message>
     <message>
         <source>Export preset</source>

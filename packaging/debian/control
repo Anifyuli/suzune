@@ -6,6 +6,7 @@ Build-Depends: debhelper-compat (= 13),
                cmake (>= 3.21),
                pkgconf,
                libpulse-dev,
+               libpipewire-0.3-dev,
                qt6-base-dev (>= 6.5),
                qt6-declarative-dev (>= 6.5),
                qt6-declarative-dev-tools,
@@ -18,7 +19,6 @@ Rules-Requires-Root: no
 Package: suzune
 Architecture: any
 Depends: ${shlibs:Depends}, ${misc:Depends},
-         pulseaudio-utils,
          qml6-module-qtcore,
          qml6-module-qtqml-workerscript,
          qml6-module-qtquick,

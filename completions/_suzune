@@ -29,7 +29,8 @@ _suzune() {
         'redo:redo the last undone change'
         'save:save the current filters as a preset'
         'delete:delete a user preset'
-        'import:import an AutoEQ ParametricEQ.txt and load it'
+        'rename:rename a user preset'
+        'import:import an EQ file (.txt, .irs, .wav) and load it'
         'export:export the current filters (AutoEQ format)'
         'preamp:set the preamp in dB'
         'band:add, change or remove a filter band'
@@ -43,17 +44,17 @@ _suzune() {
         return
     fi
     case $words[2] in
-        load|delete|save) (( CURRENT == 3 )) && _suzune_presets ;;
+        load|delete|rename|save) (( CURRENT == 3 )) && _suzune_presets ;;
         config)
             if (( CURRENT == 3 )); then
                 _values setting softclip autostart tray visualizer visualizer-style mode font theme accent
             elif (( CURRENT == 4 )); then
                 case $words[3] in
                     softclip|autostart|tray|visualizer) _values value on off ;;
-                    visualizer-style) _values style bars line mirror ;;
+                    visualizer-style) _values style bars peaks mirror dots line wave ;;
                     mode) _values mode simple advanced ;;
                     font) _values font roboto system ;;
-                    theme) _values theme dark light system ;;
+                    theme) _values theme dark light system desktop ;;
                     accent) _message '#rrggbb or system' ;;
                 esac
             fi ;;

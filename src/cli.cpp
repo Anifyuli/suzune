@@ -26,7 +26,9 @@ Without a command the window opens (or an open window is raised).
   undo | redo                   undo or redo the last change (running instance)
   save <name>                   save the current filters as a preset
   delete <preset>               delete a user preset
-  import <ParametricEQ.txt>     import an AutoEQ preset and load it
+  rename <preset> <new name>    rename a user preset
+  import <file>                 import an EQ file and load it: AutoEQ/EqualizerAPO
+                                text, or an impulse response (.irs, .wav)
   export <file>                 export the current filters (AutoEQ format)
   preamp <dB>                   set the preamp
   band add <PK|LSC|HSC> <Hz> <dB> [Q]
@@ -86,10 +88,10 @@ const QList<Setting> &settings()
         {"autostart", {"on", "off"}, nullptr, "off"},
         {"tray", {"on", "off"}, "tray", "on"},
         {"visualizer", {"on", "off"}, "visualizer", "on"},
-        {"visualizer-style", {"bars", "line", "mirror"}, "appearance/visualizerStyle", "bars"},
+        {"visualizer-style", {"bars", "peaks", "mirror", "dots", "line", "wave"}, "appearance/visualizerStyle", "bars"},
         {"mode", {"simple", "advanced"}, "advanced", "simple"},
         {"font", {"roboto", "system"}, "systemFont", "roboto"},
-        {"theme", {"dark", "light", "system"}, "appearance/theme", "dark"},
+        {"theme", {"dark", "light", "system", "desktop"}, "appearance/theme", "dark"},
         {"accent", {}, "appearance/accent", "#8BD8A8"}, // #rrggbb or "system"
     };
     return s;
@@ -209,11 +211,13 @@ int runCli(Controller &eq, Shell *shell, const QStringList &a, const QDir &cwd, 
         return eq.loadPreset(a[1]) ? changed() : fail("no preset named '" + a[1] + "'");
     if (a.size() == 2 && cmd == "save")
         return eq.savePreset(a[1]) ? 0 : fail("invalid name, or it belongs to a built-in preset");
+    if (a.size() == 3 && cmd == "rename")
+        return eq.renamePreset(a[1], a[2]) ? 0 : fail("no user preset named '" + a[1] + "', or the new name is taken or not allowed");
     if (a.size() == 2 && cmd == "delete")
         return eq.deletePreset(a[1]) ? 0 : fail("no user preset named '" + a[1] + "'");
     if (a.size() == 2 && cmd == "import") {
         if (!eq.importFile(QUrl::fromLocalFile(cwd.absoluteFilePath(a[1]))))
-            return fail("not a readable AutoEQ ParametricEQ file");
+            return fail("no EQ curve in this file (needs AutoEQ/EqualizerAPO text, or an .irs/.wav that is not a room or reverb)");
         out << "Imported as '" << eq.preset() << "'\n";
         return changed();
     }

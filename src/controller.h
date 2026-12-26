@@ -17,7 +17,7 @@ class Controller : public QObject {
     Q_PROPERTY(bool modified READ modified NOTIFY stateChanged)
     Q_PROPERTY(QString deviceLabel READ deviceLabel NOTIFY stateChanged)
     Q_PROPERTY(QString deviceKind READ deviceKind NOTIFY stateChanged)
-    Q_PROPERTY(QString backend READ backendName CONSTANT)
+    Q_PROPERTY(QString backend READ backendName NOTIFY stateChanged)
     // bandsChanged fires only on structural changes (load/add/remove), so
     // QML delegates are not rebuilt while a slider is being dragged.
     Q_PROPERTY(QVariantList bands READ bands NOTIFY bandsChanged)
@@ -65,6 +65,8 @@ public:
     void setOutput(const QString &sink);
     QString sink() const { return device_.value("sink").toString(); }
     bool live() const { return live_; }
+    void outputsChanged(); // a sink, card or the default changed: check soon
+    void setExcluded(const QStringList &apps); // these bypass the EQ
 
     bool canUndo() const { return !undo_.isEmpty(); }
     bool canRedo() const { return !redo_.isEmpty(); }
@@ -79,6 +81,7 @@ public:
     Q_INVOKABLE QVariantMap presetTone(const QString &name) const; // tone values as saved in a preset (defaults if none)
     Q_INVOKABLE bool savePreset(const QString &name);
     Q_INVOKABLE bool deletePreset(const QString &name);
+    Q_INVOKABLE bool renamePreset(const QString &from, const QString &to); // false: bad name, or taken
     Q_INVOKABLE bool isBuiltin(const QString &name) const;
     Q_INVOKABLE QString presetHint(const QString &name, bool translated = true) const; // what a built-in is for; "" for user presets
     Q_INVOKABLE void setPinned(const QString &name, bool pinned);
@@ -107,6 +110,8 @@ private:
     void touched();
     void saveState() const;
     void poll();
+    bool startEq();
+    void revive();
     void refreshDevices();
     void setDevice(const QVariantMap &dev);
     QVariantMap findDevice(const QString &sink) const;
@@ -127,7 +132,8 @@ private:
     bool live_, enabled_ = false, modified_ = false;
     QVariantList devices_;
     QVariantList devicePresetsSeen_; // last list QML was told about
-    QTimer debounce_, poll_, burst_;
+    QTimer debounce_, poll_, burst_, calm_;
+    int tries_ = 0; // restarts of the EQ since it was last calm
     QList<Snapshot> undo_, redo_;
     Snapshot settled_; // the sound before the current burst of edits
 };

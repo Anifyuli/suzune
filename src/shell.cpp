@@ -6,7 +6,9 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QEvent>
 #include <QFontDatabase>
+#include <QFontInfo>
 #include <QGuiApplication>
 #include <QImageReader>
 #include <QPixmap>
@@ -17,6 +19,8 @@
 #include <QSysInfo>
 #include <QVariantMap>
 #include <pulse/version.h>
+#include <algorithm>
+#include <cmath>
 
 static QString autostartFile()
 {
@@ -54,6 +58,7 @@ static QIcon trayIcon()
 
 Shell::Shell(Controller *eq, QObject *parent) : QObject(parent), eq_(eq)
 {
+    qApp->installEventFilter(this);
     icon_.setIcon(trayIcon());
     menu_.addAction(QGuiApplication::windowIcon(), tr("Show Suzune Simpletune"), this, &Shell::showWindowRequested);
     // A plain action whose icon + text show the state (sync() swaps them); click toggles.
@@ -172,6 +177,19 @@ void Shell::setSystemFont(bool on)
 }
 
 QString Shell::systemFontFamily() const { return QFontDatabase::systemFont(QFontDatabase::GeneralFont).family(); }
+
+qreal Shell::fontScale() const
+{
+    const qreal px = QFontInfo(QFontDatabase::systemFont(QFontDatabase::GeneralFont)).pixelSize();
+    // Steps of 5 %, so the rounding of a pixel size doesn't count as a wish. Limits: what fits the layout.
+    return px > 0 ? std::clamp(std::round(px / (10 * 96 / 72.0) * 20) / 20, 0.85, 1.5) : 1;
+}
+
+bool Shell::eventFilter(QObject *o, QEvent *e)
+{
+    if (o == qApp && (e->type() == QEvent::ApplicationFontChange || e->type() == QEvent::ThemeChange)) emit changed();
+    return QObject::eventFilter(o, e);
+}
 
 void Shell::copyText(const QString &text) const { QGuiApplication::clipboard()->setText(text); }
 

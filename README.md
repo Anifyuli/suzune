@@ -15,6 +15,8 @@ presets, a graphic EQ and tone controls, remembered per output device.
 [![Copr](https://copr.fedorainfracloud.org/coprs/anifyuliansyah/suzune/package/suzune/status_image/last_build.png)](https://copr.fedorainfracloud.org/coprs/anifyuliansyah/suzune/)
 [![OBS](https://build.opensuse.org/projects/home:shukaku/packages/suzune/badge.svg?type=default)](https://build.opensuse.org/package/show/home:shukaku/suzune)
 
+<img src="data/screenshots/equalizer.png" alt="The equalizer: spectrum, response curve and ten sliders" width="720">
+
 </div>
 
 ## ✨ Features
@@ -87,9 +89,8 @@ chmod +x Suzune_Simpletune-*-x86_64.AppImage
 Download it from [Releases](https://github.com/Anifyuli/suzune/releases/latest).
 
 > [!NOTE]
-> Suzune needs `pactl` at run time, and `pw-cli` as well on PipeWire. The
-> packages above pull them in. With the AppImage, they come from your system:
-> they're in `pulseaudio-utils` and `pipewire-utils` / `pipewire-bin` / `pipewire-tools`.
+> On PipeWire, Suzune runs the `pipewire` program from your system for its filters
+> (package `pipewire-bin` or `pipewire`; nearly always installed already).
 
 ## 🎧 Import a preset for your headphones
 
@@ -103,7 +104,7 @@ Filter 2: ON PK Fc 1820 Hz Gain -2.1 dB Q 1.20
 
 1. Open [autoeq.app](https://autoeq.app) and pick your headphones.
 2. Under **Select equalizer app**, choose **EqualizerAPO ParametricEq**.
-3. Download the file, then in Suzune go to **Presets → Import AutoEQ** and choose it
+3. Download the file, then in Suzune go to **Presets → Import file…** and choose it
    (or run `suzune import "… ParametricEQ.txt"`).
 
 The preset is saved under its own name, so you can pin it or set it as the preset for one output.
@@ -115,10 +116,20 @@ Other places with files in the same format:
 - **[squig.link](https://squig.link)** and the graph sites built on it: export the EQ from the equalizer panel as a parametric EQ text file.
 - **[The AutoEQ repository](https://github.com/jaakkopasanen/AutoEq)**: the `… ParametricEQ.txt` file in your headphones' folder.
 
-> [!TIP]
-> **GraphicEq** (`GraphicEQ: 20 -1.2; …`), **EasyEffects** (JSON) and the other
-> formats on autoeq.app can't be read. Filter types other than `PK`, `LSC`/`LS` and
-> `HSC`/`HS`, and filters marked `OFF`, are skipped.
+### Equalizer APO files and impulse responses
+
+Suzune also reads these, from the same **Presets → Import file…** button:
+
+- **Equalizer APO / Room EQ Wizard** text: `PK`, `LS`/`HS` and their variants as they are; high-pass,
+  low-pass, band-pass and `GraphicEQ:` lines are matched with shelves and peaks.
+- **Impulse responses** (`.irs`, `.wav`; mono or stereo) made for convolvers such as the one in EasyEffects:
+  Suzune turns their tone curve into filters. Use **Export** (or `suzune export`) to save it as a ParametricEQ file.
+
+> [!NOTE]
+> An EQ has one curve for both channels: a stereo impulse response is averaged, and in files with
+> `Channel:` sections the left one is used. Room, reverb and surround impulse responses are refused,
+> since filters can't reproduce them. **EasyEffects** presets (`.json`), `AP` and `IIR` filters,
+> `Include:`, `Copy:` and filters marked `OFF` are not read.
 
 ## 🖥️ Command line
 
@@ -139,7 +150,7 @@ Run `suzune help` for every command.
 ## 🛠️ Build
 
 You need CMake 3.21+, a C++20 compiler, Qt 6.5+ (Quick, Quick Controls 2,
-Widgets, Network, Svg) and libpulse.
+Widgets, Network, Svg), libpulse and libpipewire.
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release

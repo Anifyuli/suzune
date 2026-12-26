@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.anifyuli.suzune</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later AND Apache-2.0 AND OFL-1.1</project_license>
+  <name>Suzune Simpletune</name>
+  <summary>Simple equalizer for your audio output</summary>
+  <summary xml:lang="id">Equalizer sederhana untuk output audiomu</summary>
+  <developer id="io.github.anifyuli">
+    <name>Anifyuli</name>
+  </developer>
+  <description>
+    <p>Suzune Simpletune makes your headphones and speakers sound better, without a rack of effects to learn. Pick a preset, or find your headphones in AutoEQ, then season the sound with bass and treble.</p>
+    <ul>
+      <li>Graphic equalizer with 10 sliders and a guide to what each range does</li>
+      <li>AutoEQ headphone presets, searched and imported in the app</li>
+      <li>Imports Equalizer APO presets and convolver impulse responses (.irs, .wav)</li>
+      <li>Every headphone, speaker and Bluetooth device keeps its own sound</li>
+      <li>Volume, mute and "exclude from EQ" for each app</li>
+      <li>System tray, command line and shell completion</li>
+    </ul>
+    <p>It works with PipeWire, and with PulseAudio.</p>
+  </description>
+  <launchable type="desktop-id">suzune.desktop</launchable>
+  <icon type="stock">suzune</icon>
+  <categories>
+    <category>AudioVideo</category>
+    <category>Audio</category>
+    <category>Mixer</category>
+  </categories>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Shape your sound with ten sliders and see the curve</caption>
+      <caption xml:lang="id">Bentuk suaramu dengan sepuluh slider dan lihat kurvanya</caption>
+      <image type="source" width="1280" height="800">https://raw.githubusercontent.com/Anifyuli/suzune/main/data/screenshots/equalizer.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Pick a preset, find your headphones in AutoEQ, or save your own</caption>
+      <caption xml:lang="id">Pilih preset, cari headphone-mu di AutoEQ, atau simpan buatanmu</caption>
+      <image type="source" width="1280" height="800">https://raw.githubusercontent.com/Anifyuli/suzune/main/data/screenshots/presets.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Parametric filters for finer work</caption>
+      <caption xml:lang="id">Filter parametrik untuk penyetelan lebih rinci</caption>
+      <image type="source" width="1280" height="800">https://raw.githubusercontent.com/Anifyuli/suzune/main/data/screenshots/filters.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>A volume for each app, and apps the equalizer leaves alone</caption>
+      <caption xml:lang="id">Volume tiap aplikasi, dan aplikasi yang dikecualikan dari equalizer</caption>
+      <image type="source" width="1280" height="800">https://raw.githubusercontent.com/Anifyuli/suzune/main/data/screenshots/apps.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Your colours, or those of your desktop</caption>
+      <caption xml:lang="id">Warnamu sendiri, atau warna desktopmu</caption>
+      <image type="source" width="1280" height="800">https://raw.githubusercontent.com/Anifyuli/suzune/main/data/screenshots/appearance.png</image>
+    </screenshot>
+  </screenshots>
+  <url type="homepage">https://github.com/Anifyuli/suzune</url>
+  <url type="bugtracker">https://github.com/Anifyuli/suzune/issues</url>
+  <url type="vcs-browser">https://github.com/Anifyuli/suzune</url>
+  <provides>
+    <binary>suzune</binary>
+  </provides>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+  </supports>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.2.0" date="2026-12-26">
+      <description><p>No more device change at login, a faster and self-recovering equalizer, impulse response import, preset renaming, desktop colours, more visualizer styles, and less memory.</p></description>
+    </release>
+    <release version="0.1.3" date="2026-12-25">
+      <description><p>The tray icon follows the panel's colour.</p></description>
+    </release>
+    <release version="0.1.2" date="2026-12-25">
+      <description><p>Five translations, AutoEQ search in the app, undo and redo, and a level meter with a clip light.</p></description>
+    </release>
+    <release version="0.1.1" date="2026-12-25">
+      <description><p>Soft clip, six everyday presets, exact AutoEQ import and shell completion.</p></description>
+    </release>
+    <release version="0.1" date="2026-12-25">
+      <description><p>The first release.</p></description>
+    </release>
+  </releases>
+</component>

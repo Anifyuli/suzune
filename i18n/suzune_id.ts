@@ -1,4 +1,5 @@
-<?xml version='1.0' encoding='utf-8'?>
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
 <TS version="2.1" language="id">
 <context>
     <name>AutoEqSearch</name>
@@ -7,8 +8,8 @@
         <translation>Daftar AutoEQ tidak dapat dijangkau. Periksa koneksi Anda lalu coba lagi.</translation>
     </message>
     <message>
-        <source>Could not download "%1". Check your connection and try again.</source>
-        <translation>"%1" tidak dapat diunduh. Periksa koneksi Anda lalu coba lagi.</translation>
+        <source>Could not download &quot;%1&quot;. Check your connection and try again.</source>
+        <translation>&quot;%1&quot; tidak dapat diunduh. Periksa koneksi Anda lalu coba lagi.</translation>
     </message>
 </context>
 <context>
@@ -149,6 +150,14 @@
         <translation>Nada tinggi nan gemilang, nada rendah nan dalam, sungguhlah</translation>
     </message>
     <message>
+        <source>Come, lend thine ear to a gentler harmony</source>
+        <translation>Sudilah tuan menyimak harmoni nan lembut</translation>
+    </message>
+    <message>
+        <source>A most harmonious contrivance, upon my word</source>
+        <translation>Perkakas nan amat selaras, demi kehormatanku</translation>
+    </message>
+    <message>
         <source>Preset</source>
         <translation>Preset</translation>
     </message>
@@ -191,6 +200,10 @@
     <message>
         <source> · automatic</source>
         <translation> · otomatis</translation>
+    </message>
+    <message>
+        <source>Frequency response</source>
+        <translation>Respons frekuensi</translation>
     </message>
     <message>
         <source>Clipping</source>
@@ -237,8 +250,8 @@
         <translation>Mid rendah</translation>
     </message>
     <message>
-        <source>Low mids (500 Hz): fullness. Too much sounds muffled or 'cardboard'; a small cut cleans things up.</source>
-        <translation>Mid rendah (500 Hz): kepenuhan. Terlalu banyak membuat suara teredam seperti 'kardus'; turunkan sedikit agar lebih bersih.</translation>
+        <source>Low mids (500 Hz): fullness. Too much sounds muffled or &apos;cardboard&apos;; a small cut cleans things up.</source>
+        <translation>Mid rendah (500 Hz): kepenuhan. Terlalu banyak membuat suara teredam seperti &apos;kardus&apos;; turunkan sedikit agar lebih bersih.</translation>
     </message>
     <message>
         <source>Mids</source>
@@ -261,8 +274,8 @@
         <translation>Treble</translation>
     </message>
     <message>
-        <source>Treble (8–16 kHz): air and sparkle — cymbals, breath. Cut if it sounds sharp or sibilant ('s' sounds hiss).</source>
-        <translation>Treble (8–16 kHz): udara dan kilau — simbal, napas. Turunkan kalau terdengar tajam atau berdesis (bunyi 's' mendesis).</translation>
+        <source>Treble (8–16 kHz): air and sparkle — cymbals, breath. Cut if it sounds sharp or sibilant (&apos;s&apos; sounds hiss).</source>
+        <translation>Treble (8–16 kHz): udara dan kilau — simbal, napas. Turunkan kalau terdengar tajam atau berdesis (bunyi &apos;s&apos; mendesis).</translation>
     </message>
     <message>
         <source>Click a slider to select it, then drag up to boost or down to cut (Ctrl = fine). Point at one to see what it changes.</source>
@@ -281,12 +294,12 @@
         <translation>Simpan</translation>
     </message>
     <message>
-        <source>Saved "%1"</source>
-        <translation>"%1" disimpan</translation>
+        <source>Saved &quot;%1&quot;</source>
+        <translation>&quot;%1&quot; disimpan</translation>
     </message>
     <message>
-        <source>Update "%1" with the current sound</source>
-        <translation>Perbarui "%1" dengan suara saat ini</translation>
+        <source>Update &quot;%1&quot; with the current sound</source>
+        <translation>Perbarui &quot;%1&quot; dengan suara saat ini</translation>
     </message>
     <message>
         <source>Save as…</source>
@@ -297,8 +310,8 @@
         <translation>Reset</translation>
     </message>
     <message>
-        <source>Undo your changes: back to "%1" as saved</source>
-        <translation>Batalkan perubahan: kembali ke "%1" seperti saat disimpan</translation>
+        <source>Undo your changes: back to &quot;%1&quot; as saved</source>
+        <translation>Batalkan perubahan: kembali ke &quot;%1&quot; seperti saat disimpan</translation>
     </message>
     <message>
         <source>1 filter</source>
@@ -309,12 +322,12 @@
         <translation>%1 filter</translation>
     </message>
     <message>
-        <source>The sliders and knobs show "%1". %2 in Advanced keep the narrow details they can't draw, so it sounds exactly as designed.</source>
-        <translation>Slider dan knob menampilkan "%1". %2 di mode Lanjutan menyimpan detail sempit yang tidak bisa digambarkan, jadi suaranya persis seperti rancangannya.</translation>
+        <source>The sliders and knobs show &quot;%1&quot;. %2 in Advanced keep the narrow details they can&apos;t draw, so it sounds exactly as designed.</source>
+        <translation>Slider dan knob menampilkan &quot;%1&quot;. %2 di mode Lanjutan menyimpan detail sempit yang tidak bisa digambarkan, jadi suaranya persis seperti rancangannya.</translation>
     </message>
     <message>
-        <source>"%1" is shaped by %2, shown in the curve above. The sliders and knobs start at 0 and fine-tune on top of them.</source>
-        <translation>"%1" dibentuk oleh %2, terlihat pada kurva di atas. Slider dan knob mulai dari 0 dan menyetel halus di atasnya.</translation>
+        <source>&quot;%1&quot; is shaped by %2, shown in the curve above. The sliders and knobs start at 0 and fine-tune on top of them.</source>
+        <translation>&quot;%1&quot; dibentuk oleh %2, terlihat pada kurva di atas. Slider dan knob mulai dari 0 dan menyetel halus di atasnya.</translation>
     </message>
     <message>
         <source>Show filters</source>
@@ -325,8 +338,8 @@
         <translation>Nada</translation>
     </message>
     <message>
-        <source>Undo your tone changes: back to "%1" as saved</source>
-        <translation>Batalkan perubahan nada: kembali ke "%1" seperti saat disimpan</translation>
+        <source>Undo your tone changes: back to &quot;%1&quot; as saved</source>
+        <translation>Batalkan perubahan nada: kembali ke &quot;%1&quot; seperti saat disimpan</translation>
     </message>
     <message>
         <source>Simple</source>
@@ -401,8 +414,60 @@
         <translation>Band %1</translation>
     </message>
     <message>
+        <source>Sliders, tone knobs and filters</source>
+        <translation>Slider, knob nada, dan filter</translation>
+    </message>
+    <message>
+        <source>Pick, save, import and export presets</source>
+        <translation>Pilih, simpan, impor, dan ekspor preset</translation>
+    </message>
+    <message>
+        <source>Volume, mute and exclude for each app</source>
+        <translation>Volume, bisukan, dan kecualikan tiap aplikasi</translation>
+    </message>
+    <message>
+        <source>Output, startup and appearance</source>
+        <translation>Output, mulai otomatis, dan tampilan</translation>
+    </message>
+    <message>
+        <source>Version, credits and technical details</source>
+        <translation>Versi, kredit, dan detail teknis</translation>
+    </message>
+    <message>
+        <source>Save the current sound as a new preset</source>
+        <translation>Simpan suara saat ini sebagai preset baru</translation>
+    </message>
+    <message>
+        <source>Switch to Advanced to see and edit the filters</source>
+        <translation>Beralih ke Lanjutan untuk melihat dan mengedit filter</translation>
+    </message>
+    <message>
+        <source>Only the knobs you need most</source>
+        <translation>Hanya knob yang paling sering dipakai</translation>
+    </message>
+    <message>
+        <source>Every tone knob, plus the parametric filters</source>
+        <translation>Semua knob nada, plus filter parametrik</translation>
+    </message>
+    <message>
+        <source>Lowers the volume just enough to prevent clipping</source>
+        <translation>Menurunkan volume secukupnya agar suara tidak pecah</translation>
+    </message>
+    <message>
+        <source>Add a filter, starting at 1 kHz</source>
+        <translation>Tambah filter, mulai dari 1 kHz</translation>
+    </message>
+    <message>
         <source>Remove</source>
         <translation>Hapus</translation>
+    </message>
+    <message>
+        <source>Remove this filter</source>
+        <translation>Hapus filter ini</translation>
+    </message>
+    <message>
+        <source>Filter type</source>
+        <translation>Jenis filter</translation>
     </message>
     <message>
         <source>Peaking (PK)</source>
@@ -425,12 +490,16 @@
         <translation>Kualitas (Q)</translation>
     </message>
     <message>
-        <source>Import AutoEQ</source>
-        <translation>Impor AutoEQ</translation>
-    </message>
-    <message>
         <source>Export</source>
         <translation>Ekspor</translation>
+    </message>
+    <message>
+        <source>Save the current sound as a ParametricEQ file</source>
+        <translation>Simpan suara saat ini sebagai file ParametricEQ</translation>
+    </message>
+    <message>
+        <source>Import file reads AutoEQ and Equalizer APO presets (.txt) and convolver impulse responses (.irs, .wav), which become filters you can edit.</source>
+        <translation>Impor file membaca preset AutoEQ dan Equalizer APO (.txt) serta impulse response convolver (.irs, .wav), yang diubah menjadi filter yang bisa kamu edit.</translation>
     </message>
     <message>
         <source>Pinned</source>
@@ -453,6 +522,14 @@
         <translation>Lainnya (%1)</translation>
     </message>
     <message>
+        <source>Show fewer presets</source>
+        <translation>Tampilkan lebih sedikit preset</translation>
+    </message>
+    <message>
+        <source>Show all built-in presets</source>
+        <translation>Tampilkan semua preset bawaan</translation>
+    </message>
+    <message>
         <source>Nothing here yet. Save your current curve or import one from AutoEQ.</source>
         <translation>Belum ada apa-apa. Simpan kurva saat ini atau impor dari AutoEQ.</translation>
     </message>
@@ -471,6 +548,14 @@
     <message>
         <source>Pin to top</source>
         <translation>Sematkan di atas</translation>
+    </message>
+    <message>
+        <source>Rename or delete</source>
+        <translation>Ganti nama atau hapus</translation>
+    </message>
+    <message>
+        <source>Rename…</source>
+        <translation>Ganti nama…</translation>
     </message>
     <message>
         <source>Playing apps</source>
@@ -495,6 +580,10 @@
     <message>
         <source>Mute</source>
         <translation>Bisukan</translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation>Volume</translation>
     </message>
     <message>
         <source>Enable equalizer</source>
@@ -581,11 +670,23 @@
         <translation>Sistem</translation>
     </message>
     <message>
+        <source>The font that comes with Suzune</source>
+        <translation>Font bawaan Suzune</translation>
+    </message>
+    <message>
+        <source>The font your desktop uses</source>
+        <translation>Font yang dipakai desktopmu</translation>
+    </message>
+    <message>
         <source>Theme</source>
         <translation>Tema</translation>
     </message>
     <message>
-        <source>Follows your desktop's light or dark setting.</source>
+        <source>Uses your desktop&apos;s colour scheme: background, text and accent.</source>
+        <translation>Memakai skema warna desktop: latar, teks, dan aksen.</translation>
+    </message>
+    <message>
+        <source>Follows your desktop&apos;s light or dark setting.</source>
         <translation>Mengikuti setelan terang atau gelap desktop Anda.</translation>
     </message>
     <message>
@@ -601,6 +702,18 @@
         <translation>Gelap</translation>
     </message>
     <message>
+        <source>Desktop colours</source>
+        <translation>Warna desktop</translation>
+    </message>
+    <message>
+        <source>Always light</source>
+        <translation>Selalu terang</translation>
+    </message>
+    <message>
+        <source>Always dark</source>
+        <translation>Selalu gelap</translation>
+    </message>
+    <message>
         <source>Accent colour</source>
         <translation>Warna aksen</translation>
     </message>
@@ -609,12 +722,56 @@
         <translation>Seluruh palet mengikuti ronanya; kecerahan diatur agar kontras tetap mudah dibaca.</translation>
     </message>
     <message>
+        <source>Green</source>
+        <translation>Hijau</translation>
+    </message>
+    <message>
+        <source>Teal</source>
+        <translation>Hijau toska</translation>
+    </message>
+    <message>
+        <source>Light blue</source>
+        <translation>Biru muda</translation>
+    </message>
+    <message>
+        <source>Blue</source>
+        <translation>Biru</translation>
+    </message>
+    <message>
+        <source>Violet</source>
+        <translation>Violet</translation>
+    </message>
+    <message>
+        <source>Purple</source>
+        <translation>Ungu</translation>
+    </message>
+    <message>
+        <source>Pink</source>
+        <translation>Merah muda</translation>
+    </message>
+    <message>
+        <source>Red</source>
+        <translation>Merah</translation>
+    </message>
+    <message>
+        <source>Orange</source>
+        <translation>Oranye</translation>
+    </message>
+    <message>
+        <source>Yellow</source>
+        <translation>Kuning</translation>
+    </message>
+    <message>
         <source>System accent</source>
         <translation>Aksen sistem</translation>
     </message>
     <message>
         <source>Custom…</source>
         <translation>Kustom…</translation>
+    </message>
+    <message>
+        <source>Pick any accent colour</source>
+        <translation>Pilih warna aksen apa saja</translation>
     </message>
     <message>
         <source>Spectrum visualizer</source>
@@ -627,10 +784,6 @@
     <message>
         <source>Visualizer style</source>
         <translation>Gaya visualizer</translation>
-    </message>
-    <message>
-        <source>Bars, a smooth line, or bars mirrored around the centre.</source>
-        <translation>Batang, garis halus, atau batang yang dicerminkan di tengah.</translation>
     </message>
     <message>
         <source>Bars</source>
@@ -689,8 +842,12 @@
         <translation>Dibuat dengan Qt %1</translation>
     </message>
     <message>
-        <source>What's new</source>
+        <source>What&apos;s new</source>
         <translation>Yang baru</translation>
+    </message>
+    <message>
+        <source>See what changed in each version</source>
+        <translation>Lihat perubahan di tiap versi</translation>
     </message>
     <message>
         <source>GitHub</source>
@@ -713,8 +870,8 @@
         <translation>Baris perintah</translation>
     </message>
     <message>
-        <source>Run "suzune help" for presets, tone and device control from a terminal.</source>
-        <translation>Jalankan "suzune help" untuk mengatur preset, nada, dan perangkat dari terminal.</translation>
+        <source>Run &quot;suzune help&quot; for presets, tone and device control from a terminal.</source>
+        <translation>Jalankan &quot;suzune help&quot; untuk mengatur preset, nada, dan perangkat dari terminal.</translation>
     </message>
     <message>
         <source>Technical details</source>
@@ -727,6 +884,10 @@
     <message>
         <source>Copy</source>
         <translation>Salin</translation>
+    </message>
+    <message>
+        <source>Copy the versions to the clipboard</source>
+        <translation>Salin info versi ke clipboard</translation>
     </message>
     <message>
         <source>Technical details copied</source>
@@ -753,7 +914,7 @@
         <translation>Terinspirasi oleh</translation>
     </message>
     <message>
-        <source>AutoEQ's parametric presets and EasyEffects</source>
+        <source>AutoEQ&apos;s parametric presets and EasyEffects</source>
         <translation>Preset parametrik AutoEQ dan EasyEffects</translation>
     </message>
     <message>
@@ -765,8 +926,36 @@
         <translation>Nama preset</translation>
     </message>
     <message>
+        <source>Close without changing anything</source>
+        <translation>Tutup tanpa mengubah apa pun</translation>
+    </message>
+    <message>
         <source>Invalid name, or it belongs to a built-in preset</source>
         <translation>Nama tidak valid, atau milik preset bawaan</translation>
+    </message>
+    <message>
+        <source>Rename preset</source>
+        <translation>Ganti nama preset</translation>
+    </message>
+    <message>
+        <source>Could not rename the preset</source>
+        <translation>Nama preset tidak bisa diganti</translation>
+    </message>
+    <message>
+        <source>Another preset has this name.</source>
+        <translation>Nama ini sudah dipakai preset lain.</translation>
+    </message>
+    <message>
+        <source>A name can&apos;t contain &quot;/&quot; or start with a dot.</source>
+        <translation>Nama tidak boleh berisi &quot;/&quot; atau diawali titik.</translation>
+    </message>
+    <message>
+        <source>Rename</source>
+        <translation>Ganti nama</translation>
+    </message>
+    <message>
+        <source>Give this preset the new name</source>
+        <translation>Beri preset ini nama baru</translation>
     </message>
     <message>
         <source>Import from AutoEQ</source>
@@ -777,15 +966,15 @@
         <translation>1. Buka &lt;b&gt;autoeq.app&lt;/b&gt; dan pilih headphone Anda.&lt;br&gt;2. Di &lt;i&gt;Select equalizer app&lt;/i&gt;, pilih &lt;b&gt;EqualizerAPO ParametricEq&lt;/b&gt;.&lt;br&gt;3. Unduh filenya, lalu pilih di sini.</translation>
     </message>
     <message>
-        <source>The file is named like "… ParametricEQ.txt" and has lines such as "Filter 1: ON PK Fc 105 Hz Gain 5.5 dB Q 0.70". GraphicEq, EasyEffects and the other formats can't be read.</source>
-        <translation>Nama filenya seperti "… ParametricEQ.txt" dan berisi baris seperti "Filter 1: ON PK Fc 105 Hz Gain 5.5 dB Q 0.70". GraphicEq, EasyEffects, dan format lainnya tidak bisa dibaca.</translation>
+        <source>The file is named like &quot;… ParametricEQ.txt&quot; and has lines such as &quot;Filter 1: ON PK Fc 105 Hz Gain 5.5 dB Q 0.70&quot;. GraphicEQ files and impulse responses (.irs, .wav) work too: Suzune turns their curve into filters. EasyEffects presets (.json) can&apos;t be read.</source>
+        <translation>Nama filenya seperti &quot;… ParametricEQ.txt&quot; dan berisi baris seperti &quot;Filter 1: ON PK Fc 105 Hz Gain 5.5 dB Q 0.70&quot;. File GraphicEQ dan impulse response (.irs, .wav) juga bisa: Suzune mengubah kurvanya menjadi filter. Preset EasyEffects (.json) tidak bisa dibaca.</translation>
     </message>
     <message>
         <source>Other sources in the same format: the parametric EQ export of &lt;b&gt;squig.link&lt;/b&gt; graph sites, and the &lt;b&gt;… ParametricEQ.txt&lt;/b&gt; files in the AutoEQ repository on GitHub.</source>
         <translation>Sumber lain dengan format yang sama: ekspor EQ parametrik dari situs grafik &lt;b&gt;squig.link&lt;/b&gt;, dan file &lt;b&gt;… ParametricEQ.txt&lt;/b&gt; di repositori AutoEQ di GitHub.</translation>
     </message>
     <message>
-        <source>Don't show this again</source>
+        <source>Don&apos;t show this again</source>
         <translation>Jangan tampilkan lagi</translation>
     </message>
     <message>
@@ -793,12 +982,36 @@
         <translation>Buka autoeq.app</translation>
     </message>
     <message>
+        <source>Open autoeq.app in your browser</source>
+        <translation>Buka autoeq.app di browser</translation>
+    </message>
+    <message>
         <source>Cancel</source>
         <translation>Batal</translation>
     </message>
     <message>
+        <source>How the music is drawn at the top of the window.</source>
+        <translation>Cara musik digambarkan di bagian atas jendela.</translation>
+    </message>
+    <message>
+        <source>Bars with peaks</source>
+        <translation>Batang dengan puncak</translation>
+    </message>
+    <message>
+        <source>Dots</source>
+        <translation>Titik</translation>
+    </message>
+    <message>
+        <source>Wave</source>
+        <translation>Gelombang</translation>
+    </message>
+    <message>
         <source>Choose file…</source>
         <translation>Pilih file…</translation>
+    </message>
+    <message>
+        <source>Pick a file on your computer</source>
+        <translation>Pilih file di komputermu</translation>
     </message>
     <message>
         <source>Find your headphones</source>
@@ -825,15 +1038,19 @@
         <translation>oleh %1</translation>
     </message>
     <message>
+        <source>Close this window</source>
+        <translation>Tutup jendela ini</translation>
+    </message>
+    <message>
         <source>Delete this preset?</source>
         <translation>Hapus preset ini?</translation>
     </message>
     <message>
-        <source>It's removed from your presets for good. This can't be undone, but you can import or save it again.</source>
+        <source>It&apos;s removed from your presets for good. This can&apos;t be undone, but you can import or save it again.</source>
         <translation>Preset ini dihapus selamanya dari daftar Anda. Tindakan ini tidak bisa dibatalkan, tapi Anda bisa mengimpor atau menyimpannya lagi.</translation>
     </message>
     <message>
-        <source>It's the preset in use: the sound stays as it is until you pick another one.</source>
+        <source>It&apos;s the preset in use: the sound stays as it is until you pick another one.</source>
         <translation>Ini preset yang sedang dipakai: suaranya tetap seperti sekarang sampai Anda memilih preset lain.</translation>
     </message>
     <message>
@@ -845,8 +1062,28 @@
         <translation>Hapus</translation>
     </message>
     <message>
-        <source>Import an AutoEQ ParametricEQ.txt</source>
-        <translation>Impor ParametricEQ.txt dari AutoEQ</translation>
+        <source>Search AutoEQ</source>
+        <translation>Cari di AutoEQ</translation>
+    </message>
+    <message>
+        <source>Search AutoEQ for your headphones and import their correction</source>
+        <translation>Cari headphone-mu di AutoEQ lalu impor koreksinya</translation>
+    </message>
+    <message>
+        <source>Import file…</source>
+        <translation>Impor file…</translation>
+    </message>
+    <message>
+        <source>Import an EQ file</source>
+        <translation>Impor file EQ</translation>
+    </message>
+    <message>
+        <source>Delete this preset for good</source>
+        <translation>Hapus preset ini selamanya</translation>
+    </message>
+    <message>
+        <source>EQ files (*.txt *.irs *.wav)</source>
+        <translation>File EQ (*.txt *.irs *.wav)</translation>
     </message>
     <message>
         <source>AutoEQ ParametricEQ (*.txt)</source>
@@ -857,16 +1094,12 @@
         <translation>Semua file (*)</translation>
     </message>
     <message>
-        <source>Imported as "%1"</source>
-        <translation>Diimpor sebagai "%1"</translation>
+        <source>Imported as &quot;%1&quot;</source>
+        <translation>Diimpor sebagai &quot;%1&quot;</translation>
     </message>
     <message>
-        <source>Find your headphones in AutoEQ, or import a ParametricEQ.txt</source>
-        <translation>Cari headphone Anda di AutoEQ, atau impor ParametricEQ.txt</translation>
-    </message>
-    <message>
-        <source>Not a ParametricEQ file: on autoeq.app, choose "EqualizerAPO ParametricEq"</source>
-        <translation>Bukan file ParametricEQ: di autoeq.app, pilih "EqualizerAPO ParametricEq"</translation>
+        <source>No EQ curve found in this file. Room and reverb impulse responses can&apos;t be turned into an EQ.</source>
+        <translation>Tidak ada kurva EQ di file ini. Impulse response ruangan dan gema tidak bisa dijadikan EQ.</translation>
     </message>
     <message>
         <source>Export preset</source>

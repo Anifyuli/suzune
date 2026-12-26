@@ -1,6 +1,7 @@
 #include "streams.h"
 #include "backend.h"
 #include "controller.h"
+#include "pulse.h"
 #include <QCoreApplication>
 #include <QDateTime>
 #include <QDir>
@@ -8,11 +9,9 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QIcon>
+#include <QProcess>
 #include <QStandardPaths>
 #include <QUrl>
-#include <QJsonArray>
-#include <QJsonDocument>
-#include <QJsonObject>
 #include <QRegularExpression>
 #include <QSettings>
 
@@ -108,15 +107,15 @@ QStringList processHints(const QString &pid, QString *appImage)
     return ids;
 }
 
-QString findIcon(const QJsonObject &props)
+QString findIcon(const QHash<QString, QString> &props)
 {
     static QHash<QString, QString> cache;
-    const QString pid = props["application.process.id"].toString();
+    const QString pid = props["application.process.id"];
     QString appImage;
     const QStringList ids = processHints(pid, &appImage);
-    QStringList names{props["application.icon_name"].toString(), props["pipewire.access.portal.app_id"].toString(),
-                      props["application.id"].toString(), props["application.process.binary"].toString(),
-                      props["node.name"].toString(), props["application.name"].toString()};
+    QStringList names{props["application.icon_name"], props["pipewire.access.portal.app_id"],
+                      props["application.id"], props["application.process.binary"],
+                      props["node.name"], props["application.name"]};
     names.removeAll(QString());
     const QString key = ids.join('|') + '#' + appImage + '#' + names.join('|');
     if (auto it = cache.constFind(key); it != cache.cend()) return *it;
@@ -168,66 +167,55 @@ Streams::Streams(Controller *eq, QObject *parent) : QObject(parent), eq_(eq)
     debounce_.setSingleShot(true);
     debounce_.setInterval(150);
     connect(&debounce_, &QTimer::timeout, this, &Streams::refresh);
-    connect(&sub_, &QProcess::readyReadStandardOutput, this, [this] {
-        if (sub_.readAllStandardOutput().contains("sink-input")) debounce_.start();
+    connect(&Pulse::get(), &Pulse::inputsChanged, this, [this](bool added) {
+        if (added) refresh(); // into the EQ at once
+        debounce_.start();
     });
     connect(eq_, &Controller::stateChanged, &debounce_, qOverload<>(&QTimer::start));
-    sub_.start("pactl", {"subscribe"});
     refresh();
-}
-
-Streams::~Streams()
-{
-    sub_.kill();
-    sub_.waitForFinished(500);
 }
 
 void Streams::refresh()
 {
-    QHash<int, QString> sinks; // index -> name
-    for (const QString &line : run("pactl", {"list", "short", "sinks"}).split('\n'))
-        sinks[line.section('\t', 0, 0).toInt()] = line.section('\t', 1, 1);
+    Pulse &pulse = Pulse::get();
+    QHash<quint32, QString> sinks; // index -> name
+    for (const SinkInfo &s : pulse.sinks()) sinks[s.index] = s.name;
 
     const QStringList ex = excluded();
     const QString own = QString::number(QCoreApplication::applicationPid());
     static const QRegularExpression spec(R"(^([a-z])\D*(\d+)\S*\s+(\d+)ch\s+(\d+)Hz)");
     QVariantList ids, list;
-    for (const QJsonValue &v : QJsonDocument::fromJson(run("pactl", {"-f", "json", "list", "sink-inputs"}).toUtf8()).array()) {
-        const QJsonObject o = v.toObject(), props = o["properties"].toObject();
+    for (const InputInfo &in : pulse.inputs()) {
+        const auto &props = in.props;
         // Skip our own EQ streams (PipeWire filter-chain output, PulseAudio backend).
-        if (props["node.name"].toString().startsWith(kSink) || props["application.process.id"].toString() == own) continue;
+        if (props["node.name"].startsWith(kSink) || props["application.process.id"] == own) continue;
 
-        const int index = o["index"].toInt();
-        const QString app = props["application.name"].toString(props["node.name"].toString());
-        const QString sink = sinks.value(o["sink"].toInt());
+        const int index = int(in.index);
+        const QString app = props.value("application.name", props["node.name"]);
+        const QString sink = sinks.value(in.sink);
         const bool isEx = ex.contains(app);
 
         // Keep routing in step with "Exclude" while the EQ is on; streams on other devices are left alone.
         if (eq_->enabled() && !eq_->sink().isEmpty()) {
-            if (isEx && sink == kSink) run("pactl", {"move-sink-input", QString::number(index), eq_->sink()});
-            else if (!isEx && sink == eq_->sink()) run("pactl", {"move-sink-input", QString::number(index), kSink});
+            if (isEx && sink == kSink) pulse.moveInput(in.index, eq_->sink());
+            else if (!isEx && sink == eq_->sink()) pulse.moveInput(in.index, kSink);
         }
 
-        double vol = 0;
-        const QJsonObject chans = o["volume"].toObject();
-        for (const QJsonValue &c : chans) vol += c.toObject()["value"].toDouble();
-        vol = chans.isEmpty() ? 100 : vol / chans.size() / 65536 * 100;
-
-        QStringList info{o["corked"].toBool() ? tr("Paused") : tr("Playing")};
-        if (const auto m = spec.match(o["sample_specification"].toString()); m.hasMatch())
+        QStringList info{in.paused ? tr("Paused") : tr("Playing")};
+        if (const auto m = spec.match(in.spec); m.hasMatch())
             info << m.captured(1).toUpper() + m.captured(2)
                  << QString::number(m.captured(4).toDouble() / 1000, 'f', 1) + " kHz"
                  << tr("%n channel(s)", nullptr, m.captured(3).toInt());
-        info << QString::number((o["buffer_latency_usec"].toDouble() + o["sink_latency_usec"].toDouble()) / 1000, 'f', 1) + " ms";
+        info << QString::number(in.latencyMs, 'f', 1) + " ms";
 
         ids << index;
         list << QVariantMap{{"index", index},
                             {"app", app},
-                            {"title", props["media.name"].toString()},
+                            {"title", props["media.name"]},
                             {"icon", QString::fromUtf8(QUrl::toPercentEncoding(findIcon(props)))},
                             {"info", info.join(" · ")},
-                            {"volume", vol},
-                            {"muted", o["mute"].toBool()},
+                            {"volume", in.volume},
+                            {"muted", in.muted},
                             {"excluded", isEx}};
     }
     if (ids != ids_) { ids_ = ids; emit idsChanged(); }
@@ -236,13 +224,12 @@ void Streams::refresh()
 
 void Streams::setVolume(int index, double percent)
 {
-    QProcess::startDetached("pactl", {"set-sink-input-volume", QString::number(index),
-                                      QString::number(qRound(qBound(0.0, percent, 150.0))) + "%"});
+    Pulse::get().setInputVolume(quint32(index), qBound(0.0, percent, 150.0));
 }
 
 void Streams::setMuted(int index, bool muted)
 {
-    QProcess::startDetached("pactl", {"set-sink-input-mute", QString::number(index), muted ? "1" : "0"});
+    Pulse::get().setInputMuted(quint32(index), muted);
 }
 
 void Streams::setExcluded(const QString &app, bool on)
@@ -251,5 +238,6 @@ void Streams::setExcluded(const QString &app, bool on)
     ex.removeAll(app);
     if (on) ex << app;
     QSettings().setValue("excluded", ex);
+    eq_->setExcluded(ex);
     refresh(); // moves the app's streams right away
 }

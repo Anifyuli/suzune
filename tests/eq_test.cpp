@@ -3,6 +3,7 @@
 #include <cassert>
 #include <cmath>
 #include <cstdio>
+#include <cstring>
 
 static bool near(double a, double b, double eps = 0.05) { return std::fabs(a - b) < eps; }
 
@@ -32,7 +33,7 @@ int main()
         "Filter 1: ON LSC Fc 105 Hz Gain 5.5 dB Q 0.70\n"
         "Filter 2: ON PK Fc 2000 Hz Gain -3.0 dB Q 1.41\n"
         "Filter 3: OFF PK Fc 3000 Hz Gain 9 dB Q 1\n"
-        "Filter 4: ON LP Fc 18000 Hz\n"
+        "Filter 4: ON AP Fc 900 Hz Q 0.7\n"
         "Filter: ON HS Fc 10000 Hz Gain 2 dB Q 0.7\n");
     assert(near(p.preamp, -6.2));
     assert(p.bands.size() == 3);
@@ -114,6 +115,7 @@ int main()
             const double f = 20 * std::pow(1000.0, i / 299.0);
             assert(near(responseDb(effective(c), f), responseDb(effective(src), f), 1e-6));
         }
+        assert(baked(c).bands.size() == 4); // exported as the four filters it came with
         assert(forControls(c).tone == c.tone); // already spread: left alone
 
         // Saved and reloaded, the import keeps AutoEQ's exact numbers (no rounding).
@@ -125,6 +127,76 @@ int main()
                    && near(back.bands[i].gain, c.bands[i].gain, 1e-6) && near(back.bands[i].q, c.bands[i].q, 1e-6));
         assert(back.bands[1].freq == 5143.3 && back.bands[1].q == 5.97);
         assert(back.tone == c.tone);
+    }
+
+    { // EqualizerAPO's own rules
+        auto one = [](const char *t) { const auto b = parseAutoEq(t).bands; assert(b.size() == 1); return b[0]; };
+        assert(near(parseAutoEq("Preamp: -6 dB\nPreamp: -1,5 dB").preamp, -7.5, 1e-9)); // they add up
+        assert(near(one("Filter 1: ON PK Fc 1,234 Hz Gain -3,5 dB Q 2,5").freq, 1234, 1e-9));
+        assert(near(one("Filter 1: ON PK Fc 1,234 Hz Gain -3,5 dB Q 2,5").gain, -3.5, 1e-9));
+        assert(near(one("Filter: ON PEQ Fc 100 Hz Gain 1.0 dB BW Oct 1").q, 1.414, 0.001));
+        assert(near(one("Filter: ON Modal Fc 100 Hz Gain 3 dB Q 5.41 T60 target 100 ms").q, 5.41, 1e-9));
+        assert(near(one("Filter: ON PK Fc 60 Hz Gain -9 dB Q 25").q, 25, 1e-9)); // REW room modes
+        assert(near(one("Filter: ON LSC 12 dB Fc 300 Hz Gain 5 dB").q, 0.707, 0.001) && near(one("Filter: ON LSC 12 dB Fc 300 Hz Gain 5 dB").freq, 300));
+        assert(near(one("Filter: ON LS 12dB Fc 300 Hz Gain 8 dB").freq, 300 * std::pow(10, 0.1), 0.01)); // corner frequency
+        assert(near(one("Filter: ON HSQ Fc 9000 Hz Gain 2 dB Q 0.7").freq, 9000)); // squig.link
+        assert(responseDb(parseAutoEq("Filter: ON NO Fc 50 Hz Q 5"), 50) < -25);
+        // Left section only, not both on top of each other.
+        const Preset lr = parseAutoEq("Channel: L\nFilter: ON PK Fc 100 Hz Gain 3 dB Q 1\nChannel: R\nPreamp: -9 dB\n"
+                                      "Filter: ON PK Fc 100 Hz Gain 5 dB Q 1\nChannel: all\nFilter: ON PK Fc 900 Hz Gain 1 dB Q 1");
+        assert(lr.bands.size() == 2 && near(lr.bands[0].gain, 3) && lr.preamp == 0);
+        // Exports never look like REW thousands to EqualizerAPO, and read back the same.
+        const QString out = toAutoEq({0, {{"PK", 873.123, 1, 1}}});
+        assert(out.contains("873.1230 Hz") && near(one(out.toUtf8().constData()).freq, 873.123, 1e-9));
+        // High-pass and GraphicEQ become shelves and peaks.
+        const Preset hp = parseAutoEq("Filter: ON HP Fc 100 Hz");
+        assert(near(responseDb(hp, 100), -3, 0.5) && near(responseDb(hp, 50), -12.3, 0.7) && near(responseDb(hp, 1000), 0, 0.3));
+        const Preset ge = parseAutoEq("GraphicEQ: 20 -1; 100 -1; 200 -8; 1000 -6; 3000 -1; 8000 -9; 20000 -6");
+        for (auto [f, db] : QList<QPair<double, double>>{{50, -1}, {200, -8}, {1000, -6}, {3000, -1}, {8000, -9}, {15000, -7}})
+            assert(near(responseDb(ge, f), db, 1.0));
+    }
+    { // Impulse responses: the curve of known filters comes back, a room is refused
+        const Preset src{0, {{"LSC", 105, 5, 0.7}, {"PK", 900, -9, 3}, {"PK", 7000, 6, 1.2}}};
+        auto wav = [](const std::vector<double> &x, int bits) { // stereo; 16 = PCM, 32 = float
+            QByteArray d;
+            auto u = [&](quint32 v, int n) { while (n--) { d += char(v); v >>= 8; } };
+            const int size = int(x.size()) * bits / 4;
+            d += "RIFF"; u(36 + size, 4); d += "WAVEfmt "; u(16, 4); u(bits == 16 ? 1 : 3, 2); u(2, 2); u(48000, 4);
+            u(48000 * bits / 4, 4); u(bits / 4, 2); u(bits, 2); d += "data"; u(size, 4);
+            for (double v : x)
+                for (int c = 0; c < 2; ++c) {
+                    const float f = float(v);
+                    quint32 raw;
+                    std::memcpy(&raw, &f, 4);
+                    bits == 16 ? u(quint32(qRound(v * 32767)), 2) : u(raw, 4);
+                }
+            return d;
+        };
+        std::vector<double> ir(8192);
+        ir[0] = 0.4;
+        for (const Band &b : src.bands) {
+            const Coefs c = design(b, 48000);
+            double x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+            for (double &v : ir) {
+                const double y = c.b0 * v + c.b1 * x1 + c.b2 * x2 - c.a1 * y1 - c.a2 * y2;
+                x2 = x1; x1 = v; y2 = y1; y1 = v = y;
+            }
+        }
+        for (int bits : {16, 32}) {
+            const Preset p = fromImpulse(wav(ir, bits));
+            const double level = responseDb(p, 300) - responseDb(src, 300);
+            double top = -99;
+            for (int i = 0; i < 100; ++i) {
+                const double f = 25 * std::pow(640.0, i / 99.0);
+                assert(near(responseDb(p, f) - level, responseDb(src, f), 1.0));
+                top = std::max(top, responseDb(p, f));
+            }
+            assert(top <= 0.05 && top > -0.5); // as loud as goes without clipping
+        }
+        std::vector<double> room(48000);
+        for (size_t i = 0; i < room.size(); ++i) room[i] = std::exp(-double(i) / 12000) * std::sin(double(i * i % 7919));
+        assert(fromImpulse(wav(room, 32)).bands.isEmpty());
+        assert(fromImpulse("RIFF....WAVEfmt ").bands.isEmpty() && fromImpulse(wav(ir, 32).left(60)).bands.isEmpty());
     }
 
     std::puts("eq_test: ok");

@@ -8,22 +8,27 @@ import QtQuick.Layouts
 
 ApplicationWindow {
     id: win
-    width: 1080
-    height: 740
-    minimumWidth: 860
+    width: Math.min(sp(1080), Screen.desktopAvailableWidth || 1080)
+    height: Math.min(sp(740), Screen.desktopAvailableHeight || 740)
+    minimumWidth: Math.min(sp(980), Screen.desktopAvailableWidth || 980)
     minimumHeight: 580
     visible: true
     title: "Suzune Simpletune"
     font.family: shell.systemFont ? shell.systemFontFamily : "Roboto"
+    font.pixelSize: sp(14)
+    // Text, icons and the boxes that hold them follow the desktop's font size, as far as
+    // the screen has room for the whole layout.
+    readonly property real textScale: Math.min(shell.fontScale, Math.max(1, (Screen.desktopAvailableWidth || 980) / 980))
+    function sp(n) { return Math.round(n * textScale) }
 
     // ------------------------------------------------------------ appearance
     // Stored in the app's own QSettings file, group [appearance].
     Settings {
         id: look
         category: "appearance"
-        property string theme: "dark"     // dark | light | system
+        property string theme: "dark"     // dark | light | system | desktop (its whole colour scheme)
         property string accent: "#8BD8A8" // a colour, or "system" for the desktop's accent
-        property string visualizerStyle: "bars" // bars | line | mirror
+        property string visualizerStyle: "bars" // bars | peaks | mirror | dots | line | wave
     }
     // `suzune config theme light` and friends, on this running instance.
     Connections {
@@ -36,7 +41,9 @@ ApplicationWindow {
         property bool importHelpSeen: false // the AutoEQ "which file?" guide, until ticked off
     }
     SystemPalette { id: sysPalette; colorGroup: SystemPalette.Active }
-    readonly property bool dark: look.theme === "system" ? Qt.styleHints.colorScheme !== Qt.ColorScheme.Light
+    readonly property bool desktopColors: look.theme === "desktop"
+    readonly property bool dark: desktopColors ? luminance(sysPalette.window) < 0.18
+                               : look.theme === "system" ? Qt.styleHints.colorScheme !== Qt.ColorScheme.Light
                                                          : look.theme !== "light"
     readonly property color seed: look.accent === "system" ? sysPalette.highlight : look.accent
     readonly property real hue: Math.max(0, seed.hslHue) // grey seeds have hue -1
@@ -45,7 +52,8 @@ ApplicationWindow {
     // default green reproduces the original hand-picked dark palette).
     // "xInk" = M3 "on-x" (QML reserves on* names).
     function tone(s, l) { return Qt.hsla(win.hue, s, l, 1) }
-    readonly property QtObject m3: QtObject {
+    readonly property QtObject m3: desktopColors ? desktopScheme : accentScheme
+    readonly property QtObject accentScheme: QtObject {
         readonly property color primary: win.dark ? win.tone(0.50, 0.70) : win.tone(1.0, 0.24)
         readonly property color primaryInk: win.dark ? win.tone(1.0, 0.11) : "#FFFFFF"
         readonly property color primaryContainer: win.dark ? win.tone(1.0, 0.16) : win.tone(0.75, 0.86)
@@ -67,7 +75,46 @@ ApplicationWindow {
         readonly property color inverseSurface: win.dark ? win.tone(0.10, 0.88) : win.tone(0.07, 0.19)
         readonly property color inverseSurfaceInk: win.dark ? win.tone(0.07, 0.19) : win.tone(0.10, 0.93)
     }
+    // The same roles from the desktop's own colours. Those come in any contrast, so what has
+    // to be read is moved towards the text colour until it can be.
+    readonly property QtObject desktopScheme: QtObject {
+        readonly property color ink: sysPalette.windowText
+        readonly property color primary: win.legible(sysPalette.highlight, surfaceContainerHighest, ink)
+        readonly property color primaryInk: win.contrast(primary, "#FFFFFF") >= win.contrast(primary, "#000000") ? "#FFFFFF" : "#000000"
+        readonly property color primaryContainer: win.mix(surfaceContainerLow, sysPalette.highlight, 0.3)
+        readonly property color primaryContainerInk: win.legible(ink, primaryContainer, primaryContainerEnd)
+        readonly property color primaryContainerEnd: win.dark ? "#FFFFFF" : "#000000"
+        readonly property color secondaryContainer: win.mix(sysPalette.window, sysPalette.highlight, 0.22)
+        readonly property color secondaryContainerInk: win.legible(ink, secondaryContainer, primaryContainerEnd)
+        readonly property color surface: sysPalette.window
+        // Many schemes use one colour for windows and lists: the pane still has to show.
+        readonly property color surfaceContainerLow: win.contrast(sysPalette.base, sysPalette.window) > 1.04 ? sysPalette.base : win.mix(sysPalette.window, ink, 0.03)
+        readonly property color surfaceContainer: win.mix(surfaceContainerLow, ink, 0.04)
+        readonly property color surfaceContainerHigh: win.mix(surfaceContainerLow, ink, 0.07)
+        readonly property color surfaceContainerHighest: win.mix(surfaceContainerLow, ink, 0.1)
+        readonly property color surfaceInk: ink
+        readonly property color surfaceVariantInk: win.legible(win.mix(ink, sysPalette.window, 0.3), surfaceContainerHighest, ink)
+        readonly property color outline: win.mix(sysPalette.window, ink, 0.5)
+        readonly property color outlineVariant: win.mix(sysPalette.window, ink, 0.2)
+        readonly property color error: win.accentScheme.error
+        readonly property color errorInk: win.accentScheme.errorInk
+        readonly property color inverseSurface: ink
+        readonly property color inverseSurfaceInk: sysPalette.window
+    }
     function alpha(c, a) { return Qt.rgba(c.r, c.g, c.b, a) }
+    function mix(a, b, t) { return Qt.rgba(a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t, 1) }
+    function luminance(c) { // WCAG
+        const f = (v) => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)
+        return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b)
+    }
+    function contrast(a, b) {
+        const x = luminance(Qt.color(a)), y = luminance(Qt.color(b))
+        return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)
+    }
+    function legible(c, back, end) {
+        for (let t = 0; t < 1; t += 0.1) if (contrast(mix(c, end, t), back) >= 4.5) return mix(c, end, t)
+        return end
+    }
 
     // The control a drag/wheel may change. Others need a click first, so a swipe
     // over the page can't nudge a value by accident. Esc lets go.
@@ -82,7 +129,15 @@ ApplicationWindow {
     Material.containerStyle: Material.Outlined
     color: m3.surface
 
-    function toast(msg) { snackLabel.text = msg; snack.open(); snackTimer.restart() }
+    function toast(msg) {
+        snackLabel.text = msg; snack.open(); snackTimer.restart()
+        if (snackLabel.Accessible.announce) snackLabel.Accessible.announce(msg) // Qt 6.8+
+    }
+    function setTip(button, text) { // a dialog's standard button
+        button.ToolTip.text = text
+        button.ToolTip.delay = 600
+        button.ToolTip.visible = Qt.binding(() => button.hovered)
+    }
     function hz(f) { return f >= 1000 ? (f / 1000).toFixed(f % 1000 ? 1 : 0) + "k" : Math.round(f) }
     function db(v) { return (v > 0 ? "+" : "") + v.toFixed(1) }
     function num(t) { return parseFloat(String(t).replace(",", ".").replace(/[^0-9.\-]/g, "")) }
@@ -96,22 +151,61 @@ ApplicationWindow {
         else Qt.quit()
     }
 
+    property alias page: pages.currentIndex // main.cpp puts it back after an unload
+    readonly property bool visualizing: shell.visualizer && pages.currentIndex !== 4 // not on About
     // Audio is only captured while it can be seen: the visualizer, or the level meter
     // on the Equalizer page.
     Binding {
         target: spectrum
         property: "active"
-        value: (shell.visualizer || pages.currentIndex === 0) && win.visible && win.visibility !== Window.Minimized
+        value: (win.visualizing || pages.currentIndex === 0) && win.visible && win.visibility !== Window.Minimized
     }
 
     Shortcut { sequences: [StandardKey.Undo]; onActivated: eq.undo() }
     Shortcut { sequences: [StandardKey.Redo, "Ctrl+Shift+Z"]; onActivated: eq.redo() }
 
+    // The tagline, penned letter by letter; after a while the letters drift off the same way
+    // and the next line is written. Every Tagline shows this one state.
+    QtObject {
+        id: quill
+        readonly property var lines: [
+            // Victorian-flavoured phrases (no full stops: taglines, not sentences)
+            qsTr("Thy sound, most finely tuned"),
+            qsTr("For thine ears of discerning taste"),
+            qsTr("To each apparatus, a most agreeable voice"),
+            qsTr("Each note attended with the utmost care"),
+            qsTr("Treble most splendid, bass most profound, I daresay"),
+            qsTr("Come, lend thine ear to a gentler harmony"),
+            qsTr("A most harmonious contrivance, upon my word")
+        ]
+        property int index: 0
+        readonly property string line: lines[index]
+        readonly property int trail: 6 // letters on the move at once
+        readonly property int span: Math.max(...lines.map(l => l.length)) + trail
+        property real pen: 0           // how far along the line it is, in letters
+        property bool leaving: false
+        // 0 = not written yet (or gone again), 1 = in place
+        function ink(i) {
+            const p = Math.max(0, Math.min(1, (pen - i) / trail)), e = p * p * (3 - 2 * p)
+            return leaving ? 1 - e : e
+        }
+    }
+    SequentialAnimation {
+        running: win.visible // no point animating in the tray
+        loops: Animation.Infinite
+        ScriptAction { script: { quill.pen = 0; quill.leaving = false } }
+        NumberAnimation { target: quill; property: "pen"; from: 0; to: quill.span; duration: quill.span * 38 } // 38 ms a letter
+        PauseAnimation { duration: 6000 }
+        ScriptAction { script: { quill.pen = 0; quill.leaving = true } }
+        NumberAnimation { target: quill; property: "pen"; from: 0; to: quill.span; duration: quill.span * 16 }
+        ScriptAction { script: { quill.pen = 0; quill.index = (quill.index + 1) % quill.lines.length; quill.leaving = false } }
+    }
+
     // ------------------------------------------------------- top app bar
     header: ToolBar {
         Material.background: win.m3.surface
         Material.elevation: 0
-        height: 64
+        height: win.sp(64)
         RowLayout {
             anchors.fill: parent
             anchors.leftMargin: 24
@@ -120,63 +214,60 @@ ApplicationWindow {
             ColumnLayout {
                 Layout.alignment: Qt.AlignVCenter
                 spacing: 0
-                Label { text: "Suzune Simpletune"; font.pixelSize: 22 }
-                // Short tagline under the name, rotating every few seconds with a fade.
-                Label {
-                    id: tagline
-                    readonly property var lines: [
-                        // Victorian-flavoured phrases (no full stops: taglines, not sentences)
-                        qsTr("Thy sound, most finely tuned"),
-                        qsTr("For thine ears of discerning taste"),
-                        qsTr("To each apparatus, a most agreeable voice"),
-                        qsTr("Each note attended with the utmost care"),
-                        qsTr("Treble most splendid, bass most profound, I daresay")
-                    ]
-                    property int index: 0
-                    text: lines[index]
-                    font.pixelSize: 12
-                    color: win.m3.primary
-                    SequentialAnimation {
-                        id: swapTagline
-                        NumberAnimation { target: tagline; property: "opacity"; to: 0; duration: 300; easing.type: Easing.InOutQuad }
-                        ScriptAction { script: tagline.index = (tagline.index + 1) % tagline.lines.length }
-                        NumberAnimation { target: tagline; property: "opacity"; to: 1; duration: 300; easing.type: Easing.InOutQuad }
-                    }
-                    Timer {
-                        interval: 8000
-                        repeat: true
-                        running: win.visible // no point animating in the tray
-                        onTriggered: swapTagline.restart()
-                    }
-                }
+                Label { text: "Suzune Simpletune"; font.pixelSize: win.sp(22); font.weight: Font.DemiBold }
+                Tagline { font.pixelSize: win.sp(13) }
             }
             Item { Layout.fillWidth: true }
             // Current preset: plain text, not a button.
             RowLayout {
                 spacing: 6
-                Layout.rightMargin: 4 // line up with the content cards' right edge
+                Layout.rightMargin: 12 // line up with the content cards' right edge
                 Layout.alignment: Qt.AlignVCenter
                 IconImage {
                     source: "data/icons/star_fill.svg"
-                    sourceSize: Qt.size(16, 16)
+                    sourceSize: Qt.size(win.sp(16), win.sp(16))
                     color: win.m3.primary
                     Layout.alignment: Qt.AlignVCenter
                 }
                 Label {
                     text: qsTr("Preset")
-                    font.pixelSize: 14
+                    font.pixelSize: win.sp(14)
                     color: win.m3.surfaceVariantInk
                     Layout.alignment: Qt.AlignVCenter
                 }
                 Label {
                     text: eq.preset + (eq.modified ? qsTr(" (modified)") : "")
-                    font.pixelSize: 14
+                    font.pixelSize: win.sp(14)
                     font.weight: Font.Medium
                     color: win.m3.surfaceInk
                     elide: Text.ElideRight
-                    Layout.maximumWidth: 240
+                    Layout.maximumWidth: win.sp(240)
                     Layout.alignment: Qt.AlignVCenter
                 }
+            }
+        }
+    }
+
+    // Every "ToolTip.text" shares one tooltip: dress it in the accent colour.
+    Item {
+        id: tipStyle
+        readonly property ToolTip shared: ToolTip.toolTip
+        Component.onCompleted: {
+            const popup = shared.background.parent // the item that moves with the tooltip: both parts live in it
+            shared.background = tipBack.createObject(popup)
+            shared.contentItem = tipText.createObject(popup)
+        }
+        Component { id: tipBack; Rectangle { implicitHeight: 32; radius: 8; color: win.m3.primary } }
+        Component {
+            id: tipText
+            Text {
+                text: tipStyle.shared.text
+                font.family: win.font.family
+                font.pixelSize: win.sp(12)
+                font.weight: Font.Medium
+                color: win.m3.primaryInk
+                wrapMode: Text.WordWrap
+                verticalAlignment: Text.AlignVCenter
             }
         }
     }
@@ -192,18 +283,18 @@ ApplicationWindow {
         // ------------------------------------------------ navigation drawer
         ColumnLayout {
             Layout.fillHeight: true
-            Layout.preferredWidth: 256
-            Layout.maximumWidth: 256
-            Layout.minimumWidth: 256
+            Layout.preferredWidth: win.sp(256)
+            Layout.maximumWidth: win.sp(256)
+            Layout.minimumWidth: win.sp(256)
             Layout.margins: 12
             spacing: 6
 
-            NavItem { text: qsTr("Equalizer"); index: 0; iconName: "tune"; iconActive: "tune_fill" }
+            NavItem { text: qsTr("Equalizer"); tip: qsTr("Sliders, tone knobs and filters"); index: 0; iconName: "tune"; iconActive: "tune_fill" }
             // Material Symbols: outlined at rest, filled when active (M3 navigation).
-            NavItem { text: qsTr("Presets"); index: 1; iconName: "star"; iconActive: "star_fill" }
-            NavItem { text: qsTr("Apps"); index: 2; iconName: "speaker"; iconActive: "speaker_fill" }
-            NavItem { text: qsTr("Settings"); index: 3; iconName: "settings"; iconActive: "settings_fill" }
-            NavItem { text: qsTr("About"); index: 4; iconName: "info"; iconActive: "info_fill" }
+            NavItem { text: qsTr("Presets"); tip: qsTr("Pick, save, import and export presets"); index: 1; iconName: "star"; iconActive: "star_fill" }
+            NavItem { text: qsTr("Apps"); tip: qsTr("Volume, mute and exclude for each app"); index: 2; iconName: "speaker"; iconActive: "speaker_fill" }
+            NavItem { text: qsTr("Settings"); tip: qsTr("Output, startup and appearance"); index: 3; iconName: "settings"; iconActive: "settings_fill" }
+            NavItem { text: qsTr("About"); tip: qsTr("Version, credits and technical details"); index: 4; iconName: "info"; iconActive: "info_fill" }
             Item { Layout.fillHeight: true }
 
             // Current output (detected or pinned).
@@ -219,22 +310,22 @@ ApplicationWindow {
                     spacing: 12
                     Rectangle {
                         Layout.alignment: Qt.AlignTop
-                        width: 40; height: 40; radius: 20
+                        width: win.sp(40); height: width; radius: width / 2
                         color: win.m3.secondaryContainer
                         IconImage {
                             anchors.centerIn: parent
                             source: "data/icons/" + win.kindIcon(eq.deviceKind) + ".svg"
-                            sourceSize: Qt.size(22, 22)
+                            sourceSize: Qt.size(win.sp(22), win.sp(22))
                             color: win.m3.secondaryContainerInk
                         }
                     }
                     ColumnLayout {
                         Layout.fillWidth: true
                         spacing: 2
-                        Label { text: qsTr("Output"); color: win.m3.primary; font.pixelSize: 12; font.weight: Font.Medium }
+                        Label { text: qsTr("Output"); color: win.m3.primary; font.pixelSize: win.sp(12); font.weight: Font.Medium }
                         Label {
                             text: eq.deviceLabel || qsTr("No output found")
-                            font.pixelSize: 14
+                            font.pixelSize: win.sp(14)
                             Layout.fillWidth: true
                             wrapMode: Text.WordWrap
                             maximumLineCount: 3
@@ -242,7 +333,7 @@ ApplicationWindow {
                         Label {
                             text: eq.deviceKind + (eq.output ? qsTr(" · pinned") : qsTr(" · automatic"))
                             color: win.m3.surfaceVariantInk
-                            font.pixelSize: 12
+                            font.pixelSize: win.sp(12)
                         }
                     }
                 }
@@ -251,6 +342,7 @@ ApplicationWindow {
 
         // ---------------------------------------------------------- content
         ColumnLayout {
+            id: contentCol
             Layout.fillWidth: true
             Layout.fillHeight: true
             Layout.topMargin: 12
@@ -260,7 +352,7 @@ ApplicationWindow {
 
             Rectangle {
                 Layout.fillWidth: true
-                visible: shell.visualizer
+                visible: win.visualizing
                 implicitHeight: 128
                 radius: 12
                 color: win.m3.surfaceContainerLow
@@ -269,6 +361,7 @@ ApplicationWindow {
 
             // Main pane: pages scroll inside it.
             Rectangle {
+                id: pane
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 radius: 12
@@ -278,14 +371,13 @@ ApplicationWindow {
                     id: pages
                     anchors.fill: parent
                     anchors.margins: 12
-                    anchors.rightMargin: 4
                     currentIndex: 0
                     onCurrentIndexChanged: win.armed = null
-                    EqualizerPage {}
-                    PresetsPage {}
-                    AppsPage {}
-                    SettingsPage {}
-                    AboutPage {}
+                    LazyPage { sourceComponent: Component { EqualizerPage {} } }
+                    LazyPage { sourceComponent: Component { PresetsPage {} } }
+                    LazyPage { sourceComponent: Component { AppsPage {} } }
+                    LazyPage { sourceComponent: Component { SettingsPage {} } }
+                    LazyPage { sourceComponent: Component { AboutPage {} } }
                 }
             }
         }
@@ -293,32 +385,77 @@ ApplicationWindow {
 
     // ---------------------------------------------------------- components
 
+    // Built on the first visit, then kept: pages nobody opens cost no memory.
+    component LazyPage: Loader {
+        readonly property bool current: StackLayout.isCurrentItem
+        active: false
+        onCurrentChanged: if (current) active = true
+        Component.onCompleted: if (current) active = true
+    }
+
+    component Tagline: Item {
+        id: tag
+        property font font
+        font.family: "serif" // book lettering, whatever the interface font is
+        font.italic: true
+        Accessible.role: Accessible.StaticText
+        Accessible.name: quill.line
+        implicitWidth: metrics.advanceWidth(quill.line)
+        implicitHeight: metrics.height
+        FontMetrics { id: metrics; font: tag.font }
+        Repeater {
+            model: Array.from(quill.line)
+            delegate: Label {
+                required property string modelData
+                required property int index
+                readonly property real ink: quill.ink(index)
+                text: modelData
+                x: metrics.advanceWidth(quill.line.slice(0, index)) // as spaced in the whole line
+                font: tag.font
+                color: win.m3.primary
+                opacity: ink
+                transform: Translate { y: (quill.leaving ? -7 : 7) * (1 - ink) } // up from below, off upwards
+                Accessible.ignored: true
+            }
+        }
+    }
+
     component NavItem: ItemDelegate {
         id: nav
         required property int index
         property string iconName
         property string iconActive: iconName
+        property string tip
+        ToolTip.visible: hovered && tip !== ""
+        ToolTip.delay: 600
+        ToolTip.text: tip
+        Accessible.description: tip
         readonly property bool current: pages.currentIndex === index
         Layout.fillWidth: true
-        implicitHeight: 56
+        implicitHeight: win.sp(56)
         leftPadding: 16
+        focusPolicy: Qt.StrongFocus // list items skip Tab by default
         onClicked: pages.currentIndex = index
+        Accessible.role: Accessible.PageTab
+        Accessible.selectable: true
+        Accessible.selected: current
         background: Rectangle {
-            radius: 28
+            radius: height / 2
             color: nav.current ? win.m3.secondaryContainer
                                : nav.hovered ? win.alpha(win.m3.surfaceInk, 0.08) : "transparent"
+            FocusRing { control: nav }
         }
         contentItem: RowLayout {
             spacing: 12
             IconImage {
                 source: "data/icons/" + (nav.current ? nav.iconActive : nav.iconName) + ".svg"
-                sourceSize: Qt.size(24, 24)
+                sourceSize: Qt.size(win.sp(24), win.sp(24))
                 color: nav.current ? win.m3.secondaryContainerInk : win.m3.surfaceVariantInk
             }
             Label {
                 text: nav.text
                 Layout.fillWidth: true
-                font.pixelSize: 14
+                font.pixelSize: win.sp(14)
                 font.weight: Font.Medium
                 color: nav.current ? win.m3.secondaryContainerInk : win.m3.surfaceVariantInk
             }
@@ -334,28 +471,131 @@ ApplicationWindow {
         Material.roundedScale: Material.MediumScale
     }
 
+    // A slim pill with no track: the style's own bar is 15 px of grey.
+    component ThinBar: ScrollBar {
+        id: bar
+        padding: 2
+        minimumSize: 0.08
+        background: Item {}
+        contentItem: Rectangle {
+            implicitWidth: 4; implicitHeight: 4
+            radius: 2
+            visible: bar.size < 1
+            color: win.alpha(win.m3.surfaceInk, bar.pressed ? 0.6 : bar.hovered ? 0.45 : 0.25)
+        }
+    }
+
     component Page: Flickable {
+        id: page
         default property alias content: col.data
         contentHeight: col.implicitHeight + 8
         boundsBehavior: Flickable.StopAtBounds
         clip: true
-        // Scrollbar in its own gutter at the pane's edge, never over the cards.
-        ScrollBar.vertical: ScrollBar { id: vbar }
+        // In the empty margin between the pane and the window's edge, clear of the content.
+        ScrollBar.vertical: ThinBar {
+            parent: win.contentItem
+            visible: page.visible
+            x: contentCol.x + contentCol.width + (16 - width) / 2
+            y: contentCol.y + pane.y
+            height: pane.height
+        }
         // The page's Flickable takes clicks on its empty space, so the
         // "deselect on empty space" handler lives here as well as on the window.
         TapHandler { onTapped: win.armed = null }
+        // Tab brings the control it lands on into view.
+        Connections {
+            target: win
+            function onActiveFocusItemChanged() { Qt.callLater(page.reveal) }
+        }
+        function reveal() {
+            const it = win.activeFocusItem
+            if (!it || ![Qt.TabFocusReason, Qt.BacktabFocusReason].includes(it.focusReason)) return
+            let p = it
+            while (p && p !== col) p = p.parent
+            if (!p) return
+            const top = it.mapToItem(col, 0, 0).y - 24, bottom = top + it.height + 48
+            if (top < contentY) contentY = Math.max(0, top)
+            else if (bottom > contentY + height) contentY = Math.max(0, Math.min(contentHeight, bottom) - height)
+        }
         ColumnLayout {
             id: col
-            width: parent.width - vbar.width - 6
+            width: parent.width
             spacing: 12
         }
     }
 
+    // Every labelled button on a page: one shape, one icon size. "tonal" for what the page is
+    // for (save, add), "outline" for the rest, "danger" for what can't be undone. Dialogs use
+    // flat text buttons.
+    component ActionButton: Button {
+        id: action
+        property string tip
+        ToolTip.visible: hovered && tip !== ""
+        ToolTip.delay: 600
+        ToolTip.text: tip
+        Accessible.description: tip
+        property string kind: "tonal"
+        readonly property color ink: kind === "tonal" ? win.m3.primaryContainerInk : kind === "danger" ? win.m3.errorInk : win.m3.primary
+        Material.foreground: ink
+        icon.width: win.sp(18); icon.height: win.sp(18)
+        icon.color: enabled ? ink : Material.hintTextColor
+        leftPadding: icon.source.toString() ? 16 : 24
+        rightPadding: 24
+        background: Rectangle {
+            implicitWidth: 64
+            implicitHeight: win.sp(action.Material.buttonHeight)
+            radius: height / 2
+            color: action.kind === "outline" ? "transparent"
+                 : !action.enabled ? win.alpha(win.m3.surfaceInk, 0.12)
+                 : action.kind === "danger" ? win.m3.error : win.m3.primaryContainer
+            border.width: action.kind === "outline" ? 1 : 0
+            border.color: action.enabled ? win.m3.outline : win.alpha(win.m3.surfaceInk, 0.12)
+            Rectangle { // hover, keyboard focus, press
+                anchors.fill: parent
+                radius: parent.radius
+                color: action.ink
+                opacity: action.down ? 0.16 : action.visualFocus ? 0.12 : action.hovered ? 0.08 : 0
+                Behavior on opacity { NumberAnimation { duration: 100 } }
+            }
+        }
+    }
+
+    component TextButton: Button { // dialogs and banners
+        property string tip
+        flat: true
+        ToolTip.visible: hovered && tip !== ""
+        ToolTip.delay: 600
+        ToolTip.text: tip
+        Accessible.description: tip
+    }
+
+    component IconButton: ToolButton {
+        implicitWidth: win.sp(48)
+        implicitHeight: win.sp(48)
+        property string tip // tooltip, and what a screen reader says
+        Accessible.name: tip
+        ToolTip.visible: hovered || visualFocus
+        ToolTip.delay: 600
+        ToolTip.text: tip
+    }
+
+    // Where the keyboard is, for controls that draw their own background.
+    component FocusRing: Rectangle {
+        required property Item control
+        anchors.fill: parent
+        radius: height / 2
+        visible: control.visualFocus
+        color: "transparent"
+        border.color: win.m3.primary
+        border.width: 2
+    }
+
     component SectionLabel: Label {
+        Accessible.role: Accessible.Heading
         Layout.topMargin: 8
         Layout.leftMargin: 4
         color: win.m3.primary
-        font.pixelSize: 14
+        font.pixelSize: win.sp(14)
         font.weight: Font.Medium
     }
 
@@ -364,13 +604,19 @@ ApplicationWindow {
         property string title
         property string subtitle
         default property alias control: holder.data
+        Component.onCompleted: { // a screen reader says the row's title for its switch or list
+            const c = holder.children[0]
+            if (!c || c.text || c instanceof Row) return
+            c.Accessible.name = Qt.binding(() => title)
+            c.Accessible.description = Qt.binding(() => subtitle)
+        }
         Layout.fillWidth: true
         spacing: 16
         ColumnLayout {
             Layout.fillWidth: true
             spacing: 2
-            Label { text: title; font.pixelSize: 16; Layout.fillWidth: true; wrapMode: Text.WordWrap }
-            Label { text: subtitle; visible: text; color: win.m3.surfaceVariantInk; font.pixelSize: 14; Layout.fillWidth: true; wrapMode: Text.WordWrap }
+            Label { text: title; font.pixelSize: win.sp(16); Layout.fillWidth: true; wrapMode: Text.WordWrap }
+            Label { text: subtitle; visible: text; color: win.m3.surfaceVariantInk; font.pixelSize: win.sp(14); Layout.fillWidth: true; wrapMode: Text.WordWrap }
         }
         Item { id: holder; implicitWidth: childrenRect.width; implicitHeight: childrenRect.height }
     }
@@ -379,9 +625,11 @@ ApplicationWindow {
     component Segmented: Item {
         id: seg
         property var options: []
+        property var tips: [] // one per option
         property int current: 0
         signal picked(int index)
-        implicitHeight: 40
+        Accessible.role: Accessible.Grouping
+        implicitHeight: win.sp(40)
         implicitWidth: segRowAll.implicitWidth
 
         Row {
@@ -397,17 +645,26 @@ ApplicationWindow {
                     // translucent colour would double up where they do (a darker square on hover).
                     readonly property color fill: on ? win.m3.secondaryContainer : win.m3.surfaceInk
                     readonly property real fillOpacity: on ? 1 : hovered ? 0.08 : 0
-                    implicitHeight: 40
-                    implicitWidth: Math.max(108, segRow.implicitWidth + 32)
+                    implicitHeight: win.sp(40)
+                    implicitWidth: Math.max(win.sp(108), segRow.implicitWidth + 32)
                     onClicked: seg.picked(index)
+                    ToolTip.visible: hovered
+                    ToolTip.delay: 600
+                    ToolTip.text: seg.tips[index] ?? ""
+                    Accessible.description: ToolTip.text
+                    Accessible.role: Accessible.RadioButton
+                    Accessible.name: modelData
+                    Accessible.checkable: true
+                    Accessible.checked: on
                     background: Item {
                         // Pill fill, squared off on the inner edges.
                         opacity: segBtn.fillOpacity
                         layer.enabled: opacity > 0 && opacity < 1
-                        Rectangle { anchors.fill: parent; radius: 20; color: segBtn.fill }
+                        Rectangle { anchors.fill: parent; radius: height / 2; color: segBtn.fill }
                         Rectangle { visible: segBtn.index > 0; width: parent.width / 2; height: parent.height; color: segBtn.fill }
                         Rectangle { visible: segBtn.index < seg.options.length - 1; x: parent.width / 2; width: parent.width / 2; height: parent.height; color: segBtn.fill }
                     }
+                    FocusRing { control: segBtn }
                     Rectangle { visible: segBtn.index > 0; width: 1; height: parent.height; color: win.m3.outline } // divider, outside the fill's opacity
                     contentItem: Item {
                         Row {
@@ -418,12 +675,12 @@ ApplicationWindow {
                                 visible: segBtn.on
                                 anchors.verticalCenter: parent.verticalCenter
                                 source: "data/icons/Check_Icon.svg"
-                                sourceSize: Qt.size(18, 18)
+                                sourceSize: Qt.size(win.sp(18), win.sp(18))
                                 color: win.m3.secondaryContainerInk
                             }
                             Label {
                                 text: segBtn.modelData
-                                font.pixelSize: 14
+                                font.pixelSize: win.sp(14)
                                 font.weight: Font.Medium
                                 color: segBtn.on ? win.m3.secondaryContainerInk : win.m3.surfaceInk
                             }
@@ -432,7 +689,7 @@ ApplicationWindow {
                 }
             }
         }
-        Rectangle { anchors.fill: parent; radius: 20; color: "transparent"; border.color: win.m3.outline }
+        Rectangle { anchors.fill: parent; radius: height / 2; color: "transparent"; border.color: win.m3.outline }
     }
 
     // AutoEQ-style knob: value in the middle, label underneath.
@@ -465,7 +722,7 @@ ApplicationWindow {
         readonly property bool isArmed: win.armed === control
         property bool selecting: false
         Rectangle { // selection ring: around the control itself, not the wider hit area
-            visible: parent.isArmed
+            visible: parent.isArmed || control.visualFocus
             x: -parent.x - 6; y: -parent.y - 6
             width: control.width + 12; height: control.height + 12
             radius: parent.knob ? width / 2 : 12
@@ -562,21 +819,23 @@ ApplicationWindow {
         Dial {
             id: dial
             Layout.alignment: Qt.AlignHCenter
-            implicitWidth: 96
-            implicitHeight: 96
+            implicitWidth: win.sp(96)
+            implicitHeight: win.sp(96)
             inputMode: Dial.Vertical
             from: knob.logScale ? Math.log(knob.from) : knob.from
             to: knob.logScale ? Math.log(knob.to) : knob.to
             stepSize: knob.logScale ? 0 : knob.step
             value: knob.logScale ? Math.log(knob.value) : knob.value
             onMoved: knob.moved(knob.shown())
+            Accessible.name: knob.label
+            Accessible.description: knob.shown().toFixed(knob.decimals) + " " + knob.unit
             FineDrag { control: dial; knob: true; onAdjusted: (v) => knob.moved(knob.logScale ? Math.exp(v) : v) }
             Column {
                 anchors.centerIn: parent
                 Label {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: knob.shown().toFixed(knob.decimals)
-                    font.pixelSize: 16
+                    font.pixelSize: win.sp(16)
                     font.weight: Font.Medium
                 }
                 Label {
@@ -584,7 +843,7 @@ ApplicationWindow {
                     text: knob.unit
                     visible: text
                     color: win.m3.surfaceVariantInk
-                    font.pixelSize: 11
+                    font.pixelSize: win.sp(11)
                 }
             }
         }
@@ -592,7 +851,7 @@ ApplicationWindow {
             text: knob.label
             Layout.alignment: Qt.AlignHCenter
             color: win.armed === dial ? win.m3.primary : win.m3.surfaceVariantInk
-            font.pixelSize: 12
+            font.pixelSize: win.sp(12)
             font.weight: Font.Medium
             // MouseArea, not TapHandler: it keeps the click, so the window's
             // "click on empty space deselects" handler doesn't see it too.
@@ -608,27 +867,35 @@ ApplicationWindow {
         property bool grid: true
         readonly property real range: 15
         Layout.fillWidth: true
+        Accessible.role: Accessible.Graphic
+        Accessible.name: qsTr("Frequency response")
+        Accessible.ignored: preset !== "" // part of a preset's button
 
-        function fx(f) { return Math.log(f / 20) / Math.log(1000) * width }
-        function fy(v) { return height / 2 - Math.max(-range, Math.min(range, v)) / range * (height / 2 - 6) }
+        // The numbers have margins of their own, so the curve never runs over them.
+        readonly property real plotLeft: grid ? win.sp(32) : 0
+        readonly property real plotHeight: height - (grid ? win.sp(20) : 0)
+        function fx(f) { return plotLeft + Math.log(f / 20) / Math.log(1000) * (width - plotLeft) }
+        function fy(v) { return plotHeight / 2 - Math.max(-range, Math.min(range, v)) / range * (plotHeight / 2 - 6) }
 
         onPaint: {
             const ctx = getContext("2d")
             ctx.reset()
-            const pts = eq.response(Math.max(2, Math.round(width / 2)), preset)
+            const pts = eq.response(Math.max(2, Math.round((width - plotLeft) / 2)), preset)
             if (pts.length < 2) return
             if (grid) {
             ctx.lineWidth = 1
             ctx.strokeStyle = win.alpha(win.m3.outlineVariant, 0.6)
             ctx.fillStyle = win.m3.surfaceVariantInk
-            ctx.font = "11px '" + win.font.family + "'"
+            ctx.font = win.sp(11) + "px '" + win.font.family + "'"
             for (const f of [50, 100, 200, 500, 1000, 2000, 5000, 10000]) {
-                ctx.beginPath(); ctx.moveTo(fx(f), 0); ctx.lineTo(fx(f), height); ctx.stroke()
-                ctx.fillText(win.hz(f), fx(f) + 4, height - 4)
+                ctx.beginPath(); ctx.moveTo(fx(f), 0); ctx.lineTo(fx(f), plotHeight); ctx.stroke()
+                ctx.textAlign = "center"
+                ctx.fillText(win.hz(f), fx(f), height - 4)
             }
             for (const v of [-12, -6, 0, 6, 12]) {
-                ctx.beginPath(); ctx.moveTo(0, fy(v)); ctx.lineTo(width, fy(v)); ctx.stroke()
-                ctx.fillText((v > 0 ? "+" : "") + v, 4, fy(v) - 4)
+                ctx.beginPath(); ctx.moveTo(plotLeft, fy(v)); ctx.lineTo(width, fy(v)); ctx.stroke()
+                ctx.textAlign = "right"
+                ctx.fillText((v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v), plotLeft - 8, fy(v) + win.sp(4))
             }
             } else {
                 ctx.lineWidth = 1
@@ -638,12 +905,12 @@ ApplicationWindow {
 
             const path = () => {
                 ctx.beginPath()
-                ctx.moveTo(0, fy(pts[0]))
-                for (let i = 1; i < pts.length; ++i) ctx.lineTo(i / (pts.length - 1) * width, fy(pts[i]))
+                ctx.moveTo(plotLeft, fy(pts[0]))
+                for (let i = 1; i < pts.length; ++i) ctx.lineTo(plotLeft + i / (pts.length - 1) * (width - plotLeft), fy(pts[i]))
             }
             path()
-            ctx.lineTo(width, height); ctx.lineTo(0, height); ctx.closePath()
-            const grad = ctx.createLinearGradient(0, 0, 0, height)
+            ctx.lineTo(width, plotHeight); ctx.lineTo(plotLeft, plotHeight); ctx.closePath()
+            const grad = ctx.createLinearGradient(0, 0, 0, plotHeight)
             grad.addColorStop(0, win.alpha(win.m3.primary, 0.38))
             grad.addColorStop(1, win.alpha(win.m3.primary, 0.02))
             ctx.fillStyle = grad
@@ -669,7 +936,7 @@ ApplicationWindow {
         onHeightChanged: requestPaint()
         onSelectedChanged: requestPaint()
         onShowBandsChanged: requestPaint()
-        readonly property string themeKey: win.m3.primary + win.m3.surfaceVariantInk // repaint on accent/theme change
+        readonly property string themeKey: win.m3.primary + win.m3.surfaceVariantInk + win.font.family + plotLeft // repaint on accent, theme or font change
         onThemeKeyChanged: requestPaint()
         // The live curve follows every tweak; a saved preset's mini graph only changes
         // when presets do (the Presets page stays loaded, so repainting its ~25 cards
@@ -687,72 +954,112 @@ ApplicationWindow {
     }
 
     // CAVA-style bars of what is playing on the output (after the EQ).
+    // Material 3: flat theme colours, chunky pills that rest as dots and turn from the
+    // container tone to primary as they get louder.
     component SpectrumView: Canvas {
         id: spec
+        // "peaks": where each bar's marker is, how long it still rests, how fast it falls.
+        property var caps: []
+        function dropCaps() {
+            caps = spectrum.bars.map((v, i) => {
+                const c = caps[i]
+                if (!c || v >= c.at) return { at: v, rest: 12, speed: 0 }
+                if (c.rest > 0) return { at: c.at, rest: c.rest - 1, speed: 0 }
+                return { at: Math.max(v, c.at - c.speed), rest: 0, speed: c.speed + 0.002 }
+            })
+        }
         onPaint: {
             const ctx = getContext("2d")
             ctx.reset()
-            const bars = spectrum.bars
+            const all = spectrum.bars
+            // Neighbours share a pill (the louder one counts) until there is room for each.
+            const group = width / all.length < 18 ? 2 : 1
+            const grouped = (list) => {
+                const out = []
+                for (let i = 0; i < list.length; i += group) out.push(Math.max(...list.slice(i, i + group)))
+                return out
+            }
+            const bars = grouped(all)
             if (!bars.length) return
             const w = width / bars.length
-            const style = look.visualizerStyle
-            const grad = style === "mirror" ? ctx.createLinearGradient(0, 0, 0, height)
-                                            : ctx.createLinearGradient(0, height, 0, 0)
-            if (style === "mirror") { // brightest at both tips, faint in the middle
-                grad.addColorStop(0, win.m3.primary)
-                grad.addColorStop(0.5, win.alpha(win.m3.primary, 0.30))
-                grad.addColorStop(1, win.m3.primary)
-            } else {
-                grad.addColorStop(0, win.alpha(win.m3.primary, 0.30))
-                grad.addColorStop(1, win.m3.primary)
-            }
-            ctx.fillStyle = grad
 
-            if (style === "line") { // smooth filled curve through the bar tops
-                const y = (i) => height - Math.max(2, bars[i] * height)
-                ctx.beginPath()
-                ctx.moveTo(0, height)
-                ctx.lineTo(0, y(0))
-                for (let i = 0; i < bars.length - 1; ++i) {
-                    const x0 = (i + 0.5) * w, x1 = (i + 1.5) * w
-                    ctx.quadraticCurveTo(x0, y(i), (x0 + x1) / 2, (y(i) + y(i + 1)) / 2)
+            if (look.visualizerStyle === "wave") { // a ribbon around the centre line, a brighter one inside
+                const pts = [0, ...bars, 0], step = width / (pts.length - 1) // pointed at both ends
+                for (const [size, color] of [[1, win.m3.secondaryContainer], [0.55, win.m3.primary]]) {
+                    const y = (i, side) => height / 2 + side * (1 + pts[i] * size * (height / 2 - 1))
+                    ctx.beginPath()
+                    ctx.moveTo(0, height / 2)
+                    for (let i = 1; i < pts.length - 1; ++i)
+                        ctx.quadraticCurveTo(i * step, y(i, -1), (i + 0.5) * step, (y(i, -1) + y(i + 1, -1)) / 2)
+                    ctx.lineTo(width, height / 2)
+                    for (let i = pts.length - 2; i > 0; --i)
+                        ctx.quadraticCurveTo(i * step, y(i, 1), (i - 0.5) * step, (y(i, 1) + y(i - 1, 1)) / 2)
+                    ctx.closePath()
+                    ctx.fillStyle = color
+                    ctx.fill()
                 }
-                ctx.lineTo(width, y(bars.length - 1))
-                ctx.lineTo(width, height)
-                ctx.closePath()
-                ctx.globalAlpha = 0.45
+                return
+            }
+
+            if (look.visualizerStyle === "dots") { // an LED panel: unlit dots stay faintly visible
+                const rows = Math.max(3, Math.floor(height / 13)), pitch = height / rows
+                const d = Math.min(w, pitch) * 0.7, dw = Math.max(d, w * 0.64)
+                for (let i = 0; i < bars.length; ++i) {
+                    const lit = Math.round(bars[i] * rows)
+                    for (let r = 0; r < rows; ++r) {
+                        ctx.fillStyle = r < lit ? win.mix(win.m3.secondaryContainer, win.m3.primary, 0.45 + 0.55 * r / (rows - 1))
+                                                : win.alpha(win.m3.secondaryContainer, 0.45)
+                        ctx.beginPath()
+                        ctx.roundedRect(i * w + (w - dw) / 2, height - (r + 0.5) * pitch - d / 2, dw, d, d / 2, d / 2)
+                        ctx.fill()
+                    }
+                }
+                return
+            }
+
+            if (look.visualizerStyle === "line") { // smooth curve through the bar tops
+                const y = (i) => height - 2 - bars[i] * (height - 4)
+                const curve = () => {
+                    ctx.beginPath()
+                    ctx.moveTo(2, y(0))
+                    for (let i = 0; i < bars.length - 1; ++i)
+                        ctx.quadraticCurveTo((i + 0.5) * w, y(i), (i + 1) * w, (y(i) + y(i + 1)) / 2)
+                    ctx.lineTo(width - 2, y(bars.length - 1))
+                }
+                curve()
+                ctx.lineTo(width - 2, height); ctx.lineTo(2, height); ctx.closePath()
+                ctx.fillStyle = win.m3.secondaryContainer
                 ctx.fill()
-                ctx.globalAlpha = 1
-                ctx.beginPath()
-                ctx.moveTo(0, y(0))
-                for (let i = 0; i < bars.length - 1; ++i) {
-                    const x0 = (i + 0.5) * w, x1 = (i + 1.5) * w
-                    ctx.quadraticCurveTo(x0, y(i), (x0 + x1) / 2, (y(i) + y(i + 1)) / 2)
-                }
-                ctx.lineTo(width, y(bars.length - 1))
-                ctx.lineWidth = 2
+                curve()
+                ctx.lineWidth = 4
+                ctx.lineCap = ctx.lineJoin = "round"
                 ctx.strokeStyle = win.m3.primary
                 ctx.stroke()
                 return
             }
 
+            const mirror = look.visualizerStyle === "mirror" // grows both ways from the centre line
+            const bw = w * 0.64
+            const tops = look.visualizerStyle === "peaks" ? grouped(caps.map(c => c.at)) : []
+            const capRoom = tops.length ? 8 : 0 // the marker floats above its bar
             for (let i = 0; i < bars.length; ++i) {
-                const x = i * w + 1.5, bw = Math.max(1, w - 3), r = Math.min(bw / 2, 3)
-                ctx.beginPath()
-                if (style === "mirror") { // grows both ways from the centre line
-                    const h = Math.max(3, bars[i] * height)
-                    ctx.roundedRect(x, (height - h) / 2, bw, h, r, r)
-                } else {
-                    const h = Math.max(3, bars[i] * height)
-                    ctx.roundedRect(x, height - h, bw, h, r, r)
+                const h = bw + bars[i] * (height - bw - capRoom)
+                if (capRoom) {
+                    ctx.fillStyle = win.m3.primary
+                    ctx.beginPath()
+                    ctx.roundedRect(i * w + (w - bw) / 2, (1 - tops[i]) * (height - bw - capRoom), bw, 4, 2, 2)
+                    ctx.fill()
                 }
+                ctx.fillStyle = win.mix(win.m3.secondaryContainer, win.m3.primary, Math.min(1, bars[i] * 1.6))
+                ctx.beginPath()
+                ctx.roundedRect(i * w + (w - bw) / 2, mirror ? (height - h) / 2 : height - h, bw, h, bw / 2, bw / 2)
                 ctx.fill()
             }
         }
         onWidthChanged: requestPaint()
-        Connections { target: look; function onVisualizerStyleChanged() { spec.requestPaint() } }
-        Connections { target: spectrum; function onBarsChanged() { spec.requestPaint() } }
-        readonly property string themeKey: String(win.m3.primary)
+        Connections { target: look; function onVisualizerStyleChanged() { spec.caps = []; spec.requestPaint() } }
+        Connections { target: spectrum; function onBarsChanged() { if (look.visualizerStyle === "peaks") spec.dropCaps(); spec.requestPaint() } }
+        readonly property string themeKey: win.m3.primary + win.m3.secondaryContainer
         onThemeKeyChanged: requestPaint()
     }
 
@@ -763,7 +1070,7 @@ ApplicationWindow {
         id: dbScale
         property bool trailing: false // right-hand side: labels hug the sliders
         property Slider ref: null // the first slider
-        width: 30
+        width: win.sp(30)
         visible: ref !== null
         Repeater {
             model: [12, 6, 0, -6, -12]
@@ -774,8 +1081,9 @@ ApplicationWindow {
                 x: dbScale.trailing ? 0 : dbScale.width - width
                 y: dbScale.ref ? dbScale.ref.y + dbScale.ref.topPadding + hh / 2 + p * (dbScale.ref.availableHeight - hh) - height / 2 : 0
                 text: (modelData > 0 ? "+" : modelData < 0 ? "−" : "") + Math.abs(modelData)
-                font.pixelSize: 10
+                font.pixelSize: win.sp(10)
                 color: win.m3.outline
+                Accessible.ignored: true // the sliders say their own value
             }
         }
     }
@@ -802,10 +1110,14 @@ ApplicationWindow {
             }
         }
         Label {
+            // As wide as its widest text: the knobs beside it must not move with the level.
+            Layout.preferredWidth: Math.ceil(Math.max(...[qsTr("Clipping"), qsTr("%1 dB").arg(-88), qsTr("Level")].map(t => meterText.advanceWidth(t)))) + 2
+            horizontalAlignment: Text.AlignHCenter
+            FontMetrics { id: meterText; font.family: win.font.family; font.pixelSize: win.sp(12); font.weight: Font.Medium }
             Layout.alignment: Qt.AlignHCenter
             text: spectrum.clipped ? qsTr("Clipping") : spectrum.peak > -89 ? qsTr("%1 dB").arg(spectrum.peak.toFixed(0)) : qsTr("Level")
             color: spectrum.clipped ? win.m3.error : win.m3.surfaceVariantInk
-            font.pixelSize: 12
+            font.pixelSize: win.sp(12)
             font.weight: Font.Medium
         }
         HoverHandler { id: meterHover }
@@ -832,8 +1144,9 @@ ApplicationWindow {
             {name: qsTr("Treble"), n: 2, tip: qsTr("Treble (8–16 kHz): air and sparkle — cymbals, breath. Cut if it sounds sharp or sibilant ('s' sounds hiss).")}
         ]
         property int hot: -1 // band being hovered or dragged
-        readonly property int colW: 64 // wide enough for one-band region names ("Presence")
         readonly property int gap: 4
+        // Wide enough for one-band region names ("Presence"), narrower in a small window.
+        readonly property int colW: Math.max(win.sp(40), Math.min(win.sp(64), (width - 2 * win.sp(30) - 11 * gap) / 10))
         function regionOf(i) { let n = 0; for (let r = 0; r < regions.length; ++r) { n += regions[r].n; if (i < n) return r } return -1 }
         function regionStart(r) { let n = 0; for (let k = 0; k < r; ++k) n += regions[k].n; return n }
         // Reads count, so bindings that use it update once the Repeater has made the sliders.
@@ -864,8 +1177,8 @@ ApplicationWindow {
                     required property int index
                     readonly property bool lit: geq.regionOf(geq.hot) === index || geq.regionOf(geq.armedBand) === index
                     width: modelData.n * geq.colW + (modelData.n - 1) * geq.gap
-                    height: 24
-                    radius: 12
+                    height: win.sp(24)
+                    radius: height / 2
                     color: lit ? win.m3.secondaryContainer : chipHover.hovered ? win.alpha(win.m3.surfaceInk, 0.10) : win.alpha(win.m3.surfaceInk, 0.05)
                     HoverHandler { id: chipHover; cursorShape: Qt.PointingHandCursor }
                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: geq.pickRegion(parent.index) }
@@ -873,7 +1186,7 @@ ApplicationWindow {
                         anchors.centerIn: parent
                         horizontalAlignment: Text.AlignHCenter
                         text: parent.modelData.name
-                        font.pixelSize: 11
+                        font.pixelSize: win.sp(11)
                         font.weight: Font.Medium
                         color: parent.lit ? win.m3.secondaryContainerInk : win.m3.surfaceVariantInk
                     }
@@ -903,7 +1216,7 @@ ApplicationWindow {
                     Label {
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: win.db(gs.value)
-                        font.pixelSize: 12
+                        font.pixelSize: win.sp(12)
                         font.weight: Font.Medium
                         color: Math.abs(gs.value) < 0.05 ? win.m3.surfaceVariantInk : win.m3.primary
                     }
@@ -915,6 +1228,9 @@ ApplicationWindow {
                         from: -12; to: 12; stepSize: 0.1
                         onPressedChanged: if (pressed) geq.hot = gcol.index
                         onMoved: eq.setTone(gcol.key, value)
+                        onActiveFocusChanged: if (activeFocus) geq.hot = gcol.index
+                        Accessible.name: gcol.modelData + " Hz"
+                        Accessible.description: win.db(value) + " dB"
                         FineDrag { control: gs; span: gs.height; onAdjusted: (v) => eq.setTone(gcol.key, v) }
                         // Follows preset loads / reset, but not while the user drags.
                         Binding on value { value: eq.tone[gcol.key] ?? 0; when: !gs.pressed; restoreMode: Binding.RestoreNone }
@@ -922,7 +1238,7 @@ ApplicationWindow {
                     Label {
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: win.hz(gcol.modelData)
-                        font.pixelSize: 12
+                        font.pixelSize: win.sp(12)
                     }
                 }
             }
@@ -934,12 +1250,12 @@ ApplicationWindow {
             Layout.fillWidth: true
             Layout.topMargin: 4
             Layout.preferredHeight: 3 * guideMetrics.lineSpacing // fixed, so the page doesn't jump as tips change
-            FontMetrics { id: guideMetrics; font.pixelSize: 12 }
+            FontMetrics { id: guideMetrics; font.pixelSize: win.sp(12) }
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignTop
             wrapMode: Text.WordWrap
             color: win.m3.surfaceVariantInk
-            font.pixelSize: 12
+            font.pixelSize: win.sp(12)
             text: geq.hot >= 0 ? geq.regions[geq.regionOf(geq.hot)].tip
                                : qsTr("Click a slider to select it, then drag up to boost or down to cut (Ctrl = fine). Point at one to see what it changes.")
         }
@@ -969,57 +1285,42 @@ ApplicationWindow {
             RowLayout {
                 Layout.fillWidth: true
                 SectionLabel { text: qsTr("Equalizer"); Layout.fillWidth: true }
-                ToolButton {
+                IconButton {
                     icon.source: "data/icons/undo.svg"
+                    icon.width: win.sp(24); icon.height: win.sp(24)
                     enabled: eq.canUndo
                     onClicked: eq.undo()
-                    ToolTip.visible: hovered
-                    ToolTip.delay: 600
-                    ToolTip.text: qsTr("Undo (Ctrl+Z)")
+                    tip: qsTr("Undo (Ctrl+Z)")
                 }
-                ToolButton {
+                IconButton {
                     icon.source: "data/icons/redo.svg"
+                    icon.width: win.sp(24); icon.height: win.sp(24)
                     enabled: eq.canRedo
                     onClicked: eq.redo()
-                    ToolTip.visible: hovered
-                    ToolTip.delay: 600
-                    ToolTip.text: qsTr("Redo (Ctrl+Shift+Z)")
+                    tip: qsTr("Redo (Ctrl+Shift+Z)")
                 }
                 // Save the whole sound (sliders, tone knobs, filters, preamp) as a preset.
-                Button {
+                ActionButton {
                     visible: !eq.isBuiltin(eq.preset)
                     enabled: eq.modified
                     text: qsTr("Save")
-                    Material.background: win.m3.primaryContainer
-                    Material.foreground: win.m3.primaryContainerInk
-                    Material.elevation: 0
                     onClicked: if (eq.savePreset(eq.preset)) win.toast(qsTr("Saved \"%1\"").arg(eq.preset))
-                    ToolTip.visible: hovered
-                    ToolTip.delay: 600
-                    ToolTip.text: qsTr("Update \"%1\" with the current sound").arg(eq.preset)
+                    tip: qsTr("Update \"%1\" with the current sound").arg(eq.preset)
                 }
-                Button {
+                ActionButton {
                     text: qsTr("Save as…")
-                    Material.background: win.m3.primaryContainer
-                    Material.foreground: win.m3.primaryContainerInk
-                    Material.elevation: 0
+                    tip: qsTr("Save the current sound as a new preset")
                     icon.source: "data/icons/Add_Icon.svg"
-                    icon.width: 16; icon.height: 16
-                    icon.color: win.m3.primaryContainerInk
                     onClicked: { nameField.text = eq.isBuiltin(eq.preset) ? "" : eq.preset; saveDialog.open() }
                 }
-                Button {
+                ActionButton {
+                    kind: "outline"
                     text: qsTr("Reset")
-                    Material.background: win.m3.secondaryContainer
-                    Material.foreground: win.m3.secondaryContainerInk
-                    Material.elevation: 0
                     // Back to the active preset as saved: drops every tweak made since
                     // (sliders, tone, filters, preamp). If that preset is gone, just flatten the sliders.
                     enabled: eq.modified
                     onClicked: { if (!eq.loadPreset(eq.preset)) for (const k of graphic.keys) eq.setTone(k, 0) }
-                    ToolTip.visible: hovered
-                    ToolTip.delay: 600
-                    ToolTip.text: qsTr("Undo your changes: back to \"%1\" as saved").arg(eq.preset)
+                    tip: qsTr("Undo your changes: back to \"%1\" as saved").arg(eq.preset)
                 }
             }
 
@@ -1041,7 +1342,7 @@ ApplicationWindow {
                         Layout.fillWidth: true
                         wrapMode: Text.WordWrap
                         color: win.m3.secondaryContainerInk
-                        font.pixelSize: 13
+                        font.pixelSize: win.sp(13)
                         // Sliders/knobs at 0: the preset is all filters (an old import, or one
                         // made in Advanced). Otherwise the filters only hold detail the sliders can't draw.
                         readonly property bool controlsShow: Object.keys(eq.tone).some(k => k !== "auto_preamp" && /gain|^g\d/.test(k) && eq.tone[k] !== 0)
@@ -1050,9 +1351,9 @@ ApplicationWindow {
                               ? qsTr("The sliders and knobs show \"%1\". %2 in Advanced keep the narrow details they can't draw, so it sounds exactly as designed.").arg(eq.preset).arg(filters)
                               : qsTr("\"%1\" is shaped by %2, shown in the curve above. The sliders and knobs start at 0 and fine-tune on top of them.").arg(eq.preset).arg(filters)
                     }
-                    Button {
+                    TextButton {
                         text: qsTr("Show filters")
-                        flat: true
+                        tip: qsTr("Switch to Advanced to see and edit the filters")
                         Material.foreground: win.m3.secondaryContainerInk
                         onClicked: shell.advanced = true
                     }
@@ -1066,23 +1367,21 @@ ApplicationWindow {
             RowLayout {
                 Layout.fillWidth: true
                 SectionLabel { text: qsTr("Tone"); Layout.fillWidth: true }
-                Button {
+                ActionButton {
+                    kind: "outline"
                     // Like the Equalizer's Reset, but only for the knobs: back to the active
                     // preset's tone as saved; the sliders and filters stay as they are.
                     readonly property var saved: { eq.presets; eq.preset; return eq.presetTone(eq.preset) }
                     readonly property var keys: Object.keys(saved).filter(k => !/^g\d/.test(k))
                     text: qsTr("Reset")
-                    Material.background: win.m3.secondaryContainer
-                    Material.foreground: win.m3.secondaryContainerInk
-                    Material.elevation: 0
                     enabled: keys.some(k => eq.tone[k] !== saved[k])
                     onClicked: { for (const k of keys) eq.setTone(k, saved[k]) }
-                    ToolTip.visible: hovered
-                    ToolTip.delay: 600
-                    ToolTip.text: qsTr("Undo your tone changes: back to \"%1\" as saved").arg(eq.preset)
+                    tip: qsTr("Undo your tone changes: back to \"%1\" as saved").arg(eq.preset)
                 }
                 Segmented {
                     options: [qsTr("Simple"), qsTr("Advanced")]
+                    tips: [qsTr("Only the knobs you need most"),
+                           qsTr("Every tone knob, plus the parametric filters")]
                     current: shell.advanced ? 1 : 0
                     onPicked: (i) => shell.advanced = i === 1
                 }
@@ -1157,9 +1456,14 @@ ApplicationWindow {
                                 Switch {
                                     Layout.alignment: Qt.AlignHCenter
                                     checked: eq.tone.auto_preamp > 0
+                                    Accessible.name: qsTr("Auto preamp")
+                                    Accessible.description: ToolTip.text
+                                    ToolTip.visible: hovered
+                                    ToolTip.delay: 600
+                                    ToolTip.text: qsTr("Lowers the volume just enough to prevent clipping")
                                     onToggled: eq.setTone("auto_preamp", checked ? 1 : 0)
                                 }
-                                Label { text: qsTr("Auto preamp"); color: win.m3.surfaceVariantInk; font.pixelSize: 12; font.weight: Font.Medium; Layout.alignment: Qt.AlignHCenter }
+                                Label { text: qsTr("Auto preamp"); color: win.m3.surfaceVariantInk; font.pixelSize: win.sp(12); font.weight: Font.Medium; Layout.alignment: Qt.AlignHCenter }
                             }
                             LevelMeter { Layout.alignment: Qt.AlignVCenter }
                         }
@@ -1170,7 +1474,7 @@ ApplicationWindow {
                         horizontalAlignment: Text.AlignHCenter
                         wrapMode: Text.WordWrap
                         color: win.m3.surfaceVariantInk
-                        font.pixelSize: 12
+                        font.pixelSize: win.sp(12)
                         text: shell.advanced
                               ? qsTr("Tone works on top of the filters below. Auto preamp lowers the volume just enough to prevent clipping. Click a knob to select it, then drag or scroll (Ctrl = fine).")
                               : qsTr("Pick a preset or import one from AutoEQ, then season it with bass and treble. Click a knob to select it, then drag or scroll (Ctrl = fine).")
@@ -1184,14 +1488,10 @@ ApplicationWindow {
                 visible: shell.advanced
                 Layout.fillWidth: true
                 SectionLabel { text: qsTr("Parametric filters"); Layout.fillWidth: true }
-                Button {
+                ActionButton {
                     text: qsTr("Add band")
-                    Material.background: win.m3.primaryContainer
-                    Material.foreground: win.m3.primaryContainerInk
-                    Material.elevation: 0
+                    tip: qsTr("Add a filter, starting at 1 kHz")
                     icon.source: "data/icons/Add_Icon.svg"
-                    icon.width: 16; icon.height: 16
-                    icon.color: win.m3.primaryContainerInk
                     onClicked: { eq.addBand("PK", 1000, 0, 1); eqPage.selected = eq.bands.length - 1 }
                 }
             }
@@ -1204,13 +1504,14 @@ ApplicationWindow {
 
                     Flickable {
                         id: bandFlick
+                        visible: eq.bands.length > 0 // empty, it would push the hint below off centre
                         Layout.fillWidth: true
-                        implicitHeight: bandRow.implicitHeight
+                        implicitHeight: bandRow.implicitHeight + 12 // room for the bar
                         contentWidth: Math.max(width, bandRow.width)
                         flickableDirection: Flickable.HorizontalFlick
                         boundsBehavior: Flickable.StopAtBounds
                         clip: true
-                        ScrollBar.horizontal: ScrollBar { policy: bandRow.width > bandFlick.width ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff }
+                        ScrollBar.horizontal: ThinBar {}
 
                         Row {
                             id: bandRow
@@ -1224,7 +1525,7 @@ ApplicationWindow {
                                     required property var modelData
                                     required property int index
                                     readonly property bool isSel: eqPage.selected === index
-                                    width: 60
+                                    width: win.sp(60)
                                     height: col.implicitHeight + 16
                                     radius: 16
                                     color: isSel ? win.m3.secondaryContainer : "transparent"
@@ -1239,7 +1540,7 @@ ApplicationWindow {
                                         Label {
                                             anchors.horizontalCenter: parent.horizontalCenter
                                             text: win.db(gain.value)
-                                            font.pixelSize: 12
+                                            font.pixelSize: win.sp(12)
                                             font.weight: Font.Medium
                                             color: band.isSel ? win.m3.secondaryContainerInk : win.m3.surfaceInk
                                         }
@@ -1252,6 +1553,12 @@ ApplicationWindow {
                                             value: band.modelData.gain
                                             onPressedChanged: if (pressed) eqPage.selected = band.index
                                             onMoved: eq.setBand(band.index, "gain", value)
+                                            onActiveFocusChanged: if (activeFocus) {
+                                                eqPage.selected = band.index
+                                                bandFlick.contentX = Math.max(0, Math.min(bandFlick.contentWidth - bandFlick.width, Math.max(band.x + band.width - bandFlick.width, Math.min(bandFlick.contentX, band.x))))
+                                            }
+                                            Accessible.name: qsTr("Band %1").arg(band.index + 1) + ", " + band.modelData.type + " " + Math.round(band.modelData.freq) + " Hz"
+                                            Accessible.description: win.db(value) + " dB"
                                             FineDrag {
                                                 control: gain
                                                 span: gain.height
@@ -1264,12 +1571,12 @@ ApplicationWindow {
                                         Label {
                                             anchors.horizontalCenter: parent.horizontalCenter
                                             text: win.hz(band.modelData.freq)
-                                            font.pixelSize: 12
+                                            font.pixelSize: win.sp(12)
                                         }
                                         Label {
                                             anchors.horizontalCenter: parent.horizontalCenter
                                             text: band.modelData.type
-                                            font.pixelSize: 11
+                                            font.pixelSize: win.sp(11)
                                             color: win.m3.surfaceVariantInk
                                         }
                                     }
@@ -1296,14 +1603,12 @@ ApplicationWindow {
                     spacing: 12
                     RowLayout {
                         Layout.fillWidth: true
-                        Label { text: qsTr("Band %1").arg(eqPage.selected + 1); font.pixelSize: 16; font.weight: Font.Medium; Layout.fillWidth: true }
-                        Button {
+                        Label { text: qsTr("Band %1").arg(eqPage.selected + 1); font.pixelSize: win.sp(16); font.weight: Font.Medium; Layout.fillWidth: true }
+                        ActionButton {
+                            kind: "outline"
                             text: qsTr("Remove")
-                            Material.background: win.m3.secondaryContainer
-                            Material.foreground: win.m3.secondaryContainerInk
-                            Material.elevation: 0
+                            tip: qsTr("Remove this filter")
                             icon.source: "data/icons/White_Trash.svg"
-                            icon.width: 16; icon.height: 16
                             onClicked: eq.removeBand(eqPage.selected)
                         }
                     }
@@ -1312,6 +1617,8 @@ ApplicationWindow {
                         spacing: 12
                         ComboBox {
                             Layout.fillWidth: true
+                            font.pixelSize: win.sp(16)
+                            Accessible.name: qsTr("Filter type")
                             model: [qsTr("Peaking (PK)"), qsTr("Low shelf (LSC)"), qsTr("High shelf (HSC)")]
                             currentIndex: ["PK", "LSC", "HSC"].indexOf(editor.b.type)
                             onActivated: eq.setBand(eqPage.selected, "type", ["PK", "LSC", "HSC"][currentIndex])
@@ -1319,12 +1626,16 @@ ApplicationWindow {
                         TextField {
                             Layout.fillWidth: true
                             placeholderText: qsTr("Frequency")
+                            font.pixelSize: win.sp(16)
+                            Accessible.name: placeholderText
                             text: Math.round(editor.b.freq) + " Hz"
                             onEditingFinished: if (!isNaN(win.num(text))) eq.setBand(eqPage.selected, "freq", win.num(text))
                         }
                         TextField {
                             Layout.fillWidth: true
                             placeholderText: qsTr("Quality (Q)")
+                            font.pixelSize: win.sp(16)
+                            Accessible.name: placeholderText
                             text: Number(editor.b.q).toFixed(2)
                             onEditingFinished: if (!isNaN(win.num(text))) eq.setBand(eqPage.selected, "q", win.num(text))
                         }
@@ -1336,36 +1647,45 @@ ApplicationWindow {
     }
 
     component PresetsPage: Page {
-        RowLayout {
+        Flow { // wraps in a narrow window or a long language
             Layout.fillWidth: true
             spacing: 8
-            Button {
+            ActionButton {
                 text: qsTr("Save as…")
-                // Primary-container fill with its dark ink: stands out without the glare of
-                // a light accent fill behind white text.
-                Material.background: win.m3.primaryContainer
-                Material.foreground: win.m3.primaryContainerInk
-                Material.elevation: 0
-                icon.color: win.m3.primaryContainerInk
+                tip: qsTr("Save the current sound as a new preset")
                 icon.source: "data/icons/Add_Icon.svg"
-                icon.width: 16; icon.height: 16
                 onClicked: { nameField.text = eq.isBuiltin(eq.preset) ? "" : eq.preset; saveDialog.open() }
             }
-            Button {
-                text: qsTr("Import AutoEQ")
+            ActionButton {
+                kind: "outline"
+                text: qsTr("Search AutoEQ")
                 icon.source: "data/icons/search.svg"
-                icon.width: 18; icon.height: 18
                 onClicked: autoeqDialog.open()
-                ToolTip.visible: hovered
-                ToolTip.delay: 600
-                ToolTip.text: qsTr("Find your headphones in AutoEQ, or import a ParametricEQ.txt")
+                tip: qsTr("Search AutoEQ for your headphones and import their correction")
             }
-            Button {
+            ActionButton {
+                kind: "outline"
+                text: qsTr("Import file…")
+                tip: qsTr("Import an EQ file")
+                icon.source: "data/icons/file_open.svg"
+                onClicked: importDialog.open()
+            }
+            ActionButton {
+                kind: "outline"
                 text: qsTr("Export")
+                tip: qsTr("Save the current sound as a ParametricEQ file")
                 icon.source: "data/icons/ios_share.svg"
-                icon.width: 18; icon.height: 18
                 onClicked: exportDialog.open()
             }
+        }
+
+        Label {
+            Layout.fillWidth: true
+            Layout.leftMargin: 4
+            wrapMode: Text.WordWrap
+            color: win.m3.surfaceVariantInk
+            font.pixelSize: win.sp(12)
+            text: qsTr("Import file reads AutoEQ and Equalizer APO presets (.txt) and convolver impulse responses (.irs, .wav), which become filters you can edit.")
         }
 
         // Groups: pinned first (in pin order), then shipped presets, then the user's own.
@@ -1392,12 +1712,11 @@ ApplicationWindow {
                         text: group.modelData === "pinned" ? qsTr("Pinned")
                             : group.builtinGroup ? qsTr("Built-in") : qsTr("Your presets")
                     }
-                    Button {
+                    ActionButton {
+                        kind: "outline"
                         visible: group.builtinGroup && group.all.length > group.collapsedCount
-                        Material.background: win.m3.secondaryContainer
-                        Material.foreground: win.m3.secondaryContainerInk
-                        Material.elevation: 0
                         text: group.expanded ? qsTr("Less") : qsTr("More (%1)").arg(group.all.length - group.shown.length)
+                        tip: group.expanded ? qsTr("Show fewer presets") : qsTr("Show all built-in presets")
                         onClicked: group.expanded = !group.expanded
                     }
                 }
@@ -1405,13 +1724,13 @@ ApplicationWindow {
                     visible: group.modelData === "user" && group.all.length === 0 && !eq.presets.some(n => !eq.isBuiltin(n))
                     text: qsTr("Nothing here yet. Save your current curve or import one from AutoEQ.")
                     color: win.m3.surfaceVariantInk
-                    font.pixelSize: 14
+                    font.pixelSize: win.sp(14)
                     wrapMode: Text.WordWrap
                     Layout.fillWidth: true
                 }
                 GridLayout {
                     Layout.fillWidth: true
-                    columns: Math.max(1, Math.floor(width / 250))
+                    columns: Math.max(1, Math.floor(width / win.sp(250)))
                     columnSpacing: 8
                     rowSpacing: 8
 
@@ -1423,17 +1742,26 @@ ApplicationWindow {
                             readonly property bool active: modelData === eq.preset
                             readonly property bool builtin: eq.isBuiltin(modelData)
                             Layout.fillWidth: true
-                            implicitHeight: 128
+                            implicitHeight: win.sp(128)
                             topPadding: 14
                             bottomPadding: 12
                             leftPadding: 16
                             readonly property bool isPinned: eq.pinned.includes(modelData)
-                            rightPadding: builtin ? 52 : 88 // room for pin (+ delete)
+                            rightPadding: builtin ? win.sp(48) + 4 : win.sp(84) + 4 // room for pin (+ delete)
+                            focusPolicy: Qt.StrongFocus
                             onClicked: eq.loadPreset(modelData)
+                            Accessible.name: modelData
+                            Accessible.description: about.text
+                            ToolTip.visible: hovered && (title.truncated || about.truncated) // what doesn't fit
+                            ToolTip.delay: 600
+                            ToolTip.text: modelData + "\n" + about.text
+                            Accessible.checkable: true
+                            Accessible.checked: active
                             background: Rectangle {
                                 radius: 12
                                 color: row.active ? win.m3.secondaryContainer
                                                   : row.hovered ? win.m3.surfaceContainerHigh : win.m3.surfaceContainer
+                                FocusRing { control: row; radius: 12 }
                             }
                             contentItem: ColumnLayout {
                               spacing: 10
@@ -1441,26 +1769,28 @@ ApplicationWindow {
                                 spacing: 12
                                 IconImage {
                                     source: row.active ? "data/icons/Check_Icon.svg" : row.builtin ? "data/icons/star_fill.svg" : "data/icons/tune.svg"
-                                    sourceSize: Qt.size(20, 20)
+                                    sourceSize: Qt.size(win.sp(20), win.sp(20))
                                     color: row.active ? win.m3.secondaryContainerInk : win.m3.surfaceVariantInk
                                 }
                                 ColumnLayout {
                                     Layout.fillWidth: true
                                     spacing: 2
                                     Label {
+                                        id: title
                                         text: row.modelData
                                         color: row.active ? win.m3.secondaryContainerInk : win.m3.surfaceInk
-                                        font.pixelSize: 16
+                                        font.pixelSize: win.sp(16)
                                         Layout.fillWidth: true
                                         elide: Text.ElideRight
                                     }
                                     Label {
+                                        id: about
                                         // A built-in says what it's for (the star icon already marks it built-in).
                                         text: (row.builtin ? (eq.presetHint(row.modelData) || qsTr("Built-in")) : qsTr("Your preset"))
                                               + (row.isPinned ? qsTr(" · pinned") : "")
                                               + (row.active && eq.modified ? qsTr(" · modified") : "")
                                         color: win.m3.surfaceVariantInk
-                                        font.pixelSize: 12
+                                        font.pixelSize: win.sp(12)
                                         Layout.fillWidth: true
                                         elide: Text.ElideRight
                                     }
@@ -1473,30 +1803,50 @@ ApplicationWindow {
                                   Layout.rightMargin: 16 - row.rightPadding // span under the buttons too
                               }
                             }
-                            ToolButton {
+                            IconButton {
                                 anchors.right: parent.right
-                                anchors.rightMargin: row.builtin ? 4 : 40
+                                anchors.rightMargin: row.builtin ? 4 : win.sp(36) + 4
                                 anchors.top: parent.top
                                 anchors.topMargin: 8
                                 icon.source: "data/icons/push_pin.svg"
-                                icon.width: 18; icon.height: 18
+                                icon.width: win.sp(18); icon.height: win.sp(18)
                                 icon.color: row.isPinned ? win.m3.primary : win.m3.surfaceVariantInk
                                 opacity: row.isPinned || row.hovered || hovered ? 1 : 0.45
                                 onClicked: eq.setPinned(row.modelData, !row.isPinned)
-                                ToolTip.visible: hovered
-                                ToolTip.delay: 600
-                                ToolTip.text: row.isPinned ? qsTr("Unpin") : qsTr("Pin to top")
+                                tip: row.isPinned ? qsTr("Unpin") : qsTr("Pin to top")
+                                Accessible.description: row.modelData
                             }
-                            ToolButton {
+                            IconButton {
                                 visible: !row.builtin
                                 anchors.right: parent.right
                                 anchors.rightMargin: 4
                                 anchors.top: parent.top
                                 anchors.topMargin: 8
-                                icon.source: "data/icons/White_Trash.svg"
-                                icon.width: 16; icon.height: 16
+                                icon.source: "data/icons/more_vert.svg"
+                                icon.width: win.sp(18); icon.height: win.sp(18)
                                 icon.color: win.m3.surfaceVariantInk
-                                onClicked: { deleteDialog.target = row.modelData; deleteDialog.open() }
+                                tip: qsTr("Rename or delete")
+                                Accessible.description: row.modelData
+                                onClicked: presetMenu.open()
+                                Menu {
+                                    id: presetMenu
+                                    y: parent.height
+                                    x: parent.width - width
+                                    MenuItem {
+                                        implicitHeight: win.sp(48)
+                                        text: qsTr("Rename…")
+                                        icon.source: "data/icons/edit.svg"
+                                        icon.width: win.sp(18); icon.height: win.sp(18)
+                                        onTriggered: renameDialog.ask(row.modelData)
+                                    }
+                                    MenuItem {
+                                        implicitHeight: win.sp(48)
+                                        text: qsTr("Delete")
+                                        icon.source: "data/icons/White_Trash.svg"
+                                        icon.width: win.sp(18); icon.height: win.sp(18)
+                                        onTriggered: { deleteDialog.target = row.modelData; deleteDialog.open() }
+                                    }
+                                }
                             }
                         }
                     }
@@ -1512,7 +1862,7 @@ ApplicationWindow {
             visible: streams.ids.length === 0
             text: qsTr("No app is playing audio right now.")
             color: win.m3.surfaceVariantInk
-            font.pixelSize: 14
+            font.pixelSize: win.sp(14)
         }
         Repeater {
             model: streams.ids // ids only: delegates survive volume changes, so a drag isn't cut off
@@ -1529,36 +1879,37 @@ ApplicationWindow {
                         spacing: 12
                         Image {
                             id: appIcon
-                            Layout.preferredWidth: 40; Layout.preferredHeight: 40
+                            Layout.preferredWidth: win.sp(40); Layout.preferredHeight: win.sp(40)
                             visible: status === Image.Ready
                             source: app.s.icon ? "image://appicon/" + app.s.icon : ""
-                            sourceSize: Qt.size(80, 80) // sharp on HiDPI
+                            sourceSize: Qt.size(win.sp(80), win.sp(80)) // sharp on HiDPI
                             fillMode: Image.PreserveAspectFit
                             smooth: true
                             cache: false // re-read from the icon theme
                         }
                         Rectangle { // no icon found anywhere: first letter
                             visible: !appIcon.visible
-                            width: 40; height: 40; radius: 20
+                            width: win.sp(40); height: width; radius: width / 2
                             color: win.m3.secondaryContainer
                             Label {
                                 anchors.centerIn: parent
                                 text: (app.s.app ?? "?").charAt(0).toUpperCase()
                                 color: win.m3.secondaryContainerInk
-                                font.pixelSize: 18
+                                font.pixelSize: win.sp(18)
                                 font.weight: Font.Medium
                             }
                         }
                         ColumnLayout {
                             Layout.fillWidth: true
                             spacing: 2
-                            Label { text: app.s.app ?? ""; font.pixelSize: 16; font.weight: Font.Medium; Layout.fillWidth: true; elide: Text.ElideRight }
-                            Label { text: app.s.title ?? ""; visible: text; font.pixelSize: 13; Layout.fillWidth: true; elide: Text.ElideRight }
-                            Label { text: app.s.info ?? ""; color: win.m3.surfaceVariantInk; font.pixelSize: 12 }
+                            Label { text: app.s.app ?? ""; font.pixelSize: win.sp(16); font.weight: Font.Medium; Layout.fillWidth: true; elide: Text.ElideRight }
+                            Label { text: app.s.title ?? ""; visible: text; font.pixelSize: win.sp(13); Layout.fillWidth: true; elide: Text.ElideRight }
+                            Label { text: app.s.info ?? ""; color: win.m3.surfaceVariantInk; font.pixelSize: win.sp(12) }
                         }
                         CheckBox {
                             Layout.alignment: Qt.AlignTop
                             text: qsTr("Exclude")
+                            Accessible.description: app.s.app ?? ""
                             checked: app.s.excluded ?? false
                             onToggled: streams.setExcluded(app.s.app, checked)
                             ToolTip.visible: hovered
@@ -1569,25 +1920,26 @@ ApplicationWindow {
                     RowLayout {
                         Layout.fillWidth: true
                         spacing: 8
-                        ToolButton {
+                        IconButton {
                             icon.source: "data/icons/speaker.svg"
-                            icon.width: 18; icon.height: 18
+                            icon.width: win.sp(18); icon.height: win.sp(18)
                             icon.color: app.s.muted ? win.m3.surfaceVariantInk : win.m3.primary
                             opacity: app.s.muted ? 0.5 : 1
                             onClicked: streams.setMuted(app.modelData, !app.s.muted)
-                            ToolTip.visible: hovered
-                            ToolTip.delay: 600
-                            ToolTip.text: app.s.muted ? qsTr("Unmute") : qsTr("Mute")
+                            tip: app.s.muted ? qsTr("Unmute") : qsTr("Mute")
+                            Accessible.description: app.s.app ?? ""
                         }
                         Slider {
                             id: vol
                             Layout.fillWidth: true
                             from: 0; to: 100; stepSize: 1
                             onMoved: streams.setVolume(app.modelData, value)
+                            Accessible.name: qsTr("Volume")
+                            Accessible.description: (app.s.app ?? "") + ", " + Math.round(value) + " %"
                             Binding on value { value: app.s.volume ?? 100; when: !vol.pressed; restoreMode: Binding.RestoreNone }
                             FineDrag { control: vol; span: vol.width; onAdjusted: (v) => streams.setVolume(app.modelData, v) }
                         }
-                        Label { text: Math.round(vol.value) + " %"; font.pixelSize: 13; Layout.preferredWidth: 44; horizontalAlignment: Text.AlignRight }
+                        Label { text: Math.round(vol.value) + " %"; font.pixelSize: win.sp(13); Layout.preferredWidth: win.sp(44); horizontalAlignment: Text.AlignRight }
                     }
                 }
             }
@@ -1615,13 +1967,15 @@ ApplicationWindow {
                     title: qsTr("Output device")
                     subtitle: qsTr("Automatic follows the system default. Each output keeps its own EQ.")
                     ComboBox {
-                        width: 320
+                        width: win.sp(320)
+                        font.pixelSize: win.sp(16)
                         textRole: "label"
                         valueRole: "sink"
                         model: [{label: qsTr("Automatic"), sink: ""}].concat(
                                    eq.devices.map(d => ({label: d.label + " (" + d.kind + ")", sink: d.sink}))
                                    .filter((d, i, all) => all.findIndex(o => o.sink === d.sink) === i))
-                        currentIndex: { model; return Math.max(0, indexOfValue(eq.output)) }
+                        // not indexOfValue(): it knows nothing yet while the page is being built
+                        currentIndex: Math.max(0, model.findIndex(d => d.sink === eq.output))
                         onActivated: eq.output = currentValue
                     }
                 }
@@ -1646,7 +2000,7 @@ ApplicationWindow {
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
                     color: win.m3.surfaceVariantInk
-                    font.pixelSize: 14
+                    font.pixelSize: win.sp(14)
                     text: qsTr("Each output remembers its own preset and tweaks, and Suzune switches to it when that output becomes active (headphones plugged in, Bluetooth connected…). Pick one here to assign it ahead of time.")
                 }
                 Repeater {
@@ -1659,41 +2013,44 @@ ApplicationWindow {
                         Row {
                             spacing: 4
                             ComboBox {
-                                width: 240
+                                width: win.sp(240)
+                                font.pixelSize: win.sp(16)
+                                Accessible.name: qsTr("Preset")
+                                Accessible.description: modelData.label
                                 model: eq.presets
                                 currentIndex: eq.presets.indexOf(modelData.preset)
                                 displayText: currentIndex < 0 ? modelData.preset : currentText
                                 onActivated: (i) => eq.setDevicePreset(modelData.group, eq.presets[i])
-                                popup.width: 340
+                                popup.width: win.sp(340)
                                 // Name plus what a built-in is for, as on the Presets page.
                                 delegate: ItemDelegate {
                                     required property string modelData
                                     required property int index
-                                    width: ListView.view ? ListView.view.width : 340
+                                    width: ListView.view ? ListView.view.width : win.sp(340)
                                     highlighted: ListView.isCurrentItem
+                                    Accessible.name: modelData
+                                    Accessible.description: eq.presetHint(modelData)
                                     contentItem: ColumnLayout {
                                         spacing: 0
-                                        Label { text: modelData; font.pixelSize: 14; Layout.fillWidth: true; elide: Text.ElideRight }
+                                        Label { text: modelData; font.pixelSize: win.sp(14); Layout.fillWidth: true; elide: Text.ElideRight }
                                         Label {
                                             text: eq.presetHint(modelData) || qsTr("Your preset")
                                             color: win.m3.surfaceVariantInk
-                                            font.pixelSize: 12
+                                            font.pixelSize: win.sp(12)
                                             Layout.fillWidth: true
                                             elide: Text.ElideRight
                                         }
                                     }
                                 }
                             }
-                            ToolButton { // old outputs only: drop what Suzune remembers about it
+                            IconButton { // old outputs only: drop what Suzune remembers about it
                                 visible: !modelData.connected
                                 anchors.verticalCenter: parent.verticalCenter
                                 icon.source: "data/icons/White_Trash.svg"
-                                icon.width: 16; icon.height: 16
+                                icon.width: win.sp(18); icon.height: win.sp(18)
                                 icon.color: win.m3.surfaceVariantInk
                                 onClicked: eq.forgetDevice(modelData.group)
-                                ToolTip.visible: hovered
-                                ToolTip.delay: 600
-                                ToolTip.text: qsTr("Forget this output")
+                                tip: qsTr("Forget this output")
                             }
                         }
                     }
@@ -1712,38 +2069,49 @@ ApplicationWindow {
                                                : qsTr("Roboto, the Material default.")
                     Segmented {
                         options: [qsTr("Roboto"), qsTr("System")]
+                        tips: [qsTr("The font that comes with Suzune"),
+                               qsTr("The font your desktop uses")]
                         current: shell.systemFont ? 1 : 0
                         onPicked: (i) => shell.systemFont = i === 1
                     }
                 }
                 SettingRow {
                     title: qsTr("Theme")
-                    subtitle: look.theme === "system" ? qsTr("Follows your desktop's light or dark setting.")
+                    subtitle: win.desktopColors ? qsTr("Uses your desktop's colour scheme: background, text and accent.")
+                                                      : look.theme === "system" ? qsTr("Follows your desktop's light or dark setting.")
                                                       : qsTr("Colours are built from the accent below.")
                     Segmented {
-                        readonly property var values: ["system", "light", "dark"]
-                        options: [qsTr("System"), qsTr("Light"), qsTr("Dark")]
+                        readonly property var values: ["desktop", "system", "light", "dark"]
+                        options: [qsTr("Desktop colours"), qsTr("System"), qsTr("Light"), qsTr("Dark")]
+                        tips: [qsTr("Uses your desktop's colour scheme: background, text and accent."),
+                               qsTr("Follows your desktop's light or dark setting."),
+                               qsTr("Always light"),
+                               qsTr("Always dark")]
                         current: values.indexOf(look.theme)
                         onPicked: (i) => look.theme = values[i]
                     }
                 }
                 ColumnLayout {
+                    visible: !win.desktopColors // it has its own
                     Layout.fillWidth: true
                     spacing: 10
-                    Label { text: qsTr("Accent colour"); font.pixelSize: 16 }
+                    Label { text: qsTr("Accent colour"); font.pixelSize: win.sp(16) }
                     Label {
                         Layout.fillWidth: true
                         wrapMode: Text.WordWrap
                         text: qsTr("The whole palette follows its hue; brightness is tuned for readable contrast.")
                         color: win.m3.surfaceVariantInk
-                        font.pixelSize: 12
+                        font.pixelSize: win.sp(12)
                     }
                     Flow {
                         Layout.fillWidth: true
                         spacing: 10
                         // "system" = the desktop accent; the rest are hues (stored as colours).
                         Repeater {
+                            id: swatches
                             model: ["system", 143, 175, 205, 230, 262, 295, 330, 355, 22, 45]
+                            readonly property var names: ({143: qsTr("Green"), 175: qsTr("Teal"), 205: qsTr("Light blue"), 230: qsTr("Blue"),
+                                262: qsTr("Violet"), 295: qsTr("Purple"), 330: qsTr("Pink"), 355: qsTr("Red"), 22: qsTr("Orange"), 45: qsTr("Yellow")})
                             delegate: AbstractButton {
                                 id: sw
                                 required property var modelData
@@ -1753,35 +2121,38 @@ ApplicationWindow {
                                     : look.accent !== "system" && Math.abs(Qt.color(look.accent).hslHue * 360 - modelData) < 1
                                 // Same 48 px row height as the Material "Custom…" button (36 px + insets),
                                 // so the circles and the button share a centre line in the Flow.
-                                implicitWidth: 36; implicitHeight: 48
+                                implicitWidth: win.sp(36); implicitHeight: win.sp(36) + 12
                                 topInset: 6; bottomInset: 6
                                 onClicked: look.accent = isSystem ? "system" : String(swatch)
                                 ToolTip.visible: hovered
                                 ToolTip.delay: 500
-                                ToolTip.text: isSystem ? qsTr("System accent") : String(swatch)
+                                ToolTip.text: isSystem ? qsTr("System accent") : swatches.names[modelData]
+                                Accessible.role: Accessible.RadioButton
+                                Accessible.name: ToolTip.text
+                                Accessible.checkable: true
+                                Accessible.checked: picked
                                 contentItem: Item {}
                                 background: Rectangle {
                                     radius: width / 2
                                     color: sw.swatch
                                     border.color: sw.picked ? win.m3.surfaceInk : (sw.isSystem ? win.m3.outline : "transparent")
                                     border.width: sw.picked ? 3 : 1
+                                    FocusRing { control: sw; anchors.margins: -4 }
                                     Label { // marks the desktop-accent swatch
                                         anchors.centerIn: parent
                                         visible: sw.isSystem
                                         text: "A"
-                                        font.pixelSize: 14
+                                        font.pixelSize: win.sp(14)
                                         font.weight: Font.Bold
                                         color: sw.swatch.hslLightness > 0.6 ? "#000000" : "#FFFFFF"
                                     }
                                 }
                             }
                         }
-                        Button {
+                        ActionButton {
+                            kind: "outline"
                             text: qsTr("Custom…")
-                            // M3 tonal button: filled, so it reads as a button next to the swatches.
-                            Material.background: win.m3.secondaryContainer
-                            Material.foreground: win.m3.secondaryContainerInk
-                            Material.elevation: 0
+                            tip: qsTr("Pick any accent colour")
                             onClicked: { accentDialog.selectedColor = win.seed; accentDialog.open() }
                         }
                     }
@@ -1799,12 +2170,35 @@ ApplicationWindow {
                 SettingRow {
                     visible: shell.visualizer
                     title: qsTr("Visualizer style")
-                    subtitle: qsTr("Bars, a smooth line, or bars mirrored around the centre.")
-                    Segmented {
-                        readonly property var values: ["bars", "line", "mirror"]
-                        options: [qsTr("Bars"), qsTr("Line"), qsTr("Mirror")]
-                        current: Math.max(0, values.indexOf(look.visualizerStyle))
-                        onPicked: (i) => look.visualizerStyle = values[i]
+                    subtitle: qsTr("How the music is drawn at the top of the window.")
+                    ComboBox {
+                        width: win.sp(280)
+                        font.pixelSize: win.sp(16)
+                        textRole: "label"
+                        valueRole: "style"
+                        model: [{label: qsTr("Bars"), style: "bars"}, {label: qsTr("Bars with peaks"), style: "peaks"},
+                                {label: qsTr("Mirror"), style: "mirror"}, {label: qsTr("Dots"), style: "dots"},
+                                {label: qsTr("Line"), style: "line"}, {label: qsTr("Wave"), style: "wave"}]
+                        currentIndex: Math.max(0, model.findIndex(d => d.style === look.visualizerStyle))
+                        onActivated: look.visualizerStyle = currentValue
+                        leftPadding: win.sp(20) + 12 // the icon; the text adds its own 16
+                        IconImage {
+                            x: 16
+                            anchors.verticalCenter: parent.verticalCenter
+                            source: "data/icons/viz_" + look.visualizerStyle + ".svg"
+                            sourceSize: Qt.size(win.sp(20), win.sp(20))
+                            color: win.m3.primary
+                        }
+                        delegate: ItemDelegate {
+                            required property var modelData
+                            width: ListView.view ? ListView.view.width : win.sp(240)
+                            highlighted: ListView.isCurrentItem
+                            text: modelData.label
+                            font.pixelSize: win.sp(14)
+                            icon.source: "data/icons/viz_" + modelData.style + ".svg"
+                            icon.width: win.sp(20); icon.height: win.sp(20)
+                            icon.color: highlighted ? win.m3.primary : win.m3.surfaceVariantInk
+                        }
                     }
                 }
             }
@@ -1843,34 +2237,31 @@ ApplicationWindow {
                     Layout.alignment: Qt.AlignHCenter
                     Layout.topMargin: 8
                     source: "data/suzune.svg"
-                    sourceSize: Qt.size(96, 96)
+                    sourceSize: Qt.size(win.sp(96), win.sp(96))
                 }
                 Label {
                     Layout.alignment: Qt.AlignHCenter
                     Layout.topMargin: 6
                     text: "Suzune Simpletune"
-                    font.pixelSize: 28
+                    font.pixelSize: win.sp(28)
                 }
-                Label {
+                Tagline { // same line as the header, in step with it
                     Layout.alignment: Qt.AlignHCenter
-                    text: tagline.text // same rotating line as the header
-                    color: win.m3.primary
-                    font.pixelSize: 14
-                    opacity: tagline.opacity
+                    font.pixelSize: win.sp(15)
                 }
                 Rectangle { // version chip
                     Layout.alignment: Qt.AlignHCenter
                     Layout.topMargin: 6
                     implicitWidth: verLabel.implicitWidth + 24
-                    implicitHeight: 28
-                    radius: 14
+                    implicitHeight: win.sp(28)
+                    radius: height / 2
                     color: win.m3.secondaryContainer
                     Label {
                         id: verLabel
                         anchors.centerIn: parent
                         text: qsTr("Version %1").arg(Qt.application.version)
                         color: win.m3.secondaryContainerInk
-                        font.pixelSize: 13
+                        font.pixelSize: win.sp(13)
                         font.weight: Font.Medium
                     }
                 }
@@ -1883,14 +2274,14 @@ ApplicationWindow {
                     wrapMode: Text.WordWrap
                     text: qsTr("A simple output equalizer for Linux: AutoEQ presets, a graphic EQ and tone controls, remembered per output device.")
                     color: win.m3.surfaceVariantInk
-                    font.pixelSize: 14
+                    font.pixelSize: win.sp(14)
                 }
                 Label {
                     Layout.alignment: Qt.AlignHCenter
                     Layout.topMargin: 4
                     text: qsTr("Developed by <b>%1</b>").arg("Anifyuli")
                     textFormat: Text.StyledText
-                    font.pixelSize: 14
+                    font.pixelSize: win.sp(14)
                 }
                 Label { // just the two that matter; the full list is "Copy" under System
                     readonly property var v: {
@@ -1903,34 +2294,25 @@ ApplicationWindow {
                     text: v.PipeWire ? qsTr("Built with Qt %1 and PipeWire %2").arg(v.Qt).arg(v.PipeWire)
                                      : qsTr("Built with Qt %1").arg(v.Qt)
                     color: win.m3.surfaceVariantInk
-                    font.pixelSize: 12
+                    font.pixelSize: win.sp(12)
                 }
                 RowLayout {
                     Layout.alignment: Qt.AlignHCenter
                     Layout.bottomMargin: 8
                     spacing: 8
-                    Button {
+                    ActionButton {
+                        kind: "outline"
                         text: qsTr("What's new")
+                        tip: qsTr("See what changed in each version")
                         icon.source: "data/icons/info.svg"
-                        icon.width: 18; icon.height: 18
-                        icon.color: win.m3.secondaryContainerInk
-                        Material.background: win.m3.secondaryContainer
-                        Material.foreground: win.m3.secondaryContainerInk
-                        Material.elevation: 0
                         onClicked: changelogDialog.open()
                     }
-                    Button {
+                    ActionButton {
+                        kind: "outline"
                         text: qsTr("GitHub")
                         icon.source: "data/icons/github.svg"
-                        icon.width: 18; icon.height: 18
-                        icon.color: win.m3.secondaryContainerInk
-                        Material.background: win.m3.secondaryContainer
-                        Material.foreground: win.m3.secondaryContainerInk
-                        Material.elevation: 0
                         onClicked: Qt.openUrlExternally("https://github.com/Anifyuli/suzune")
-                        ToolTip.visible: hovered
-                        ToolTip.delay: 600
-                        ToolTip.text: "github.com/Anifyuli/suzune"
+                        tip: "github.com/Anifyuli/suzune"
                     }
                 }
             }
@@ -1947,11 +2329,10 @@ ApplicationWindow {
                 SettingRow {
                     title: qsTr("Technical details")
                     subtitle: qsTr("Versions of Qt, PipeWire, the compiler and your system, to paste into a bug report.")
-                    Button {
+                    ActionButton {
+                        kind: "outline"
                         text: qsTr("Copy")
-                        Material.background: win.m3.secondaryContainer
-                        Material.foreground: win.m3.secondaryContainerInk
-                        Material.elevation: 0
+                        tip: qsTr("Copy the versions to the clipboard")
                         onClicked: {
                             shell.copyText(["Suzune Simpletune " + Qt.application.version, "Audio server: " + eq.backend]
                                            .concat(shell.techStack.map(i => i.name + ": " + i.version)).join("\n"))
@@ -1986,13 +2367,63 @@ ApplicationWindow {
         // size, so a plain width left the field wider than the dialog around it.
         TextField {
             id: nameField
-            implicitWidth: 320
+            implicitWidth: win.sp(320)
+            font.pixelSize: win.sp(16)
             placeholderText: qsTr("Preset name")
+            Accessible.name: placeholderText
             onAccepted: if (text.trim() !== "") saveDialog.accept()
         }
         onOpened: nameField.forceActiveFocus()
-        Component.onCompleted: standardButton(Dialog.Save).enabled = Qt.binding(() => nameField.text.trim() !== "")
+        Component.onCompleted: {
+            standardButton(Dialog.Save).enabled = Qt.binding(() => nameField.text.trim() !== "")
+            win.setTip(standardButton(Dialog.Save), qsTr("Save the current sound as a new preset"))
+            win.setTip(standardButton(Dialog.Cancel), qsTr("Close without changing anything"))
+        }
         onAccepted: if (!eq.savePreset(nameField.text)) win.toast(qsTr("Invalid name, or it belongs to a built-in preset"))
+    }
+
+    Dialog {
+        id: renameDialog
+        property string target
+        readonly property string name: renameField.text.trim()
+        readonly property bool taken: name !== target && eq.presets.includes(name)
+        readonly property bool usable: name !== "" && !taken && !name.includes("/") && !name.startsWith(".")
+        function ask(preset) { target = preset; renameField.text = preset; open() }
+        title: qsTr("Rename preset")
+        anchors.centerIn: parent
+        modal: true
+        onOpened: { renameField.forceActiveFocus(); renameField.selectAll() }
+        onAccepted: if (name !== target && !eq.renamePreset(target, name)) win.toast(qsTr("Could not rename the preset"))
+        ColumnLayout {
+            spacing: 8
+            TextField {
+                id: renameField
+                implicitWidth: win.sp(320)
+                font.pixelSize: win.sp(16)
+                placeholderText: qsTr("Preset name")
+                Accessible.name: placeholderText
+                onAccepted: if (renameDialog.usable) renameDialog.accept()
+            }
+            Label { // always there, so the dialog doesn't jump while typing
+                text: renameDialog.taken ? qsTr("Another preset has this name.")
+                    : renameDialog.name !== "" && !renameDialog.usable ? qsTr("A name can't contain \"/\" or start with a dot.") : " "
+                color: win.m3.error
+                font.pixelSize: win.sp(12)
+            }
+        }
+        footer: DialogButtonBox {
+            TextButton {
+                text: qsTr("Cancel")
+                tip: qsTr("Close without changing anything")
+                DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
+            }
+            TextButton {
+                text: qsTr("Rename")
+                tip: qsTr("Give this preset the new name")
+                enabled: renameDialog.usable
+                DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole
+            }
+        }
     }
 
     // Which AutoEQ download Suzune reads: autoeq.app offers a dozen formats and only
@@ -2005,7 +2436,7 @@ ApplicationWindow {
         ColumnLayout {
             spacing: 12
             Label {
-                Layout.preferredWidth: 420
+                Layout.preferredWidth: win.sp(420)
                 wrapMode: Text.WordWrap
                 textFormat: Text.StyledText
                 text: qsTr("1. Open <b>autoeq.app</b> and pick your headphones.<br>"
@@ -2013,37 +2444,37 @@ ApplicationWindow {
                          + "3. Download the file, then choose it here.")
             }
             Label {
-                Layout.preferredWidth: 420
+                Layout.preferredWidth: win.sp(420)
                 wrapMode: Text.WordWrap
                 color: win.m3.surfaceVariantInk
-                font.pixelSize: 13
-                text: qsTr("The file is named like \"… ParametricEQ.txt\" and has lines such as \"Filter 1: ON PK Fc 105 Hz Gain 5.5 dB Q 0.70\". GraphicEq, EasyEffects and the other formats can't be read.")
+                font.pixelSize: win.sp(13)
+                text: qsTr("The file is named like \"… ParametricEQ.txt\" and has lines such as \"Filter 1: ON PK Fc 105 Hz Gain 5.5 dB Q 0.70\". GraphicEQ files and impulse responses (.irs, .wav) work too: Suzune turns their curve into filters. EasyEffects presets (.json) can't be read.")
             }
             Label {
-                Layout.preferredWidth: 420
+                Layout.preferredWidth: win.sp(420)
                 wrapMode: Text.WordWrap
                 textFormat: Text.StyledText
                 color: win.m3.surfaceVariantInk
-                font.pixelSize: 13
+                font.pixelSize: win.sp(13)
                 text: qsTr("Other sources in the same format: the parametric EQ export of <b>squig.link</b> graph sites, and the <b>… ParametricEQ.txt</b> files in the AutoEQ repository on GitHub.")
             }
             CheckBox { id: seenBox; text: qsTr("Don't show this again") }
         }
         footer: DialogButtonBox {
-            Button {
+            TextButton {
                 text: qsTr("Open autoeq.app")
-                flat: true
+                tip: qsTr("Open autoeq.app in your browser")
                 DialogButtonBox.buttonRole: DialogButtonBox.HelpRole
                 onClicked: Qt.openUrlExternally("https://autoeq.app")
             }
-            Button {
+            TextButton {
                 text: qsTr("Cancel")
-                flat: true
+                tip: qsTr("Close without changing anything")
                 DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
             }
-            Button {
+            TextButton {
                 text: qsTr("Choose file…")
-                flat: true
+                tip: qsTr("Pick a file on your computer")
                 DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole
             }
         }
@@ -2056,7 +2487,7 @@ ApplicationWindow {
         title: qsTr("Find your headphones")
         anchors.centerIn: parent
         modal: true
-        width: Math.min(520, win.width - 48)
+        width: Math.min(win.sp(520), win.width - 48)
         height: Math.min(560, win.height - 48)
         onOpened: { searchField.forceActiveFocus(); searchField.selectAll() }
         Connections {
@@ -2074,6 +2505,8 @@ ApplicationWindow {
                 id: searchField
                 Layout.fillWidth: true
                 placeholderText: qsTr("Headphone or earphone model, e.g. HD 650")
+                font.pixelSize: win.sp(16)
+                Accessible.name: placeholderText
                 onTextChanged: searchDelay.restart()
                 Timer { id: searchDelay; interval: 250; onTriggered: autoeq.search(searchField.text) }
             }
@@ -2082,7 +2515,7 @@ ApplicationWindow {
                 wrapMode: Text.WordWrap
                 visible: text !== ""
                 color: autoeq.error ? win.m3.error : win.m3.surfaceVariantInk
-                font.pixelSize: 12
+                font.pixelSize: win.sp(12)
                 text: autoeq.error ? autoeq.error
                      : autoeq.busy ? qsTr("Loading…")
                      : searchField.text.trim() === "" ? qsTr("From the AutoEQ repository on GitHub, with its default target. autoeq.app has more targets: download from there and choose the file instead.")
@@ -2095,31 +2528,35 @@ ApplicationWindow {
                 Layout.fillHeight: true
                 clip: true
                 model: autoeq.results
+                ScrollBar.vertical: ThinBar {}
                 boundsBehavior: Flickable.StopAtBounds
                 delegate: ItemDelegate {
                     required property var modelData
                     width: ListView.view.width
                     enabled: !autoeq.busy
+                    focusPolicy: Qt.StrongFocus
                     onClicked: autoeq.importEntry(modelData.index)
+                    Accessible.name: modelData.name
+                    Accessible.description: qsTr("by %1").arg(modelData.source)
                     contentItem: ColumnLayout {
                         spacing: 0
-                        Label { text: modelData.name; font.pixelSize: 14; Layout.fillWidth: true; elide: Text.ElideRight }
-                        Label { text: qsTr("by %1").arg(modelData.source); color: win.m3.surfaceVariantInk; font.pixelSize: 12; Layout.fillWidth: true; elide: Text.ElideRight }
+                        Label { text: modelData.name; font.pixelSize: win.sp(14); Layout.fillWidth: true; elide: Text.ElideRight }
+                        Label { text: qsTr("by %1").arg(modelData.source); color: win.m3.surfaceVariantInk; font.pixelSize: win.sp(12); Layout.fillWidth: true; elide: Text.ElideRight }
                     }
                 }
                 BusyIndicator { anchors.centerIn: parent; running: autoeq.busy; visible: running }
             }
         }
         footer: DialogButtonBox {
-            Button {
+            TextButton {
                 text: qsTr("Choose file…")
-                flat: true
+                tip: qsTr("Pick a file on your computer")
                 DialogButtonBox.buttonRole: DialogButtonBox.HelpRole
                 onClicked: { autoeqDialog.close(); hints.importHelpSeen ? importDialog.open() : importHelp.open() }
             }
-            Button {
+            TextButton {
                 text: qsTr("Cancel")
-                flat: true
+                tip: qsTr("Close without changing anything")
                 DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
             }
         }
@@ -2130,14 +2567,20 @@ ApplicationWindow {
         title: qsTr("What's new")
         anchors.centerIn: parent
         modal: true
-        width: Math.min(560, win.width - 48)
+        width: Math.min(win.sp(560), win.width - 48)
         height: Math.min(560, win.height - 48)
         standardButtons: Dialog.Close
-        ScrollView {
+        Component.onCompleted: win.setTip(standardButton(Dialog.Close), qsTr("Close this window"))
+        Flickable {
             anchors.fill: parent
+            anchors.rightMargin: -12 // the bar sits in the dialog's own margin
             clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            contentHeight: notes.implicitHeight
+            ScrollBar.vertical: ThinBar {}
             Label {
-                width: changelogDialog.availableWidth - 12
+                id: notes
+                width: changelogDialog.availableWidth
                 // The first heading repeats the dialog title: drop it.
                 text: shell.changelog().replace(/^# .*\n+/, "")
                 textFormat: Text.MarkdownText
@@ -2162,52 +2605,49 @@ ApplicationWindow {
                 spacing: 12
                 IconImage {
                     source: "data/icons/tune.svg"
-                    sourceSize: Qt.size(22, 22)
+                    sourceSize: Qt.size(win.sp(22), win.sp(22))
                     color: win.m3.surfaceVariantInk
                 }
                 Label {
-                    Layout.preferredWidth: 360
+                    Layout.preferredWidth: win.sp(360)
                     text: deleteDialog.target
-                    font.pixelSize: 18
+                    font.pixelSize: win.sp(18)
                     font.weight: Font.Medium
                     elide: Text.ElideRight
                 }
             }
             Label {
-                Layout.preferredWidth: 400
+                Layout.preferredWidth: win.sp(400)
                 wrapMode: Text.WordWrap
                 color: win.m3.surfaceVariantInk
                 text: qsTr("It's removed from your presets for good. This can't be undone, but you can import or save it again.")
             }
             Label {
                 visible: deleteDialog.target === eq.preset
-                Layout.preferredWidth: 400
+                Layout.preferredWidth: win.sp(400)
                 wrapMode: Text.WordWrap
                 color: win.m3.surfaceVariantInk
                 text: qsTr("It's the preset in use: the sound stays as it is until you pick another one.")
             }
             Label {
                 visible: deleteDialog.outputs.length > 0
-                Layout.preferredWidth: 400
+                Layout.preferredWidth: win.sp(400)
                 wrapMode: Text.WordWrap
                 color: win.m3.surfaceVariantInk
                 text: qsTr("Used by: %1").arg(deleteDialog.outputs.join(", "))
             }
         }
         footer: DialogButtonBox {
-            Button {
+            TextButton {
                 text: qsTr("Cancel")
-                flat: true
+                tip: qsTr("Close without changing anything")
                 DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
             }
-            Button {
+            ActionButton {
+                kind: "danger"
                 text: qsTr("Delete")
+                tip: qsTr("Delete this preset for good")
                 icon.source: "data/icons/White_Trash.svg"
-                icon.width: 16; icon.height: 16
-                icon.color: win.m3.errorInk
-                Material.background: win.m3.error
-                Material.foreground: win.m3.errorInk
-                Material.elevation: 0
                 DialogButtonBox.buttonRole: DialogButtonBox.DestructiveRole
                 onClicked: { eq.deletePreset(deleteDialog.target); deleteDialog.close() }
             }
@@ -2216,10 +2656,10 @@ ApplicationWindow {
 
     FileDialog {
         id: importDialog
-        title: qsTr("Import an AutoEQ ParametricEQ.txt")
-        nameFilters: [qsTr("AutoEQ ParametricEQ (*.txt)"), qsTr("All files (*)")]
+        title: qsTr("Import an EQ file")
+        nameFilters: [qsTr("EQ files (*.txt *.irs *.wav)"), qsTr("All files (*)")]
         onAccepted: win.toast(eq.importFile(selectedFile) ? qsTr("Imported as \"%1\"").arg(eq.preset)
-                                                          : qsTr("Not a ParametricEQ file: on autoeq.app, choose \"EqualizerAPO ParametricEq\""))
+                                                          : qsTr("No EQ curve found in this file. Room and reverb impulse responses can't be turned into an EQ."))
     }
 
     FileDialog {
@@ -2238,7 +2678,7 @@ ApplicationWindow {
         y: win.height - height - 24
         padding: 16
         background: Rectangle { radius: 4; color: win.m3.inverseSurface }
-        Label { id: snackLabel; color: win.m3.inverseSurfaceInk; font.pixelSize: 14 }
+        Label { id: snackLabel; color: win.m3.inverseSurfaceInk; font.pixelSize: win.sp(14) }
         Timer { id: snackTimer; interval: 3000; onTriggered: snack.close() }
     }
 }

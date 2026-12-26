@@ -7,7 +7,7 @@ function __suzune_sinks
     suzune devices 2>/dev/null | string match -r '\S+$'
 end
 
-set -l cmds --headless status on off config devices presets load next prev undo redo save delete import export preamp band tone output quit help
+set -l cmds --headless status on off config devices presets load next prev undo redo save delete rename import export preamp band tone output quit help
 complete -c suzune -f
 complete -c suzune -n "not __fish_seen_subcommand_from $cmds" -l headless -d 'Run the equalizer without a window'
 complete -c suzune -n "not __fish_seen_subcommand_from $cmds" -a status -d 'Show output device, preset and filters'
@@ -16,10 +16,10 @@ complete -c suzune -n "not __fish_seen_subcommand_from $cmds" -a off -d 'Disable
 complete -c suzune -n "not __fish_seen_subcommand_from $cmds" -a config -d 'List, show or change settings'
 complete -c suzune -n "__fish_seen_subcommand_from config; and test (count (commandline -opc)) -eq 2" -a "softclip autostart tray visualizer visualizer-style mode font theme accent"
 complete -c suzune -n "__fish_seen_subcommand_from config; and __fish_seen_subcommand_from softclip autostart tray visualizer; and test (count (commandline -opc)) -eq 3" -a "on off"
-complete -c suzune -n "__fish_seen_subcommand_from config; and __fish_seen_subcommand_from visualizer-style; and test (count (commandline -opc)) -eq 3" -a "bars line mirror"
+complete -c suzune -n "__fish_seen_subcommand_from config; and __fish_seen_subcommand_from visualizer-style; and test (count (commandline -opc)) -eq 3" -a "bars peaks mirror dots line wave"
 complete -c suzune -n "__fish_seen_subcommand_from config; and __fish_seen_subcommand_from mode; and test (count (commandline -opc)) -eq 3" -a "simple advanced"
 complete -c suzune -n "__fish_seen_subcommand_from config; and __fish_seen_subcommand_from font; and test (count (commandline -opc)) -eq 3" -a "roboto system"
-complete -c suzune -n "__fish_seen_subcommand_from config; and __fish_seen_subcommand_from theme; and test (count (commandline -opc)) -eq 3" -a "dark light system"
+complete -c suzune -n "__fish_seen_subcommand_from config; and __fish_seen_subcommand_from theme; and test (count (commandline -opc)) -eq 3" -a "dark light system desktop"
 complete -c suzune -n "not __fish_seen_subcommand_from $cmds" -a devices -d 'List detected outputs'
 complete -c suzune -n "not __fish_seen_subcommand_from $cmds" -a presets -d 'List presets'
 complete -c suzune -n "not __fish_seen_subcommand_from $cmds" -a load -d 'Load a preset'
@@ -29,7 +29,8 @@ complete -c suzune -n "not __fish_seen_subcommand_from $cmds" -a undo -d 'Undo t
 complete -c suzune -n "not __fish_seen_subcommand_from $cmds" -a redo -d 'Redo the last undone change'
 complete -c suzune -n "not __fish_seen_subcommand_from $cmds" -a save -d 'Save the current filters as a preset'
 complete -c suzune -n "not __fish_seen_subcommand_from $cmds" -a delete -d 'Delete a user preset'
-complete -c suzune -n "not __fish_seen_subcommand_from $cmds" -a import -d 'Import an AutoEQ ParametricEQ.txt'
+complete -c suzune -n "not __fish_seen_subcommand_from $cmds" -a rename -d 'Rename a user preset'
+complete -c suzune -n "not __fish_seen_subcommand_from $cmds" -a import -d 'Import an EQ file (.txt, .irs, .wav)'
 complete -c suzune -n "not __fish_seen_subcommand_from $cmds" -a export -d 'Export the current filters'
 complete -c suzune -n "not __fish_seen_subcommand_from $cmds" -a preamp -d 'Set the preamp (dB)'
 complete -c suzune -n "not __fish_seen_subcommand_from $cmds" -a band -d 'Add, change or remove a band'
@@ -38,7 +39,7 @@ complete -c suzune -n "not __fish_seen_subcommand_from $cmds" -a output -d 'Show
 complete -c suzune -n "not __fish_seen_subcommand_from $cmds" -a quit -d 'Stop a running instance'
 complete -c suzune -n "not __fish_seen_subcommand_from $cmds" -a help -d 'Show help'
 
-complete -c suzune -n "__fish_seen_subcommand_from load delete save; and test (count (commandline -opc)) -eq 2" -a "(__suzune_presets)"
+complete -c suzune -n "__fish_seen_subcommand_from load delete rename save; and test (count (commandline -opc)) -eq 2" -a "(__suzune_presets)"
 complete -c suzune -n "__fish_seen_subcommand_from import export; and test (count (commandline -opc)) -eq 2" -F
 complete -c suzune -n "__fish_seen_subcommand_from output; and test (count (commandline -opc)) -eq 2" -a "(__suzune_sinks)"
 complete -c suzune -n "__fish_seen_subcommand_from tone; and test (count (commandline -opc)) -eq 2" -a "bass_gain bass_freq bass_q treble_gain treble_freq treble_q tilt auto_preamp"

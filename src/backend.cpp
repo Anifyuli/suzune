@@ -1,16 +1,15 @@
 #include "backend.h"
+#include "pulse.h"
+#include "pwcontrol.h"
 #include "softclip.h"
 #include <QCoreApplication>
 #include <QFileInfo>
 #include <QDir>
 #include <QFile>
-#include <QJsonArray>
-#include <QJsonDocument>
-#include <QJsonObject>
+#include <QLibrary>
 #include <QMap>
 #include <QProcess>
 #include <QStandardPaths>
-#include <QThread>
 #include <pulse/error.h>
 #include <pulse/simple.h>
 #include <sys/prctl.h>
@@ -18,42 +17,41 @@
 #include <atomic>
 #include <csignal>
 #include <cmath>
+#include <map>
 #include <mutex>
+#include <set>
 #include <thread>
 #include <vector>
 
-QString run(const QString &program, const QStringList &args)
+// The default stays on the real output, so nothing "switches" at login; Streams moves
+// the apps into the EQ. Only an output picked in Settings needs to become the default.
+static void ensureDefault(const QString &target)
 {
-    QProcess p;
-    p.start(program, args);
-    p.waitForFinished(3000);
-    return QString::fromUtf8(p.readAllStandardOutput()).trimmed();
-}
-
-static bool sinkExists()
-{
-    return run("pactl", {"list", "short", "sinks"}).contains(QString("\t") + kSink + "\t");
+    if (Pulse::get().defaultSink() != target) Pulse::get().setDefaultSink(target);
 }
 
 static QString num(double v) { return QString::number(v, 'f', 4); } // locale-independent
 
-// The soft-clip LADSPA plugin: next to the binary in a build dir, else installed.
-static QString softClipPlugin()
+// Our own plugins: next to the binary in a build dir, else installed.
+static QString pluginPath(const QString &file)
 {
     const QString dir = QCoreApplication::applicationDirPath();
-    for (const QString &p : {dir + "/suzune-softclip.so", dir + "/" SUZUNE_PLUGIN_RELDIR "/suzune-softclip.so"})
+    for (const QString &p : {dir + "/" + file, dir + "/" SUZUNE_PLUGIN_RELDIR "/" + file})
         if (QFileInfo::exists(p)) return QFileInfo(p).canonicalFilePath();
     return {};
 }
 
 // ---------------------------------------------------------------- PipeWire
-// Runs a separate `pipewire -c conf` client hosting libpipewire-module-filter-chain.
+// Runs a separate `pipewire -c conf` client hosting libpipewire-module-filter-chain, and
+// controls it over our own PipeWire connection.
 class PipeWireBackend : public Backend {
     QProcess proc;
     QString target;
     QStringList shape; // band types; a change here needs a graph rebuild
-    int nodeId = -1;
-    const QString clipPlugin = softClipPlugin(); // empty: plugin missing, no soft clip
+    std::unique_ptr<PwControl> pw;
+    std::map<std::string, float> sent; // control values the running graph has
+    QStringList excluded;
+    const QString clipPlugin = pluginPath("suzune-softclip.so"); // empty: plugin missing, no soft clip
 
     static QStringList shapeOf(const Preset &p)
     {
@@ -123,35 +121,66 @@ context.modules = [
                 links = [ %2 ]
             }
             capture.props  = { node.name = "%3" media.class = Audio/Sink }
-            playback.props = { node.name = "%3.out" node.passive = true target.object = "%4" }
+            playback.props = { node.name = "%3.out" node.passive = true target.object = "%4" state.restore-target = false }
         }
     }
 ]
 )").arg(nodes.join("\n"), links.join("\n"), kSink, target);
     }
 
-    int findNode() const
+    std::map<std::string, float> controls(const Preset &p) const
     {
-        const auto all = QJsonDocument::fromJson(run("pw-dump", {}).toUtf8()).array();
-        for (const auto &v : all) {
-            const auto o = v.toObject();
-            if (o["info"].toObject()["props"].toObject()["node.name"].toString() == kSink)
-                return o["id"].toInt();
+        std::map<std::string, float> c{{"pre:Gain", float(p.preamp)}};
+        for (int i = 0; i < p.bands.size(); ++i) {
+            const std::string b = "b" + std::to_string(i);
+            c[b + ":Freq"] = float(p.bands[i].freq);
+            c[b + ":Q"] = float(p.bands[i].q);
+            c[b + ":Gain"] = float(p.bands[i].gain);
         }
-        return -1;
+        if (!clipPlugin.isEmpty()) c["clip:Enable"] = p.softClip;
+        return c;
+    }
+
+    void route()
+    {
+        std::set<std::string> x;
+        for (const QString &app : excluded) x.insert(app.toStdString());
+        pw->route(kSink, target.toStdString(), x);
     }
 
 public:
+    explicit PipeWireBackend(PwControl *control) : pw(control) {}
     ~PipeWireBackend() override { stop(); }
     QString name() const override { return "PipeWire"; }
+
+    // Null without libpipewire or a `pipewire` program to run.
+    static PwControl *connectPw()
+    {
+        if (QStandardPaths::findExecutable("pipewire").isEmpty()) return nullptr;
+        static const auto make = reinterpret_cast<MakePwControl>(QLibrary::resolve(pluginPath("suzune-pipewire.so"), "makePwControl"));
+        return make ? make() : nullptr;
+    }
 
     bool start(const Preset &raw, const QString &tgt) override
     {
         const Preset p = padded(raw);
+        // Another output with the graph running: play it there, no teardown. The filters
+        // change first, so the new output never gets the old one's sound.
+        if (proc.state() == QProcess::Running && shapeOf(p) == shape && pw->connected()) {
+            update(raw);
+            if (pw->moveNode(std::string(kSink) + ".out", tgt.toStdString())) {
+                target = tgt;
+                ensureDefault(target);
+                route();
+                return true;
+            }
+        }
         stop();
+        if (!pw || !pw->connected()) pw.reset(connectPw()); // the sound server restarted
+        if (!pw) return false;
         target = tgt;
+        ensureDefault(target);
         shape = shapeOf(p);
-        nodeId = -1;
 
         const QString dir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
         QDir().mkpath(dir);
@@ -160,14 +189,14 @@ public:
         if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate)) return false;
         f.write(conf(p).toUtf8());
         f.close();
+        sent = controls(p);
 
         // Child dies with us, so a crash never leaves a dangling sink.
         proc.setChildProcessModifier([] { prctl(PR_SET_PDEATHSIG, SIGTERM); });
         proc.start("pipewire", {"-c", path});
         if (!proc.waitForStarted()) return false;
-        for (int i = 0; i < 40 && !sinkExists(); ++i) QThread::msleep(50);
-        if (!sinkExists()) { stop(); return false; }
-        run("pactl", {"set-default-sink", kSink});
+        if (!pw->waitForNode(kSink, 2000)) { stop(); return false; }
+        route();
         return true;
     }
 
@@ -175,28 +204,29 @@ public:
     {
         if (proc.state() != QProcess::Running) return;
         const Preset p = padded(raw);
-        if (shapeOf(p) != shape) { start(raw, target); return; }
-        if (nodeId < 0) nodeId = findNode();
-        if (nodeId < 0) return;
-        QStringList params{QString(R"("pre:Gain" %1)").arg(num(p.preamp))};
-        for (int i = 0; i < p.bands.size(); ++i) {
-            const Band &b = p.bands[i];
-            params << QString(R"("b%1:Freq" %2 "b%1:Q" %3 "b%1:Gain" %4)")
-                          .arg(i).arg(num(b.freq), num(b.q), num(b.gain));
-        }
-        if (!clipPlugin.isEmpty()) params << QString(R"("clip:Enable" %1)").arg(p.softClip ? 1 : 0);
-        QProcess cli;
-        cli.setProgram("pw-cli");
-        cli.setArguments({"set-param", QString::number(nodeId), "Props",
-                          "{ params = [ " + params.join(' ') + " ] }"});
-        cli.setStandardOutputFile(QProcess::nullDevice());
-        cli.startDetached();
+        if (shapeOf(p) != shape) { stop(); start(raw, target); return; }
+        std::vector<std::pair<std::string, float>> changed;
+        for (const auto &[key, value] : controls(p))
+            if (float &old = sent[key]; old != value) changed.emplace_back(key, old = value);
+        pw->setParams(kSink, changed);
+    }
+
+    // The filter process outlives a PipeWire restart, but its sink doesn't.
+    bool running() override
+    {
+        return proc.state() == QProcess::Running && pw && pw->connected() && pw->waitForNode(kSink, 0);
+    }
+
+    void setExcluded(const QStringList &apps) override
+    {
+        excluded = apps;
+        if (proc.state() == QProcess::Running) route();
     }
 
     void stop() override
     {
         if (proc.state() == QProcess::NotRunning) return;
-        run("pactl", {"set-default-sink", target});
+        if (pw) pw->route({}, {}, {});
         proc.terminate();
         if (!proc.waitForFinished(1000)) proc.kill();
     }
@@ -205,8 +235,9 @@ public:
 // -------------------------------------------------------------- PulseAudio
 // null-sink + our own biquad DSP: monitor -> filters -> real output.
 class PulseBackend : public Backend {
+    static constexpr const char *kOutput = "EQ output"; // our playback stream
     std::thread worker;
-    std::atomic<bool> running{false};
+    std::atomic<bool> streaming{false};
     std::mutex m;
     Preset pending;
     bool dirty = false;
@@ -223,7 +254,7 @@ class PulseBackend : public Backend {
         pa_simple *in = pa_simple_new(nullptr, "Suzune Simpletune", PA_STREAM_RECORD, mon.c_str(),
                                       "EQ input", &ss, nullptr, &rec, &err);
         pa_simple *o = pa_simple_new(nullptr, "Suzune Simpletune", PA_STREAM_PLAYBACK, out.c_str(),
-                                     "EQ output", &ss, nullptr, &play, &err);
+                                     kOutput, &ss, nullptr, &play, &err);
         if (!in || !o) qWarning("PulseAudio stream failed: %s", pa_strerror(err));
 
         std::vector<Coefs> c;
@@ -231,7 +262,7 @@ class PulseBackend : public Backend {
         double gain = 1;
         bool clip = false;
         float buf[frames * 2];
-        while (in && o && running) {
+        while (in && o && streaming) {
             if (pa_simple_read(in, buf, bytes, &err) < 0) break;
             if (std::unique_lock l(m, std::try_to_lock); l && dirty) {
                 c.clear();
@@ -257,13 +288,12 @@ class PulseBackend : public Backend {
         }
         if (in) pa_simple_free(in);
         if (o) pa_simple_free(o);
+        streaming = false;
     }
 
     static void unloadOurModules()
     {
-        for (const QString &line : run("pactl", {"list", "short", "modules"}).split('\n'))
-            if (line.contains(QString("sink_name=") + kSink))
-                run("pactl", {"unload-module", line.section('\t', 0, 0)});
+        Pulse::get().unloadModules(QString("sink_name=") + kSink);
     }
 
 public:
@@ -272,16 +302,26 @@ public:
 
     bool start(const Preset &p, const QString &tgt) override
     {
+        // Another output while running: move our stream there, no teardown.
+        if (worker.joinable())
+            for (const InputInfo &i : Pulse::get().inputs())
+                if (i.props["application.process.id"] == QString::number(QCoreApplication::applicationPid())
+                    && i.props["media.name"] == kOutput) {
+                    update(p);
+                    Pulse::get().moveInput(i.index, tgt);
+                    target = tgt;
+                    ensureDefault(target);
+                    return true;
+                }
         stop();
         unloadOurModules(); // leftovers from a crash
         target = tgt;
-        run("pactl", {"load-module", "module-null-sink", QString("sink_name=") + kSink,
-                      "sink_properties=device.description=\"Suzune Simpletune\""});
-        if (!sinkExists()) return false;
+        ensureDefault(target);
+        if (!Pulse::get().loadModule("module-null-sink", QString("sink_name=") + kSink
+                                     + " sink_properties=device.description=\"Suzune\\ Simpletune\"")) return false;
         update(p);
-        running = true;
+        streaming = true;
         worker = std::thread(&PulseBackend::loop, this, target.toStdString());
-        run("pactl", {"set-default-sink", kSink});
         return true;
     }
 
@@ -292,11 +332,18 @@ public:
         dirty = true;
     }
 
+    bool running() override
+    {
+        if (streaming)
+            for (const SinkInfo &s : Pulse::get().sinks())
+                if (s.name == kSink) return true;
+        return false;
+    }
+
     void stop() override
     {
         if (!worker.joinable()) return;
-        run("pactl", {"set-default-sink", target});
-        running = false;
+        streaming = false;
         worker.join();
         unloadOurModules();
     }
@@ -304,8 +351,7 @@ public:
 
 std::unique_ptr<Backend> makeBackend()
 {
-    const bool pw = run("pactl", {"info"}).contains("PipeWire")
-                    && !QStandardPaths::findExecutable("pipewire").isEmpty();
-    if (pw) return std::make_unique<PipeWireBackend>();
-    return std::make_unique<PulseBackend>();
+    if (Pulse::get().isPipeWire())
+        if (PwControl *pw = PipeWireBackend::connectPw()) return std::make_unique<PipeWireBackend>(pw);
+    return std::make_unique<PulseBackend>(); // also works on PipeWire, through pipewire-pulse
 }

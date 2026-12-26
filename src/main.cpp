@@ -4,6 +4,12 @@
 #include "shell.h"
 #include "spectrum.h"
 #include "streams.h"
+#include <QPixmapCache>
+#include <QTimer>
+#include <memory>
+#ifdef __GLIBC__
+#include <malloc.h>
+#endif
 #include <QApplication>
 #include <QFontDatabase>
 #include <QIcon>
@@ -90,26 +96,53 @@ int main(int argc, char *argv[])
     Shell shell(&eq);
     Streams streams(&eq);
     AutoEqSearch autoeq(&eq);
-    QQmlApplicationEngine engine;
-    engine.rootContext()->setContextProperty("eq", &eq);
-    engine.rootContext()->setContextProperty("spectrum", &spectrum);
-    engine.rootContext()->setContextProperty("shell", &shell);
-    engine.rootContext()->setContextProperty("streams", &streams);
-    engine.rootContext()->setContextProperty("autoeq", &autoeq);
-    engine.addImageProvider("appicon", new AppIconProvider); // engine owns it
-    QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app,
-                     [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);
+    // The window is most of what Suzune weighs, so it only lives while it's used: hidden in
+    // the tray for a while, it goes with its engine, and show() builds it again.
+    std::unique_ptr<QQmlApplicationEngine> engine;
+    QVariantMap last; // size and page, for the next one
+    auto window = [&] {
+        return !engine || engine->rootObjects().isEmpty() ? nullptr : qobject_cast<QQuickWindow *>(engine->rootObjects().first());
+    };
+    QTimer unload;
+    unload.setSingleShot(true);
+    unload.setInterval(30000); // long enough that showing and hiding it in turns stays instant
+    QObject::connect(&unload, &QTimer::timeout, &app, [&] {
+        QQuickWindow *w = window();
+        if (!w || w->isVisible()) return;
+        last = {{"page", w->property("page")}};
+        if (w->windowStates() & Qt::WindowMaximized) last["visibility"] = QWindow::Maximized;
+        else last.insert({{"width", w->width()}, {"height", w->height()}});
+        engine.reset();
+        QPixmapCache::clear();
+#ifdef __GLIBC__
+        malloc_trim(0); // glibc keeps freed memory otherwise
+#endif
+    });
     auto show = [&] {
-        if (engine.rootObjects().isEmpty()) { engine.loadFromModule("Suzune", "Main"); return; }
-        if (auto *w = qobject_cast<QQuickWindow *>(engine.rootObjects().first())) {
+        if (QQuickWindow *w = window()) {
             w->show();
             w->raise();
             w->requestActivate();
+            return;
         }
+        engine = std::make_unique<QQmlApplicationEngine>();
+        QQmlContext *ctx = engine->rootContext();
+        ctx->setContextProperty("eq", &eq);
+        ctx->setContextProperty("spectrum", &spectrum);
+        ctx->setContextProperty("shell", &shell);
+        ctx->setContextProperty("streams", &streams);
+        ctx->setContextProperty("autoeq", &autoeq);
+        engine->addImageProvider("appicon", new AppIconProvider); // engine owns it
+        QObject::connect(engine.get(), &QQmlApplicationEngine::objectCreationFailed, &app,
+                         [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);
+        engine->setInitialProperties(last);
+        engine->loadFromModule("Suzune", "Main");
+        if (QQuickWindow *w = window())
+            QObject::connect(w, &QWindow::visibleChanged, &unload, [&](bool on) { on ? unload.stop() : unload.start(); });
     };
     QObject::connect(&shell, &Shell::showWindowRequested, &app, show);
     QObject::connect(&shell, &Shell::toggleWindowRequested, &app, [&] {
-        auto *w = engine.rootObjects().isEmpty() ? nullptr : qobject_cast<QQuickWindow *>(engine.rootObjects().first());
+        QQuickWindow *w = window();
         if (w && w->isVisible()) w->hide();
         else show();
     });

@@ -41,7 +41,8 @@ void Spectrum::setSink(const QString &sink)
 void Spectrum::capture()
 {
     const pa_sample_spec ss{PA_SAMPLE_FLOAT32LE, kRate, 2}; // stereo: the meter needs each channel's peak
-    constexpr uint32_t hop = 512;
+    // PipeWire's default block: asking for less would tighten the deadline of every app playing.
+    constexpr uint32_t hop = 1024;
     const pa_buffer_attr attr{uint32_t(-1), uint32_t(-1), uint32_t(-1), uint32_t(-1), 2 * hop * sizeof(float)};
     while (!quit_) {
         std::string src;

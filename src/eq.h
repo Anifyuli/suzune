@@ -1,4 +1,5 @@
 #pragma once
+#include <QByteArray>
 #include <QList>
 #include <QMap>
 #include <QString>
@@ -46,9 +47,14 @@ Preset fromPoints(const QList<QPair<double, double>> &points);
 Preset forControls(const Preset &p);
 
 // AutoEQ / EqualizerAPO "ParametricEQ.txt" format. The tone layer is kept in a
-// "# suzune key=value ..." comment line, which other EQ apps ignore.
+// "# suzune key=value ..." comment line, which other EQ apps ignore. Reads EqualizerAPO's
+// filter types by its own rules; what Suzune has no filter for (LP, HP, BP, GraphicEQ)
+// is matched with shelves and peaks. "Channel:" sections: the left side is used for both.
 Preset parseAutoEq(const QString &text);
 QString toAutoEq(const Preset &p);
+// A convolver impulse response (.irs/.wav, mono or stereo) as filters: its tone curve,
+// averaged over both channels. No bands if unreadable or if it is a room/reverb.
+Preset fromImpulse(const QByteArray &wav);
 
 // RBJ cookbook biquad, normalized (a0 = 1). Same math PipeWire's bq_* use.
 struct Coefs { double b0, b1, b2, a1, a2; };

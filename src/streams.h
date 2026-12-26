@@ -1,6 +1,5 @@
 #pragma once
 #include <QObject>
-#include <QProcess>
 #include <QTimer>
 #include <QQuickImageProvider>
 #include <QVariantList>
@@ -9,7 +8,7 @@ class Controller;
 
 // Apps playing audio (PulseAudio sink-inputs, also served by pipewire-pulse):
 // per-app volume/mute, and "Exclude" = play that app straight to the real
-// output, bypassing the EQ sink. Watches `pactl subscribe` for changes.
+// output, bypassing the EQ sink. Follows sound server events (Pulse).
 class Streams : public QObject {
     Q_OBJECT
     Q_PROPERTY(QVariantList ids READ ids NOTIFY idsChanged)    // only changes when apps come/go
@@ -17,7 +16,6 @@ class Streams : public QObject {
 
 public:
     explicit Streams(Controller *eq, QObject *parent = nullptr);
-    ~Streams() override;
 
     QVariantList ids() const { return ids_; }
     QVariantList list() const { return list_; }
@@ -33,7 +31,6 @@ private:
     void refresh();
 
     Controller *eq_;
-    QProcess sub_;
     QTimer debounce_;
     QVariantList ids_, list_;
 };

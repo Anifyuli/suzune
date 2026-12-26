@@ -1,4 +1,5 @@
-<?xml version='1.0' encoding='utf-8'?>
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
 <TS version="2.1" language="ja">
 <context>
     <name>AutoEqSearch</name>
@@ -7,7 +8,7 @@
         <translation>AutoEQ の一覧に接続できませんでした。接続を確認してもう一度お試しください。</translation>
     </message>
     <message>
-        <source>Could not download "%1". Check your connection and try again.</source>
+        <source>Could not download &quot;%1&quot;. Check your connection and try again.</source>
         <translation>「%1」をダウンロードできませんでした。接続を確認してもう一度お試しください。</translation>
     </message>
 </context>
@@ -149,6 +150,14 @@
         <translation>高音は麗しく、低音は深し、まことに</translation>
     </message>
     <message>
+        <source>Come, lend thine ear to a gentler harmony</source>
+        <translation>いざ、妙なる調べに耳を傾け給え</translation>
+    </message>
+    <message>
+        <source>A most harmonious contrivance, upon my word</source>
+        <translation>げに妙なる調和の絡繰なり</translation>
+    </message>
+    <message>
         <source>Preset</source>
         <translation>プリセット</translation>
     </message>
@@ -191,6 +200,10 @@
     <message>
         <source> · automatic</source>
         <translation> · 自動</translation>
+    </message>
+    <message>
+        <source>Frequency response</source>
+        <translation>周波数特性</translation>
     </message>
     <message>
         <source>Clipping</source>
@@ -237,7 +250,7 @@
         <translation>中低音</translation>
     </message>
     <message>
-        <source>Low mids (500 Hz): fullness. Too much sounds muffled or 'cardboard'; a small cut cleans things up.</source>
+        <source>Low mids (500 Hz): fullness. Too much sounds muffled or &apos;cardboard&apos;; a small cut cleans things up.</source>
         <translation>中低音（500 Hz）：音の豊かさ。多すぎるとこもった「段ボール」のような音になります。少し下げるとすっきりします。</translation>
     </message>
     <message>
@@ -261,7 +274,7 @@
         <translation>高音</translation>
     </message>
     <message>
-        <source>Treble (8–16 kHz): air and sparkle — cymbals, breath. Cut if it sounds sharp or sibilant ('s' sounds hiss).</source>
+        <source>Treble (8–16 kHz): air and sparkle — cymbals, breath. Cut if it sounds sharp or sibilant (&apos;s&apos; sounds hiss).</source>
         <translation>高音（8–16 kHz）：空気感ときらめき — シンバル、息づかい。鋭い、または歯擦音（「s」の音）が気になるときは下げます。</translation>
     </message>
     <message>
@@ -281,11 +294,11 @@
         <translation>保存</translation>
     </message>
     <message>
-        <source>Saved "%1"</source>
+        <source>Saved &quot;%1&quot;</source>
         <translation>「%1」を保存しました</translation>
     </message>
     <message>
-        <source>Update "%1" with the current sound</source>
+        <source>Update &quot;%1&quot; with the current sound</source>
         <translation>「%1」を現在の音で更新</translation>
     </message>
     <message>
@@ -297,7 +310,7 @@
         <translation>リセット</translation>
     </message>
     <message>
-        <source>Undo your changes: back to "%1" as saved</source>
+        <source>Undo your changes: back to &quot;%1&quot; as saved</source>
         <translation>変更を元に戻す：保存時の「%1」に戻します</translation>
     </message>
     <message>
@@ -309,11 +322,11 @@
         <translation>フィルター %1 個</translation>
     </message>
     <message>
-        <source>The sliders and knobs show "%1". %2 in Advanced keep the narrow details they can't draw, so it sounds exactly as designed.</source>
+        <source>The sliders and knobs show &quot;%1&quot;. %2 in Advanced keep the narrow details they can&apos;t draw, so it sounds exactly as designed.</source>
         <translation>スライダーとノブは「%1」を表しています。詳細モードの%2が描ききれない細かな部分を保持するので、設計どおりの音になります。</translation>
     </message>
     <message>
-        <source>"%1" is shaped by %2, shown in the curve above. The sliders and knobs start at 0 and fine-tune on top of them.</source>
+        <source>&quot;%1&quot; is shaped by %2, shown in the curve above. The sliders and knobs start at 0 and fine-tune on top of them.</source>
         <translation>「%1」は%2で形作られており、上のカーブに表示されています。スライダーとノブは 0 から始まり、その上で微調整します。</translation>
     </message>
     <message>
@@ -325,7 +338,7 @@
         <translation>トーン</translation>
     </message>
     <message>
-        <source>Undo your tone changes: back to "%1" as saved</source>
+        <source>Undo your tone changes: back to &quot;%1&quot; as saved</source>
         <translation>トーンの変更を元に戻す：保存時の「%1」に戻します</translation>
     </message>
     <message>
@@ -401,8 +414,60 @@
         <translation>バンド %1</translation>
     </message>
     <message>
+        <source>Sliders, tone knobs and filters</source>
+        <translation>スライダー、トーンノブ、フィルター</translation>
+    </message>
+    <message>
+        <source>Pick, save, import and export presets</source>
+        <translation>プリセットの選択、保存、インポート、エクスポート</translation>
+    </message>
+    <message>
+        <source>Volume, mute and exclude for each app</source>
+        <translation>アプリごとの音量、ミュート、除外</translation>
+    </message>
+    <message>
+        <source>Output, startup and appearance</source>
+        <translation>出力、自動起動、外観</translation>
+    </message>
+    <message>
+        <source>Version, credits and technical details</source>
+        <translation>バージョン、クレジット、技術情報</translation>
+    </message>
+    <message>
+        <source>Save the current sound as a new preset</source>
+        <translation>現在の音を新しいプリセットとして保存します</translation>
+    </message>
+    <message>
+        <source>Switch to Advanced to see and edit the filters</source>
+        <translation>詳細モードに切り替えてフィルターを表示・編集します</translation>
+    </message>
+    <message>
+        <source>Only the knobs you need most</source>
+        <translation>よく使うノブだけを表示します</translation>
+    </message>
+    <message>
+        <source>Every tone knob, plus the parametric filters</source>
+        <translation>すべてのトーンノブとパラメトリックフィルター</translation>
+    </message>
+    <message>
+        <source>Lowers the volume just enough to prevent clipping</source>
+        <translation>音割れを防ぐのに必要な分だけ音量を下げます</translation>
+    </message>
+    <message>
+        <source>Add a filter, starting at 1 kHz</source>
+        <translation>1 kHz からフィルターを追加します</translation>
+    </message>
+    <message>
         <source>Remove</source>
         <translation>削除</translation>
+    </message>
+    <message>
+        <source>Remove this filter</source>
+        <translation>このフィルターを削除します</translation>
+    </message>
+    <message>
+        <source>Filter type</source>
+        <translation>フィルターの種類</translation>
     </message>
     <message>
         <source>Peaking (PK)</source>
@@ -425,12 +490,16 @@
         <translation>Q 値</translation>
     </message>
     <message>
-        <source>Import AutoEQ</source>
-        <translation>AutoEQ を読み込む</translation>
-    </message>
-    <message>
         <source>Export</source>
         <translation>書き出し</translation>
+    </message>
+    <message>
+        <source>Save the current sound as a ParametricEQ file</source>
+        <translation>現在の音を ParametricEQ ファイルとして保存します</translation>
+    </message>
+    <message>
+        <source>Import file reads AutoEQ and Equalizer APO presets (.txt) and convolver impulse responses (.irs, .wav), which become filters you can edit.</source>
+        <translation>「ファイルをインポート」では、AutoEQ と Equalizer APO のプリセット (.txt) のほか、コンボルバー用インパルス応答 (.irs、.wav) も読み込めます。インパルス応答は編集できるフィルターに変換されます。</translation>
     </message>
     <message>
         <source>Pinned</source>
@@ -453,6 +522,14 @@
         <translation>さらに表示（%1）</translation>
     </message>
     <message>
+        <source>Show fewer presets</source>
+        <translation>表示するプリセットを減らします</translation>
+    </message>
+    <message>
+        <source>Show all built-in presets</source>
+        <translation>内蔵プリセットをすべて表示します</translation>
+    </message>
+    <message>
         <source>Nothing here yet. Save your current curve or import one from AutoEQ.</source>
         <translation>まだ何もありません。現在のカーブを保存するか、AutoEQ から読み込んでください。</translation>
     </message>
@@ -471,6 +548,14 @@
     <message>
         <source>Pin to top</source>
         <translation>先頭にピン留め</translation>
+    </message>
+    <message>
+        <source>Rename or delete</source>
+        <translation>名前の変更または削除</translation>
+    </message>
+    <message>
+        <source>Rename…</source>
+        <translation>名前を変更…</translation>
     </message>
     <message>
         <source>Playing apps</source>
@@ -495,6 +580,10 @@
     <message>
         <source>Mute</source>
         <translation>ミュート</translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation>音量</translation>
     </message>
     <message>
         <source>Enable equalizer</source>
@@ -581,11 +670,23 @@
         <translation>システム</translation>
     </message>
     <message>
+        <source>The font that comes with Suzune</source>
+        <translation>Suzune 付属のフォント</translation>
+    </message>
+    <message>
+        <source>The font your desktop uses</source>
+        <translation>デスクトップで使用中のフォント</translation>
+    </message>
+    <message>
         <source>Theme</source>
         <translation>テーマ</translation>
     </message>
     <message>
-        <source>Follows your desktop's light or dark setting.</source>
+        <source>Uses your desktop&apos;s colour scheme: background, text and accent.</source>
+        <translation>デスクトップの配色（背景・文字・アクセント）を使います。</translation>
+    </message>
+    <message>
+        <source>Follows your desktop&apos;s light or dark setting.</source>
         <translation>デスクトップのライト／ダーク設定に従います。</translation>
     </message>
     <message>
@@ -601,6 +702,18 @@
         <translation>ダーク</translation>
     </message>
     <message>
+        <source>Desktop colours</source>
+        <translation>デスクトップの色</translation>
+    </message>
+    <message>
+        <source>Always light</source>
+        <translation>常にライト</translation>
+    </message>
+    <message>
+        <source>Always dark</source>
+        <translation>常にダーク</translation>
+    </message>
+    <message>
         <source>Accent colour</source>
         <translation>アクセントカラー</translation>
     </message>
@@ -609,12 +722,56 @@
         <translation>パレット全体がその色相に従い、明るさは読みやすいコントラストに調整されます。</translation>
     </message>
     <message>
+        <source>Green</source>
+        <translation>緑</translation>
+    </message>
+    <message>
+        <source>Teal</source>
+        <translation>青緑</translation>
+    </message>
+    <message>
+        <source>Light blue</source>
+        <translation>水色</translation>
+    </message>
+    <message>
+        <source>Blue</source>
+        <translation>青</translation>
+    </message>
+    <message>
+        <source>Violet</source>
+        <translation>すみれ色</translation>
+    </message>
+    <message>
+        <source>Purple</source>
+        <translation>紫</translation>
+    </message>
+    <message>
+        <source>Pink</source>
+        <translation>ピンク</translation>
+    </message>
+    <message>
+        <source>Red</source>
+        <translation>赤</translation>
+    </message>
+    <message>
+        <source>Orange</source>
+        <translation>オレンジ</translation>
+    </message>
+    <message>
+        <source>Yellow</source>
+        <translation>黄</translation>
+    </message>
+    <message>
         <source>System accent</source>
         <translation>システムのアクセント</translation>
     </message>
     <message>
         <source>Custom…</source>
         <translation>カスタム…</translation>
+    </message>
+    <message>
+        <source>Pick any accent colour</source>
+        <translation>好きなアクセントカラーを選びます</translation>
     </message>
     <message>
         <source>Spectrum visualizer</source>
@@ -627,10 +784,6 @@
     <message>
         <source>Visualizer style</source>
         <translation>ビジュアライザーのスタイル</translation>
-    </message>
-    <message>
-        <source>Bars, a smooth line, or bars mirrored around the centre.</source>
-        <translation>バー、なめらかな線、または中央で反転したバー。</translation>
     </message>
     <message>
         <source>Bars</source>
@@ -689,8 +842,12 @@
         <translation>Qt %1 で構築</translation>
     </message>
     <message>
-        <source>What's new</source>
+        <source>What&apos;s new</source>
         <translation>新機能</translation>
+    </message>
+    <message>
+        <source>See what changed in each version</source>
+        <translation>各バージョンの変更点を見ます</translation>
     </message>
     <message>
         <source>GitHub</source>
@@ -713,7 +870,7 @@
         <translation>コマンドライン</translation>
     </message>
     <message>
-        <source>Run "suzune help" for presets, tone and device control from a terminal.</source>
+        <source>Run &quot;suzune help&quot; for presets, tone and device control from a terminal.</source>
         <translation>ターミナルからプリセット、トーン、デバイスを操作するには「suzune help」を実行します。</translation>
     </message>
     <message>
@@ -727,6 +884,10 @@
     <message>
         <source>Copy</source>
         <translation>コピー</translation>
+    </message>
+    <message>
+        <source>Copy the versions to the clipboard</source>
+        <translation>バージョン情報をクリップボードにコピーします</translation>
     </message>
     <message>
         <source>Technical details copied</source>
@@ -753,7 +914,7 @@
         <translation>インスピレーション</translation>
     </message>
     <message>
-        <source>AutoEQ's parametric presets and EasyEffects</source>
+        <source>AutoEQ&apos;s parametric presets and EasyEffects</source>
         <translation>AutoEQ のパラメトリックプリセットと EasyEffects</translation>
     </message>
     <message>
@@ -765,8 +926,36 @@
         <translation>プリセット名</translation>
     </message>
     <message>
+        <source>Close without changing anything</source>
+        <translation>何も変更せずに閉じます</translation>
+    </message>
+    <message>
         <source>Invalid name, or it belongs to a built-in preset</source>
         <translation>無効な名前か、内蔵プリセットの名前です</translation>
+    </message>
+    <message>
+        <source>Rename preset</source>
+        <translation>プリセットの名前を変更</translation>
+    </message>
+    <message>
+        <source>Could not rename the preset</source>
+        <translation>プリセットの名前を変更できませんでした</translation>
+    </message>
+    <message>
+        <source>Another preset has this name.</source>
+        <translation>この名前は別のプリセットで使われています。</translation>
+    </message>
+    <message>
+        <source>A name can&apos;t contain &quot;/&quot; or start with a dot.</source>
+        <translation>名前に「/」を含めたり、先頭をドットにしたりすることはできません。</translation>
+    </message>
+    <message>
+        <source>Rename</source>
+        <translation>変更</translation>
+    </message>
+    <message>
+        <source>Give this preset the new name</source>
+        <translation>このプリセットに新しい名前を付けます</translation>
     </message>
     <message>
         <source>Import from AutoEQ</source>
@@ -777,15 +966,15 @@
         <translation>1. &lt;b&gt;autoeq.app&lt;/b&gt; を開き、お使いのヘッドホンを選びます。&lt;br&gt;2. &lt;i&gt;Select equalizer app&lt;/i&gt; で &lt;b&gt;EqualizerAPO ParametricEq&lt;/b&gt; を選びます。&lt;br&gt;3. ファイルをダウンロードし、ここで選択します。</translation>
     </message>
     <message>
-        <source>The file is named like "… ParametricEQ.txt" and has lines such as "Filter 1: ON PK Fc 105 Hz Gain 5.5 dB Q 0.70". GraphicEq, EasyEffects and the other formats can't be read.</source>
-        <translation>ファイル名は「… ParametricEQ.txt」のようになっていて、「Filter 1: ON PK Fc 105 Hz Gain 5.5 dB Q 0.70」のような行が含まれます。GraphicEq、EasyEffects などほかの形式は読み込めません。</translation>
+        <source>The file is named like &quot;… ParametricEQ.txt&quot; and has lines such as &quot;Filter 1: ON PK Fc 105 Hz Gain 5.5 dB Q 0.70&quot;. GraphicEQ files and impulse responses (.irs, .wav) work too: Suzune turns their curve into filters. EasyEffects presets (.json) can&apos;t be read.</source>
+        <translation>ファイル名は「… ParametricEQ.txt」のようになっていて、「Filter 1: ON PK Fc 105 Hz Gain 5.5 dB Q 0.70」のような行が含まれます。GraphicEQ ファイルとインパルス応答（.irs、.wav）も使えます。Suzune がそのカーブをフィルターに変換します。EasyEffects のプリセット（.json）は読み込めません。</translation>
     </message>
     <message>
         <source>Other sources in the same format: the parametric EQ export of &lt;b&gt;squig.link&lt;/b&gt; graph sites, and the &lt;b&gt;… ParametricEQ.txt&lt;/b&gt; files in the AutoEQ repository on GitHub.</source>
         <translation>同じ形式のほかの入手先：&lt;b&gt;squig.link&lt;/b&gt; 系グラフサイトのパラメトリック EQ 書き出し、GitHub の AutoEQ リポジトリにある &lt;b&gt;… ParametricEQ.txt&lt;/b&gt; ファイル。</translation>
     </message>
     <message>
-        <source>Don't show this again</source>
+        <source>Don&apos;t show this again</source>
         <translation>今後表示しない</translation>
     </message>
     <message>
@@ -793,12 +982,36 @@
         <translation>autoeq.app を開く</translation>
     </message>
     <message>
+        <source>Open autoeq.app in your browser</source>
+        <translation>autoeq.app をブラウザーで開きます</translation>
+    </message>
+    <message>
         <source>Cancel</source>
         <translation>キャンセル</translation>
     </message>
     <message>
+        <source>How the music is drawn at the top of the window.</source>
+        <translation>ウィンドウ上部での音楽の表示方法です。</translation>
+    </message>
+    <message>
+        <source>Bars with peaks</source>
+        <translation>ピーク付きバー</translation>
+    </message>
+    <message>
+        <source>Dots</source>
+        <translation>ドット</translation>
+    </message>
+    <message>
+        <source>Wave</source>
+        <translation>ウェーブ</translation>
+    </message>
+    <message>
         <source>Choose file…</source>
         <translation>ファイルを選択…</translation>
+    </message>
+    <message>
+        <source>Pick a file on your computer</source>
+        <translation>コンピューター内のファイルを選びます</translation>
     </message>
     <message>
         <source>Find your headphones</source>
@@ -825,15 +1038,19 @@
         <translation>%1 による測定</translation>
     </message>
     <message>
+        <source>Close this window</source>
+        <translation>このウィンドウを閉じます</translation>
+    </message>
+    <message>
         <source>Delete this preset?</source>
         <translation>このプリセットを削除しますか？</translation>
     </message>
     <message>
-        <source>It's removed from your presets for good. This can't be undone, but you can import or save it again.</source>
+        <source>It&apos;s removed from your presets for good. This can&apos;t be undone, but you can import or save it again.</source>
         <translation>プリセットは完全に削除されます。元に戻すことはできませんが、再度読み込んだり保存したりできます。</translation>
     </message>
     <message>
-        <source>It's the preset in use: the sound stays as it is until you pick another one.</source>
+        <source>It&apos;s the preset in use: the sound stays as it is until you pick another one.</source>
         <translation>使用中のプリセットです：別のプリセットを選ぶまで、音は今のままです。</translation>
     </message>
     <message>
@@ -845,8 +1062,28 @@
         <translation>削除</translation>
     </message>
     <message>
-        <source>Import an AutoEQ ParametricEQ.txt</source>
-        <translation>AutoEQ の ParametricEQ.txt を読み込む</translation>
+        <source>Search AutoEQ</source>
+        <translation>AutoEQ で検索</translation>
+    </message>
+    <message>
+        <source>Search AutoEQ for your headphones and import their correction</source>
+        <translation>AutoEQ でヘッドホンを検索し、補正をインポートします</translation>
+    </message>
+    <message>
+        <source>Import file…</source>
+        <translation>ファイルをインポート…</translation>
+    </message>
+    <message>
+        <source>Import an EQ file</source>
+        <translation>EQ ファイルを読み込む</translation>
+    </message>
+    <message>
+        <source>Delete this preset for good</source>
+        <translation>このプリセットを完全に削除します</translation>
+    </message>
+    <message>
+        <source>EQ files (*.txt *.irs *.wav)</source>
+        <translation>EQ ファイル (*.txt *.irs *.wav)</translation>
     </message>
     <message>
         <source>AutoEQ ParametricEQ (*.txt)</source>
@@ -857,16 +1094,12 @@
         <translation>すべてのファイル (*)</translation>
     </message>
     <message>
-        <source>Imported as "%1"</source>
+        <source>Imported as &quot;%1&quot;</source>
         <translation>「%1」として読み込みました</translation>
     </message>
     <message>
-        <source>Find your headphones in AutoEQ, or import a ParametricEQ.txt</source>
-        <translation>AutoEQ でヘッドホンを探すか、ParametricEQ.txt を読み込みます</translation>
-    </message>
-    <message>
-        <source>Not a ParametricEQ file: on autoeq.app, choose "EqualizerAPO ParametricEq"</source>
-        <translation>ParametricEQ ファイルではありません：autoeq.app で「EqualizerAPO ParametricEq」を選んでください</translation>
+        <source>No EQ curve found in this file. Room and reverb impulse responses can&apos;t be turned into an EQ.</source>
+        <translation>このファイルに EQ カーブが見つかりません。部屋の響きやリバーブのインパルス応答は EQ に変換できません。</translation>
     </message>
     <message>
         <source>Export preset</source>

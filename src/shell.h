@@ -15,7 +15,9 @@ class Shell : public QObject {
     Q_PROPERTY(bool visualizer READ visualizer WRITE setVisualizer NOTIFY changed)
     Q_PROPERTY(bool advanced READ advanced WRITE setAdvanced NOTIFY changed)
     Q_PROPERTY(bool systemFont READ systemFont WRITE setSystemFont NOTIFY changed)
-    Q_PROPERTY(QString systemFontFamily READ systemFontFamily CONSTANT)
+    Q_PROPERTY(QString systemFontFamily READ systemFontFamily NOTIFY changed)
+    // The desktop's font size and font DPI against the common default (10 pt at 96 DPI).
+    Q_PROPERTY(qreal fontScale READ fontScale NOTIFY changed)
     // [{name, version}] of what Suzune is built with and running on, for the About page.
     Q_PROPERTY(QVariantList techStack READ techStack CONSTANT)
 
@@ -37,6 +39,7 @@ public:
     bool systemFont() const;
     void setSystemFont(bool on);
     QString systemFontFamily() const;
+    qreal fontScale() const;
     QVariantList techStack() const;
     Q_INVOKABLE void copyText(const QString &text) const; // to the clipboard
     Q_INVOKABLE QString changelog() const; // CHANGELOG.md, bundled
@@ -48,6 +51,9 @@ signals:
     void appearanceRequested(const QString &key, const QString &value);
     void toggleWindowRequested();
     void showWindowRequested();
+
+protected:
+    bool eventFilter(QObject *o, QEvent *e) override; // the desktop's font changed
 
 private:
     void sync();

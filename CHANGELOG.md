@@ -1,5 +1,34 @@
 # Changelog
 
+## 0.2.0 · 26 December 2026
+
+### New
+- **Import impulse responses** (`.irs`, `.wav`): Suzune turns the curve of a convolver file into filters you can edit, and export as ParametricEQ
+- **More Equalizer APO files**: GraphicEQ, high-pass, low-pass, band-pass and notch filters, bandwidth and shelf slopes, decimal commas, and very narrow filters (Q up to 100)
+- **Rename your presets**: from the ⋮ menu on the preset, or with `suzune rename`
+- **Three more visualizer styles**: bars with falling peak markers, an LED-like dot panel, and a wave, each with its own icon in Settings
+- **Desktop colours**: a theme that takes background, text and accent from your desktop's colour scheme
+
+### Changed
+- Less memory: pages are built when you first open them, and the window is unloaded after half a minute in the tray
+- Text, icons and menus follow your desktop's font size and font DPI, and the layout with them
+- The numbers on the response graph have their own margins, clear of the curve
+- Buttons share one look: filled for saving and adding, outlined for everything else
+- Seven taglines, penned letter by letter
+- Slim scrollbars, and tooltips in your accent colour on every button
+- **Import file…** has its own button on the Presets page, next to **Search AutoEQ**
+- **Easier with a keyboard or screen reader**: every control has a name, Tab shows where you are and scrolls to it
+- The spectrum visualizer has a Material look: rounded pills in flat theme colours that rest as dots, and a bolder line; it stays off the About page
+
+### Fixed
+- The knobs no longer shake as the level meter next to them moves
+- No more "audio device changed" pop-up at login or when the EQ is turned on: your real output stays the default and apps are moved into the EQ, like EasyEffects does. The volume keys now set the real output's volume; if sound is too quiet after updating, raise "Suzune Simpletune" to 100% in your mixer
+- **Faster**: Suzune talks to PipeWire and PulseAudio directly instead of running `pactl` and `pw-cli`. Filter changes are heard about twice as fast, a new app goes through the EQ almost from its first sound, and switching outputs no longer lets unfiltered sound through
+- On PulseAudio the equalizer could not be turned on at all
+- The small curves on the preset cards were flat
+- The EQ comes back by itself when the sound server restarts, and no longer turns itself off if Suzune starts before the sound server at login
+- Equalizer APO files with several preamps, `Channel:` sections or `LS`/`HS` corner frequencies now sound as intended
+
 ## 0.1.3 · 25 December 2026
 
 ### Fixed

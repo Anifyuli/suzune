@@ -1,5 +1,5 @@
 Name:           suzune
-Version:        0.1.3
+Version:        0.2.0
 Release:        1%{?snap}%{?dist}
 Summary:        Simple output equalizer for PipeWire and PulseAudio
 # Code GPL-3.0-or-later; bundled Material icons Apache-2.0; bundled Roboto font OFL-1.1
@@ -10,6 +10,7 @@ Source0:        %{url}/archive/v%{version}/%{name}-%{version}.tar.gz
 BuildRequires:  cmake >= 3.21
 BuildRequires:  gcc-c++
 BuildRequires:  pkgconfig(libpulse-simple)
+BuildRequires:  pkgconfig(libpipewire-0.3)
 BuildRequires:  cmake(Qt6Quick) >= 6.5
 BuildRequires:  cmake(Qt6QuickControls2)
 BuildRequires:  cmake(Qt6Network)
@@ -18,8 +19,7 @@ BuildRequires:  cmake(Qt6LinguistTools)
 BuildRequires:  desktop-file-utils
 BuildRequires:  hicolor-icon-theme
 
-Requires:       /usr/bin/pactl
-Recommends:     /usr/bin/pw-cli
+Recommends:     /usr/bin/pipewire
 %if 0%{?suse_version}
 Requires:       qt6-declarative-imports
 Requires:       libQt6Svg6
@@ -54,7 +54,9 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/suzune.desktop
 %{_bindir}/suzune
 %dir %{_libdir}/suzune
 %{_libdir}/suzune/suzune-softclip.so
+%{_libdir}/suzune/suzune-pipewire.so
 %{_datadir}/applications/suzune.desktop
+%{_datadir}/metainfo/io.github.anifyuli.suzune.metainfo.xml
 %{_datadir}/icons/hicolor/scalable/apps/suzune.svg
 %{_datadir}/icons/hicolor/symbolic/apps/suzune-symbolic.svg
 %{_datadir}/bash-completion/completions/suzune
@@ -66,6 +68,11 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/suzune.desktop
 %{_datadir}/fish/vendor_completions.d/suzune.fish
 
 %changelog
+* Sat Dec 26 2026 Anifyuli - 0.2.0-1
+- No audio device change at login, direct PipeWire and PulseAudio connections,
+  recovery after a sound server restart, impulse response import, preset
+  renaming, desktop colours and font size, six visualizer styles, less memory
+
 * Fri Dec 25 2026 Anifyuli - 0.1.3-1
 - Tray icon follows the panel colour (light on dark panels)
 
