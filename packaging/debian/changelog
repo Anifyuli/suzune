@@ -1,3 +1,10 @@
+suzune (0.2.2-1) unstable; urgency=medium
+
+  * Switches to the new version by itself after an update; translated app
+    menu entry and store page
+
+ -- Anifyuli <anifyuli@users.noreply.github.com>  Sat, 26 Dec 2026 14:00:00 +0700
+
 suzune (0.2.1-1) unstable; urgency=medium
 
   * AppImage opens on Wayland; no change to the packages

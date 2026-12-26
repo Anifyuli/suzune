@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.2 · 26 December 2026
+
+### New
+- The app menu entry and the software store page speak Indonesian, Japanese, Simplified Chinese and Traditional Chinese, search words included
+
+### Fixed
+- After an update, opening Suzune starts the new version by itself; if its window was open all along, it offers a restart
+
 ## 0.2.1 · 26 December 2026
 
 ### Fixed

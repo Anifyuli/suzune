@@ -434,6 +434,18 @@
         <translation>Versi, kredit, dan detail teknis</translation>
     </message>
     <message>
+        <source>Suzune was updated. Restart it to use the new version; the sound pauses for a moment.</source>
+        <translation>Suzune sudah diperbarui. Mulai ulang untuk memakai versi baru; suara akan terjeda sebentar.</translation>
+    </message>
+    <message>
+        <source>Restart</source>
+        <translation>Mulai ulang</translation>
+    </message>
+    <message>
+        <source>Close Suzune and open the new version</source>
+        <translation>Tutup Suzune dan buka versi baru</translation>
+    </message>
+    <message>
         <source>Save the current sound as a new preset</source>
         <translation>Simpan suara saat ini sebagai preset baru</translation>
     </message>

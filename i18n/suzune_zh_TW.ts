@@ -434,6 +434,18 @@
         <translation>版本、致謝和技術資訊</translation>
     </message>
     <message>
+        <source>Suzune was updated. Restart it to use the new version; the sound pauses for a moment.</source>
+        <translation>Suzune 已更新。重新啟動即可使用新版本，聲音會短暫中斷。</translation>
+    </message>
+    <message>
+        <source>Restart</source>
+        <translation>重新啟動</translation>
+    </message>
+    <message>
+        <source>Close Suzune and open the new version</source>
+        <translation>關閉 Suzune 並開啟新版本</translation>
+    </message>
+    <message>
         <source>Save the current sound as a new preset</source>
         <translation>將目前的聲音儲存為新預設</translation>
     </message>

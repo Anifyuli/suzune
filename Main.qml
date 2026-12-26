@@ -359,6 +359,34 @@ ApplicationWindow {
                 SpectrumView { anchors.fill: parent; anchors.margins: 12 }
             }
 
+            Rectangle {
+                visible: shell.updated
+                Layout.fillWidth: true
+                implicitHeight: updateRow.implicitHeight + 16
+                radius: 12
+                color: win.m3.secondaryContainer
+                RowLayout {
+                    id: updateRow
+                    anchors.fill: parent
+                    anchors.margins: 8
+                    anchors.leftMargin: 16
+                    spacing: 12
+                    Label {
+                        Layout.fillWidth: true
+                        wrapMode: Text.WordWrap
+                        color: win.m3.secondaryContainerInk
+                        font.pixelSize: win.sp(13)
+                        text: qsTr("Suzune was updated. Restart it to use the new version; the sound pauses for a moment.")
+                    }
+                    TextButton {
+                        text: qsTr("Restart")
+                        tip: qsTr("Close Suzune and open the new version")
+                        Material.foreground: win.m3.secondaryContainerInk
+                        onClicked: shell.restartRequested()
+                    }
+                }
+            }
+
             // Main pane: pages scroll inside it.
             Rectangle {
                 id: pane

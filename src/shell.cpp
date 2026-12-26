@@ -20,6 +20,9 @@
 #include <QVariantMap>
 #include <pulse/version.h>
 #include <algorithm>
+#include <ctime>
+#include <sys/stat.h>
+#include <unistd.h>
 #include <cmath>
 
 static QString autostartFile()
@@ -56,7 +59,25 @@ static QIcon trayIcon()
     return icon;
 }
 
-Shell::Shell(Controller *eq, QObject *parent) : QObject(parent), eq_(eq)
+QString Shell::program()
+{
+    const QString self = QCoreApplication::applicationFilePath(), dir = qEnvironmentVariable("APPDIR");
+    // Both are inherited by whatever an AppImage starts, so only believe them inside it.
+    return !dir.isEmpty() && self.startsWith(dir + '/') ? qEnvironmentVariable("APPIMAGE", self) : self;
+}
+
+// Which file is at the program's path now; empty while there is none to run, or while it
+// is so new that the rest of the package may still be on its way.
+static QByteArray programId(bool settled)
+{
+    const QByteArray path = QFile::encodeName(Shell::program());
+    struct stat st;
+    if (stat(path, &st) != 0 || access(path, X_OK) != 0 || (settled && std::time(nullptr) - st.st_ctime < 3)) return {};
+    return QByteArray::number(qulonglong(st.st_dev)) + ':' + QByteArray::number(qulonglong(st.st_ino)) + ':'
+           + QByteArray::number(qlonglong(st.st_mtime));
+}
+
+Shell::Shell(Controller *eq, QObject *parent) : QObject(parent), eq_(eq), startedFrom_(programId(false))
 {
     qApp->installEventFilter(this);
     icon_.setIcon(trayIcon());
@@ -178,6 +199,12 @@ void Shell::setSystemFont(bool on)
 
 QString Shell::systemFontFamily() const { return QFontDatabase::systemFont(QFontDatabase::GeneralFont).family(); }
 
+bool Shell::updated() const
+{
+    const QByteArray now = programId(true);
+    return !startedFrom_.isEmpty() && !now.isEmpty() && now != startedFrom_;
+}
+
 qreal Shell::fontScale() const
 {
     const qreal px = QFontInfo(QFontDatabase::systemFont(QFontDatabase::GeneralFont)).pixelSize();
@@ -188,6 +215,7 @@ qreal Shell::fontScale() const
 bool Shell::eventFilter(QObject *o, QEvent *e)
 {
     if (o == qApp && (e->type() == QEvent::ApplicationFontChange || e->type() == QEvent::ThemeChange)) emit changed();
+    if (o == qApp && e->type() == QEvent::ApplicationActivate && updated()) emit changed(); // back from updating
     return QObject::eventFilter(o, e);
 }
 

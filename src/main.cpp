@@ -25,6 +25,7 @@
 #include <QStandardPaths>
 #include <QTranslator>
 #include <cstdio>
+#include <unistd.h>
 
 // Single instance: CLI commands (and a second launch) go to the running
 // instance over a socket in $XDG_RUNTIME_DIR, which only this user can reach.
@@ -58,7 +59,8 @@ static int sendToRunning(const QStringList &args)
     return code;
 }
 
-int main(int argc, char *argv[])
+// restart: what to start in place of this process once everything here is closed.
+static int run(int argc, char *argv[], QByteArray &restart)
 {
     QStringList args;
     for (int i = 1; i < argc; ++i) args << QString::fromLocal8Bit(argv[i]);
@@ -118,7 +120,12 @@ int main(int argc, char *argv[])
         malloc_trim(0); // glibc keeps freed memory otherwise
 #endif
     });
+    QObject::connect(&shell, &Shell::restartRequested, &app, [&] {
+        restart = QFile::encodeName(Shell::program());
+        QMetaObject::invokeMethod(&app, &QCoreApplication::quit, Qt::QueuedConnection);
+    });
     auto show = [&] {
+        if (shell.updated()) { emit shell.restartRequested(); return; } // open the new version instead
         if (QQuickWindow *w = window()) {
             w->show();
             w->raise();
@@ -175,4 +182,14 @@ int main(int argc, char *argv[])
 
     if (!headless) show();
     return app.exec();
+}
+
+int main(int argc, char *argv[])
+{
+    QByteArray restart;
+    const int code = run(argc, argv, restart);
+    if (restart.isEmpty()) return code;
+    execl(restart.constData(), restart.constData(), static_cast<char *>(nullptr));
+    std::perror("suzune: could not start the updated version");
+    return 1;
 }

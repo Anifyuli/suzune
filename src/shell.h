@@ -18,6 +18,8 @@ class Shell : public QObject {
     Q_PROPERTY(QString systemFontFamily READ systemFontFamily NOTIFY changed)
     // The desktop's font size and font DPI against the common default (10 pt at 96 DPI).
     Q_PROPERTY(qreal fontScale READ fontScale NOTIFY changed)
+    // The program file was replaced (a package update) while this instance kept running.
+    Q_PROPERTY(bool updated READ updated NOTIFY changed)
     // [{name, version}] of what Suzune is built with and running on, for the About page.
     Q_PROPERTY(QVariantList techStack READ techStack CONSTANT)
 
@@ -41,6 +43,8 @@ public:
     QString systemFontFamily() const;
     qreal fontScale() const;
     QVariantList techStack() const;
+    bool updated() const;
+    static QString program(); // the file to start Suzune with: the AppImage, when run from one
     Q_INVOKABLE void copyText(const QString &text) const; // to the clipboard
     Q_INVOKABLE QString changelog() const; // CHANGELOG.md, bundled
 
@@ -50,6 +54,7 @@ signals:
     // owns those (its Settings group "appearance") and applies them.
     void appearanceRequested(const QString &key, const QString &value);
     void toggleWindowRequested();
+    void restartRequested();
     void showWindowRequested();
 
 protected:
@@ -60,6 +65,7 @@ private:
     void rebuildPresets();
 
     Controller *eq_;
+    const QByteArray startedFrom_; // identifies the program file, see updated()
     QSystemTrayIcon icon_;
     QMenu menu_;
     QMenu presets_;
