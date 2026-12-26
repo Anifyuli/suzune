@@ -1,5 +1,6 @@
 #pragma once
 #include <QAction>
+#include <QDBusVariant>
 #include <QMenu>
 #include <QObject>
 #include <QSystemTrayIcon>
@@ -18,6 +19,8 @@ class Shell : public QObject {
     Q_PROPERTY(QString systemFontFamily READ systemFontFamily NOTIFY changed)
     // The desktop's font size and font DPI against the common default (10 pt at 96 DPI).
     Q_PROPERTY(qreal fontScale READ fontScale NOTIFY changed)
+    // The desktop's scheme: dark, unless it says light.
+    Q_PROPERTY(bool desktopDark READ desktopDark NOTIFY changed)
     // The program file was replaced (a package update) while this instance kept running.
     Q_PROPERTY(bool updated READ updated NOTIFY changed)
     // [{name, version}] of what Suzune is built with and running on, for the About page.
@@ -42,6 +45,7 @@ public:
     void setSystemFont(bool on);
     QString systemFontFamily() const;
     qreal fontScale() const;
+    bool desktopDark() const;
     QVariantList techStack() const;
     bool updated() const;
     static QString program(); // the file to start Suzune with: the AppImage, when run from one
@@ -60,12 +64,17 @@ signals:
 protected:
     bool eventFilter(QObject *o, QEvent *e) override; // the desktop's font changed
 
+private slots:
+    void portalSetting(const QString &group, const QString &key, const QDBusVariant &value);
+
 private:
     void sync();
+    void schemeChanged();
     void rebuildPresets();
 
     Controller *eq_;
     const QByteArray startedFrom_; // identifies the program file, see updated()
+    int portalScheme_ = -1; // what the portal says: 0 no preference, 1 dark, 2 light; -1 nothing
     QSystemTrayIcon icon_;
     QMenu menu_;
     QMenu presets_;

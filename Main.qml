@@ -44,7 +44,7 @@ ApplicationWindow {
     SystemPalette { id: sysPalette; colorGroup: SystemPalette.Active }
     readonly property bool desktopColors: look.theme === "desktop"
     readonly property bool dark: desktopColors ? luminance(sysPalette.window) < 0.18
-                               : look.theme === "system" ? Qt.styleHints.colorScheme !== Qt.ColorScheme.Light
+                               : look.theme === "system" ? shell.desktopDark
                                                          : look.theme !== "light"
     readonly property color seed: look.accent === "system" ? sysPalette.highlight : look.accent
     readonly property real hue: Math.max(0, seed.hslHue) // grey seeds have hue -1

@@ -4,6 +4,8 @@
 #include <QClipboard>
 #include <QDBusConnection>
 #include <QDBusMessage>
+#include <QDBusPendingCallWatcher>
+#include <QDBusPendingReply>
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
@@ -47,14 +49,13 @@ static QIcon themed(std::initializer_list<const char *> names, const char *bundl
 // Monochrome tray icon. Installed, it comes from the icon theme by name, so the panel
 // recolours it to match. Where the desktop has no such icon (AppImage, build dir), the
 // bundled copy is drawn to suit its light or dark scheme instead.
-static QIcon trayIcon()
+static QIcon trayIcon(bool dark)
 {
     // The desktop only sees a Flatpak's icons that carry its id.
     const QString name = qEnvironmentVariable("FLATPAK_ID", "suzune") + "-symbolic";
     if (QIcon::hasThemeIcon(name)) return QIcon::fromTheme(name);
     QFile f(":/qt/qml/Suzune/data/icons/suzune-symbolic.svg");
     if (!f.open(QIODevice::ReadOnly)) return QGuiApplication::windowIcon();
-    const bool dark = QGuiApplication::styleHints()->colorScheme() == Qt::ColorScheme::Dark;
     const QByteArray svg = f.readAll().replace("#232629", dark ? "#fcfcfc" : "#232629");
     QIcon icon;
     for (int s : {16, 22, 24, 32, 48, 64}) { // rendered at each size: crisp, not upscaled
@@ -88,8 +89,19 @@ static QByteArray programId(bool settled)
 Shell::Shell(Controller *eq, QObject *parent) : QObject(parent), eq_(eq), startedFrom_(programId(false))
 {
     qApp->installEventFilter(this);
-    icon_.setIcon(trayIcon());
-    connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged, this, [this] { icon_.setIcon(trayIcon()); });
+    icon_.setIcon(trayIcon(desktopDark()));
+    connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged, this, &Shell::schemeChanged);
+    // Outside KDE, the AppImage's Qt doesn't know the scheme: ask the desktop itself.
+    static const QString portal = "org.freedesktop.portal.Desktop", path = "/org/freedesktop/portal/desktop",
+                         settings = "org.freedesktop.portal.Settings", group = "org.freedesktop.appearance", key = "color-scheme";
+    auto bus = QDBusConnection::sessionBus();
+    bus.connect(portal, path, settings, "SettingChanged", this, SLOT(portalSetting(QString, QString, QDBusVariant)));
+    auto *w = new QDBusPendingCallWatcher(bus.asyncCall(QDBusMessage::createMethodCall(portal, path, settings, "Read") << group << key), this);
+    connect(w, &QDBusPendingCallWatcher::finished, this, [this, w] {
+        const QDBusPendingReply<QDBusVariant> r = *w;
+        if (!r.isError()) portalSetting(group, key, r.value());
+        w->deleteLater();
+    });
     menu_.addAction(QGuiApplication::windowIcon(), tr("Show Suzune Simpletune"), this, &Shell::showWindowRequested);
     // A plain action whose icon + text show the state (sync() swaps them); click toggles.
     enable_ = menu_.addAction(QString(), this, [this] { eq_->setEnabled(!eq_->enabled()); });
@@ -111,6 +123,28 @@ Shell::Shell(Controller *eq, QObject *parent) : QObject(parent), eq_(eq), starte
     connect(eq_, &Controller::stateChanged, this, &Shell::sync);
     sync();
     icon_.setVisible(tray());
+}
+
+void Shell::portalSetting(const QString &group, const QString &key, const QDBusVariant &value)
+{
+    if (group != "org.freedesktop.appearance" || key != "color-scheme") return;
+    QVariant v = value.variant();
+    if (v.canConvert<QDBusVariant>()) v = v.value<QDBusVariant>().variant(); // Read wraps it twice
+    portalScheme_ = v.toInt();
+    schemeChanged();
+}
+
+bool Shell::desktopDark() const
+{
+    const Qt::ColorScheme s = QGuiApplication::styleHints()->colorScheme();
+    if (s != Qt::ColorScheme::Unknown) return s == Qt::ColorScheme::Dark;
+    return portalScheme_ == 1 || portalScheme_ == -1; // GNOME's light style is "no preference"
+}
+
+void Shell::schemeChanged()
+{
+    icon_.setIcon(trayIcon(desktopDark()));
+    emit changed();
 }
 
 void Shell::rebuildPresets()
@@ -176,7 +210,7 @@ bool Shell::writeAutostart(bool on)
         f.write(QString("[Desktop Entry]\nType=Application\nName=Suzune Simpletune\n"
                         "Comment=Start the equalizer on login\nExec=\"%1\" --headless\nIcon=suzune\n"
                         "Terminal=false\nX-GNOME-Autostart-enabled=true\n")
-                    .arg(QCoreApplication::applicationFilePath()).toUtf8());
+                    .arg(program()).toUtf8());
     } else {
         QFile::remove(autostartFile());
     }

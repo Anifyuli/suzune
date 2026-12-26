@@ -122,6 +122,9 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.4.2" date="2026-12-26">
+      <description><p>In the AppImage, the tray icon and the System theme know the desktop's light or dark setting outside KDE too, and start on login keeps working.</p></description>
+    </release>
     <release version="0.4.1" date="2026-12-26">
       <description><p>In the AppImage and the Flatpak, the tray icon follows the light or dark theme.</p></description>
     </release>

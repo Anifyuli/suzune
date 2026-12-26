@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.2 · 26 December 2026
+
+### Fixed
+- AppImage: outside KDE, the tray icon and the "System" theme now know whether the desktop is light or dark from the start
+- AppImage: "start on login" keeps working after Suzune is closed. If you had it on, turn it off and on once
+
 ## 0.4.1 · 26 December 2026
 
 ### Fixed
