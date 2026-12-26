@@ -148,7 +148,7 @@ To build it yourself, see [packaging/flatpak](packaging/flatpak/io.github.anifyu
 
 Open **Presets → Laptop speakers**: Suzune recognizes your laptop and shows the presets made for it. Pick one and it plays.
 
-They come from [suzune-presets](https://github.com/Anifyuli/suzune-presets), with 67 laptops from ASUS, Dell and Lenovo so far. You can add yours there.
+They come from [suzune-presets](https://github.com/Anifyuli/suzune-presets), with 69 laptops from ASUS, Dell and Lenovo so far. You can add yours there.
 
 ## 🎧 Import a preset for your headphones
 
