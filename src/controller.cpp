@@ -189,6 +189,7 @@ void Controller::refreshDevices()
     }
     if (l != devices_) {
         devices_ = l;
+        for (const auto &d : l) qCDebug(lcSuzune).noquote() << "output found:" << d.toMap()["label"].toString() << "·" << d.toMap()["key"].toString();
         emit devicesChanged();
     }
 }
@@ -233,6 +234,7 @@ void Controller::poll()
     if (dev.isEmpty()) {
         // Our output vanished (Bluetooth off, USB DAC unplugged): step aside and
         // take whatever output the session manager falls back to.
+        if (!device_.isEmpty()) qCDebug(lcSuzune).noquote() << "output gone:" << device_["key"].toString();
         backend_->stop();
         device_.clear();
         refreshDevices();
@@ -254,7 +256,9 @@ bool Controller::startEq()
         backend_ = makeBackend();
         setExcluded(QSettings().value("excluded").toStringList());
     }
-    return backend_->start(dsp(), device_["sink"].toString());
+    const bool ok = backend_->start(dsp(), device_["sink"].toString());
+    qCDebug(lcSuzune).noquote() << "equalizer" << (ok ? "running through" : "FAILED to start through") << backend_->name() << "to" << device_["sink"].toString();
+    return ok;
 }
 
 // On, but not running: the sound server restarted, or the filter process died. Gives up
@@ -264,6 +268,7 @@ void Controller::revive()
 {
     if (!live_ || !enabled_ || device_.isEmpty() || backend_->running()) return;
     if (++tries_ > 5) {
+        qCWarning(lcSuzune, "the equalizer keeps stopping: giving up until it's turned on again");
         backend_->stop();
         enabled_ = false;
     } else {
@@ -290,6 +295,7 @@ void Controller::setDevice(const QVariantMap &dev)
         modified_ = false;
     }
     s.endGroup();
+    qCDebug(lcSuzune).noquote() << "output in use:" << dev["label"].toString() << "· preset" << preset_ << "·" << cur_.bands.size() << "bands";
     saveState(); // also records the device label
     resetHistory();
 
@@ -461,6 +467,7 @@ void Controller::setEnabled(bool on)
     if (!live_) enabled_ = on;
     else if (on) { tries_ = 0; enabled_ = !device_.isEmpty() && startEq(); }
     else { backend_->stop(); enabled_ = false; }
+    qCDebug(lcSuzune) << "equalizer turned" << (on ? "on" : "off");
     QSettings().setValue("enabled", enabled_);
     emit stateChanged();
 }
@@ -679,6 +686,7 @@ bool Controller::loadPreset(const QString &name)
 {
     Preset p;
     if (!readPreset(name, p)) return false;
+    qCDebug(lcSuzune).noquote() << "preset loaded:" << name;
     checkpoint();
     comparing_ = false;
     cur_ = p;
@@ -766,6 +774,7 @@ bool Controller::importFile(const QUrl &url)
 {
     QFile f(url.toLocalFile());
     if (!f.open(QIODevice::ReadOnly)) return false;
+    const QString note = QString::fromUtf8(f.peek(1024)).section('\n', 0, 0);
     const Preset parsed = f.peek(4) == "RIFF" ? fromImpulse(f.read(32 << 20)) // .irs, .wav
                                               : parseAutoEq(QString::fromUtf8(f.read(1 << 20)));
     if (parsed.bands.isEmpty()) return false;
@@ -777,7 +786,9 @@ bool Controller::importFile(const QUrl &url)
     cur_ = p;
     emit bandsChanged();
     touched();
-    return savePreset(name);
+    if (!savePreset(name)) return false;
+    if (note.startsWith(kNote)) setPresetNote(name, note.mid(kNote.size()));
+    return true;
 }
 
 bool Controller::exportFile(const QUrl &url) const

@@ -2,6 +2,7 @@
 #include <QList>
 #include <QNetworkAccessManager>
 #include <QObject>
+#include <QUrl>
 #include <QRegularExpression>
 #include <QVariant>
 
@@ -45,16 +46,42 @@ inline QList<int> searchAutoEq(const QList<AutoEqEntry> &all, const QString &que
     return out;
 }
 
-// Search the AutoEQ repository and import a headphone's ParametricEQ.txt in one go.
-// The index (~1 MB) is cached for a week; nothing is fetched until a search.
+// This computer's codec IDs ("17aa:5092") in the text of /proc/asound/card*/codec*.
+inline QStringList codecIds(const QString &text)
+{
+    static const QRegularExpression re("^Subsystem Id: 0x([0-9a-f]{4})([0-9a-f]{4})$", QRegularExpression::MultilineOption);
+    QStringList out;
+    for (auto it = re.globalMatch(text); it.hasNext();) {
+        const auto m = it.next();
+        out << m.captured(1) + ":" + m.captured(2);
+    }
+    return out;
+}
+
+// Up to `count` laptops in suzune-presets (folders: "ThinkPad/ThinkPad%20T480/…txt"),
+// spread over the list so every brand shows; not the ones with a codec in `own`.
+inline QStringList someLaptops(const QList<AutoEqEntry> &all, const QStringList &own, int count = 10)
+{
+    QStringList models, out;
+    for (const AutoEqEntry &e : all)
+        if (const QString m = QUrl::fromPercentEncoding(e.path.section('/', 1, 1).toUtf8()); !own.contains(e.source) && !models.contains(m)) models << m;
+    count = qMin(count, int(models.size()));
+    for (int i = 0; i < count; ++i) out << models[i * models.size() / count];
+    return out;
+}
+
+// Search a preset repository on GitHub and import a preset in one go: AutoEQ (headphones)
+// or suzune-presets (laptop speakers, whose "source" is the codec ID).
+// The index (AutoEQ's is ~1 MB) is cached; nothing is fetched until a search.
 class AutoEqSearch : public QObject {
     Q_OBJECT
     Q_PROPERTY(bool busy READ busy NOTIFY changed)
     Q_PROPERTY(QString error READ error NOTIFY changed)
-    Q_PROPERTY(QVariantList results READ results NOTIFY changed) // {index, name, source}
+    Q_PROPERTY(QVariantList results READ results NOTIFY changed) // {index, name, source}; laptops also {heading}, and index -1 for a model to search
 
 public:
-    explicit AutoEqSearch(Controller *eq, QObject *parent = nullptr);
+    enum Repo { Headphones, Laptops };
+    explicit AutoEqSearch(Controller *eq, Repo repo = Headphones, QObject *parent = nullptr);
     bool busy() const { return busy_; }
     QString error() const { return error_; }
     QVariantList results() const { return results_; }
@@ -66,11 +93,14 @@ signals:
     void imported(const QString &preset, bool ok);
 
 private:
+    QString cacheFile() const;
     void loadIndex();
     void setIndex(const QString &md);
     void fail(const QString &message);
 
     Controller *eq_;
+    const Repo repo_;
+    const QString base_;
     QNetworkAccessManager net_;
     QList<AutoEqEntry> entries_;
     QVariantList results_;

@@ -17,6 +17,7 @@
 #include <QImageReader>
 #include <QPixmap>
 #include <QSettings>
+#include <QTimer>
 #include <QProcess>
 #include <QRegularExpression>
 #include <QStandardPaths>
@@ -240,6 +241,21 @@ void Shell::setAdvanced(bool on)
 {
     QSettings().setValue("advanced", on);
     emit changed();
+}
+
+QString Shell::language()
+{
+    const QString l = QSettings().value("language").toString();
+    return languages().contains(l) ? l : "system";
+}
+
+void Shell::setLanguage(const QString &code)
+{
+    if (code == language() || !languages().contains(code)) return;
+    QSettings().setValue("language", code);
+    emit changed();
+    // Read once, at the start (main.cpp). Not at once: a CLI command still gets its answer.
+    QTimer::singleShot(200, this, [this] { emit restartRequested(false); });
 }
 
 bool Shell::systemFont() const { return QSettings().value("systemFont", false).toBool(); }

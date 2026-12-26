@@ -46,7 +46,7 @@ presets, a graphic EQ and tone controls, remembered per output device.
 - 💾 **Backup**: all settings and your presets in one file
 - 🔉 **Soft clip**: keep the preamp near 0 dB for full loudness, and loud peaks round off instead of crackling
 - 🧭 **Presets for everyday use**: laptop speakers, movies, gaming, late night, video calls and more, each with a one-line description
-- 🌏 **Speaks your language**: English, Indonesian, Japanese, Simplified and Traditional Chinese (incl. Taiwan)
+- 🌏 **Speaks your language** (or the one you choose in Settings): English, Indonesian, Japanese, Simplified and Traditional Chinese (incl. Taiwan)
 - 🔊 **PipeWire first**, with a PulseAudio fallback
 
 ## 📦 Install
@@ -91,6 +91,18 @@ sudo apt update
 sudo apt install suzune
 ```
 
+### Arch Linux
+
+Suzune isn't on the AUR. Download the `.pkg.tar.zst` from
+[Releases](https://github.com/Anifyuli/suzune/releases/latest), then:
+
+```sh
+sudo pacman -U ./suzune-*-x86_64.pkg.tar.zst
+```
+
+Or build it yourself: put the `PKGBUILD` from the same page in an empty folder and run `makepkg -si` there.
+Pacman won't update it by itself; repeat this for a new version.
+
 ### Any other distro: AppImage
 
 The AppImage runs on Debian 12, Ubuntu 22.04 and newer, and most distros from 2022 on.
@@ -133,7 +145,9 @@ To build it yourself, see [packaging/flatpak](packaging/flatpak/io.github.anifyu
 
 ## 💻 Presets for laptop speakers
 
-[suzune-presets](https://github.com/Anifyuli/suzune-presets) has ready-made ones for 65 laptops from ASUS, Dell and Lenovo.
+Open **Presets → Laptop speakers**: Suzune recognizes your laptop and shows the presets made for it. Pick one and it plays.
+
+They come from [suzune-presets](https://github.com/Anifyuli/suzune-presets), with 67 laptops from ASUS, Dell and Lenovo so far. You can add yours there.
 
 ## 🎧 Import a preset for your headphones
 
@@ -178,6 +192,7 @@ Suzune also reads these, from the same **Presets → Import file…** button:
 
 ```sh
 suzune status              # output, preset and filters
+suzune --verbose           # open it and print what it does, for bug reports (`suzune quit` first)
 suzune load "Bass Booster" # switch preset
 suzune import ~/Downloads/ParametricEQ.txt
 suzune tone bass_gain 4

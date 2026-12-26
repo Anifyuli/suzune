@@ -12,13 +12,14 @@ static const char *kUsage = R"(Usage: suzune [command]
 Without a command the window opens (or an open window is raised).
 
   --headless                    run the equalizer without a window
+  --verbose                     also print what Suzune is doing, for bug reports
   status                        show output device, preset and filters
   on | off                      enable or disable the equalizer
   config                        list the settings
   config <key> [value]          show or change one, e.g. config theme light
                                 keys: loudness crossfeed balance softclip
                                       autostart tray visualizer
-                                      visualizer-style mode font theme accent
+                                      visualizer-style mode font theme accent language
                                 loudness is off, subtle, normal or strong;
                                 balance goes from -100 (left) to 100 (right)
   compare [on|off]              hear the original at the same loudness (on), or the
@@ -105,6 +106,7 @@ const QList<Setting> &settings()
         {"mode", {"simple", "advanced"}, "advanced", "simple"},
         {"font", {"roboto", "system"}, "systemFont", "roboto"},
         {"theme", {"dark", "light", "system", "desktop"}, "appearance/theme", "dark"},
+        {"language", Shell::languages(), "language", "system"},
         {"accent", {}, "appearance/accent", "#8BD8A8"}, // #rrggbb or "system"
     };
     return s;
@@ -165,6 +167,7 @@ int config(Controller &eq, Shell *shell, const QStringList &a, QTextStream &out)
     else if (shell && k == "visualizer") shell->setVisualizer(on);
     else if (shell && k == "mode") shell->setAdvanced(on);
     else if (shell && k == "font") shell->setSystemFont(on);
+    else if (k == "language") { if (shell) shell->setLanguage(v); else QSettings().setValue(s.storeKey, v); }
     else if (QString(s.storeKey).startsWith("appearance/")) {
         // Stored here too: a tray-only instance has no window (no Main.qml) to store it.
         QSettings().setValue(s.storeKey, v);

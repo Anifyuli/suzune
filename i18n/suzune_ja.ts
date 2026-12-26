@@ -4,8 +4,8 @@
 <context>
     <name>AutoEqSearch</name>
     <message>
-        <source>Could not reach the AutoEQ list. Check your connection and try again.</source>
-        <translation>AutoEQ の一覧に接続できませんでした。接続を確認してもう一度お試しください。</translation>
+        <source>Could not reach the preset list. Check your connection and try again.</source>
+        <translation>プリセットの一覧を取得できませんでした。接続を確認してもう一度お試しください。</translation>
     </message>
     <message>
         <source>Could not download &quot;%1&quot;. Check your connection and try again.</source>
@@ -526,8 +526,28 @@
         <translation>Q 値</translation>
     </message>
     <message>
+        <source>Laptop speakers</source>
+        <translation>ノートPCのスピーカー</translation>
+    </message>
+    <message>
+        <source>Get a preset made for your laptop&apos;s speakers</source>
+        <translation>お使いのノートPCのスピーカー用プリセットを入手します</translation>
+    </message>
+    <message>
         <source>Export</source>
         <translation>書き出し</translation>
+    </message>
+    <message>
+        <source>Headphones</source>
+        <translation>ヘッドホン</translation>
+    </message>
+    <message>
+        <source>Find your model in AutoEQ</source>
+        <translation>AutoEQ で機種を探す</translation>
+    </message>
+    <message>
+        <source>Find the preset made for your laptop</source>
+        <translation>お使いのノートPC用プリセットを探す</translation>
     </message>
     <message>
         <source>Save the current sound as a ParametricEQ file</source>
@@ -716,6 +736,18 @@
         <translation>外観</translation>
     </message>
     <message>
+        <source>Language</source>
+        <translation>言語</translation>
+    </message>
+    <message>
+        <source>Suzune restarts to change it, so the sound pauses for a moment.</source>
+        <translation>変更時に Suzune が再起動するため、音が少し途切れます。</translation>
+    </message>
+    <message>
+        <source>Same as the system</source>
+        <translation>システムと同じ</translation>
+    </message>
+    <message>
         <source>Font</source>
         <translation>フォント</translation>
     </message>
@@ -896,6 +928,10 @@
         <translation>AutoEQ でお使いのヘッドホンを探すと、その機種の測定に基づく補正が使えます。プリセットから始めることもできます。</translation>
     </message>
     <message>
+        <source>Find your laptop</source>
+        <translation>ノートPCを探す</translation>
+    </message>
+    <message>
         <source>Now: %1</source>
         <translation>現在：%1</translation>
     </message>
@@ -954,6 +990,22 @@
     <message>
         <source>Save the name and description</source>
         <translation>名前と説明を保存します</translation>
+    </message>
+    <message>
+        <source>Your laptop</source>
+        <translation>お使いのノートPC</translation>
+    </message>
+    <message>
+        <source>Other laptops</source>
+        <translation>ほかのノートPC</translation>
+    </message>
+    <message>
+        <source>Laptop model, e.g. ThinkPad T480</source>
+        <translation>ノートPCの機種名（例：ThinkPad T480）</translation>
+    </message>
+    <message>
+        <source>Your laptop wasn&apos;t recognized: search for its model. These presets are for the built-in speakers, so unplug your headphones first.</source>
+        <translation>お使いのノートPCを認識できませんでした。機種名で検索してください。内蔵スピーカー用なので、先にヘッドホンを外してください。</translation>
     </message>
     <message>
         <source>Back up settings and presets</source>
@@ -1338,6 +1390,10 @@
     <message>
         <source>Import an EQ file</source>
         <translation>EQ ファイルを読み込む</translation>
+    </message>
+    <message>
+        <source>These presets are for the built-in speakers, so unplug your headphones first.</source>
+        <translation>内蔵スピーカー用のプリセットです。先にヘッドホンを外してください。</translation>
     </message>
     <message>
         <source>Delete this preset for good</source>

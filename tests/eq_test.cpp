@@ -26,6 +26,14 @@ int main()
         assert(hits.size() == 2 && hits[0] == 1 && hits[1] == 2); // "QKZ…" before "…QKZ"
         assert(searchAutoEq(all, "aero anc").size() == 1);
         assert(searchAutoEq(all, "  ").isEmpty());
+
+        // suzune-presets lists files, by codec ID
+        const auto own = parseAutoEqIndex("- [ThinkPad X1 (2293) Warm](./ThinkPad/X1%20%282293%29/X1%20%282293%29%20Warm.txt) by 17aa:2293\n");
+        assert(own.size() == 1 && own[0].source == "17aa:2293" && own[0].path.endsWith("%20Warm.txt"));
+        const auto few = parseAutoEqIndex("- [A 1 Warm](./A/A%201/A%201%20Warm.txt) by 1:1\n- [A 1 Even](./A/A%201/A%201%20Even.txt) by 1:1\n"
+                                          "- [B (2)](./B/B%20%282%29/B%20%282%29.txt) by 2:2\n- [C](./C/C/C.txt) by 3:3\n");
+        assert((someLaptops(few, {"3:3"}) == QStringList{"A 1", "B (2)"}) && someLaptops(few, {}, 1).size() == 1 && someLaptops({}, {}).isEmpty());
+        assert(codecIds("Codec: Realtek ALC257\nVendor Id: 0x10ec0257\nSubsystem Id: 0x17aa5092\nRevision Id: 0x100001\n") == QStringList{"17aa:5092"});
     }
 
     // Real AutoEQ output style, plus EqualizerAPO aliases and an unsupported type.

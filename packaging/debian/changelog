@@ -1,3 +1,9 @@
+suzune (0.5.0-1) unstable; urgency=medium
+
+  * Presets for laptop speakers, found in the app; language setting; --verbose
+
+ -- Anifyuli <anifyuli@users.noreply.github.com>  Sat, 26 Dec 2026 23:30:00 +0700
+
 suzune (0.4.3-1) unstable; urgency=medium
 
   * Dialogs dim the window in the dark theme; the Delete button stays readable

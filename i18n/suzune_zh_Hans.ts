@@ -4,8 +4,8 @@
 <context>
     <name>AutoEqSearch</name>
     <message>
-        <source>Could not reach the AutoEQ list. Check your connection and try again.</source>
-        <translation>无法连接 AutoEQ 列表。请检查网络连接后重试。</translation>
+        <source>Could not reach the preset list. Check your connection and try again.</source>
+        <translation>无法获取预设列表。请检查网络连接后重试。</translation>
     </message>
     <message>
         <source>Could not download &quot;%1&quot;. Check your connection and try again.</source>
@@ -526,8 +526,28 @@
         <translation>品质因数（Q）</translation>
     </message>
     <message>
+        <source>Laptop speakers</source>
+        <translation>笔记本扬声器</translation>
+    </message>
+    <message>
+        <source>Get a preset made for your laptop&apos;s speakers</source>
+        <translation>获取专为您的笔记本扬声器制作的预设</translation>
+    </message>
+    <message>
         <source>Export</source>
         <translation>导出</translation>
+    </message>
+    <message>
+        <source>Headphones</source>
+        <translation>耳机</translation>
+    </message>
+    <message>
+        <source>Find your model in AutoEQ</source>
+        <translation>在 AutoEQ 中查找您的型号</translation>
+    </message>
+    <message>
+        <source>Find the preset made for your laptop</source>
+        <translation>查找专为您的笔记本制作的预设</translation>
     </message>
     <message>
         <source>Save the current sound as a ParametricEQ file</source>
@@ -716,6 +736,18 @@
         <translation>外观</translation>
     </message>
     <message>
+        <source>Language</source>
+        <translation>语言</translation>
+    </message>
+    <message>
+        <source>Suzune restarts to change it, so the sound pauses for a moment.</source>
+        <translation>更改语言时 Suzune 会重新启动，声音会短暂中断。</translation>
+    </message>
+    <message>
+        <source>Same as the system</source>
+        <translation>跟随系统</translation>
+    </message>
+    <message>
         <source>Font</source>
         <translation>字体</translation>
     </message>
@@ -896,6 +928,10 @@
         <translation>在 AutoEQ 中查找您的耳机，获取针对该型号实测的校正，或从预设开始。</translation>
     </message>
     <message>
+        <source>Find your laptop</source>
+        <translation>查找您的笔记本</translation>
+    </message>
+    <message>
         <source>Now: %1</source>
         <translation>当前：%1</translation>
     </message>
@@ -954,6 +990,22 @@
     <message>
         <source>Save the name and description</source>
         <translation>保存名称和说明</translation>
+    </message>
+    <message>
+        <source>Your laptop</source>
+        <translation>您的笔记本</translation>
+    </message>
+    <message>
+        <source>Other laptops</source>
+        <translation>其他笔记本</translation>
+    </message>
+    <message>
+        <source>Laptop model, e.g. ThinkPad T480</source>
+        <translation>笔记本型号，例如 ThinkPad T480</translation>
+    </message>
+    <message>
+        <source>Your laptop wasn&apos;t recognized: search for its model. These presets are for the built-in speakers, so unplug your headphones first.</source>
+        <translation>未能识别您的笔记本：请搜索型号。这些预设用于内置扬声器，请先拔下耳机。</translation>
     </message>
     <message>
         <source>Back up settings and presets</source>
@@ -1338,6 +1390,10 @@
     <message>
         <source>Import an EQ file</source>
         <translation>导入 EQ 文件</translation>
+    </message>
+    <message>
+        <source>These presets are for the built-in speakers, so unplug your headphones first.</source>
+        <translation>这些预设用于内置扬声器，请先拔下耳机。</translation>
     </message>
     <message>
         <source>Delete this preset for good</source>

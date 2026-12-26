@@ -73,6 +73,7 @@ jobs:
       - if: github.ref_type == 'tag'
         uses: softprops/action-gh-release@v2
         with:
+          name: Suzune Simpletune ${{ github.ref_name }}
           files: "Suzune_Simpletune-*.AppImage"
 
   flatpak:
@@ -99,7 +100,35 @@ jobs:
       - if: github.ref_type == 'tag'
         uses: softprops/action-gh-release@v2
         with:
+          name: Suzune Simpletune ${{ github.ref_name }}
           files: "Suzune_Simpletune-*.flatpak"
+
+  arch:
+    # The AUR takes no new accounts, so the package and its PKGBUILD go with the release.
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    container: archlinux:base-devel
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          pacman -Syu --noconfirm --needed pacman-contrib
+          useradd -m builder
+          echo 'builder ALL=(ALL) NOPASSWD: /usr/bin/pacman' > /etc/sudoers.d/builder
+          install -d -o builder out
+          install -o builder packaging/arch/PKGBUILD out/
+          cd out
+          grep -qx "pkgver=${GITHUB_REF_NAME#v}" PKGBUILD
+          runuser -u builder -- updpkgsums
+          runuser -u builder -- makepkg --syncdeps --noconfirm
+          pacman -U --noconfirm suzune-*.pkg.tar.zst
+          suzune help > /dev/null
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: Suzune Simpletune ${{ github.ref_name }}
+          files: |
+            out/suzune-*.pkg.tar.zst
+            out/PKGBUILD
 
   flatpark:
     # Tells FlatPark about the release, so its users get it within minutes. Needs no

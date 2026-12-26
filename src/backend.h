@@ -1,7 +1,10 @@
 #pragma once
 #include "eq.h"
+#include <QLoggingCategory>
 #include <QStringList>
 #include <memory>
+
+Q_DECLARE_LOGGING_CATEGORY(lcSuzune) // qCDebug(lcSuzune): shown with --verbose
 
 inline constexpr const char *kSink = "suzune_eq";
 

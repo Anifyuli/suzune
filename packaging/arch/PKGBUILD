@@ -1,0 +1,31 @@
+# Maintainer: Anifyuli <anifyuli@users.noreply.github.com>
+# Not on the AUR. Releases carry the built package and this file with the checksum filled in.
+pkgname=suzune
+pkgver=0.5.0
+pkgrel=1
+pkgdesc="Simple output equalizer for PipeWire and PulseAudio"
+arch=('x86_64')
+url="https://github.com/Anifyuli/suzune"
+license=('GPL-3.0-or-later AND Apache-2.0 AND OFL-1.1')
+depends=('gcc-libs' 'glibc' 'hicolor-icon-theme' 'libpipewire' 'libpulse' 'qt6-base' 'qt6-declarative' 'qt6-svg')
+makedepends=('cmake' 'qt6-tools')
+optdepends=('pipewire: filters inside PipeWire, with the least delay')
+options=('!debug')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/v$pkgver/$pkgname-$pkgver.tar.gz")
+sha256sums=('SKIP') # filled in by the release (updpkgsums)
+
+build() {
+  cmake -S "$pkgname-$pkgver" -B build -DCMAKE_BUILD_TYPE=None -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_SKIP_INSTALL_RPATH=ON -Wno-dev
+  cmake --build build
+}
+
+check() {
+  ctest --test-dir build --output-on-failure
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  install -Dm644 "$pkgname-$pkgver/data/fonts/OFL.txt" "$pkgdir/usr/share/licenses/$pkgname/OFL.txt"
+  install -Dm644 "$pkgname-$pkgver/data/icons/LICENSE.md" "$pkgdir/usr/share/licenses/$pkgname/icons.md"
+}

@@ -4,8 +4,8 @@
 <context>
     <name>AutoEqSearch</name>
     <message>
-        <source>Could not reach the AutoEQ list. Check your connection and try again.</source>
-        <translation>Daftar AutoEQ tidak dapat dijangkau. Periksa koneksi Anda lalu coba lagi.</translation>
+        <source>Could not reach the preset list. Check your connection and try again.</source>
+        <translation>Daftar preset tidak dapat dijangkau. Periksa koneksi Anda lalu coba lagi.</translation>
     </message>
     <message>
         <source>Could not download &quot;%1&quot;. Check your connection and try again.</source>
@@ -526,8 +526,28 @@
         <translation>Kualitas (Q)</translation>
     </message>
     <message>
+        <source>Laptop speakers</source>
+        <translation>Speaker laptop</translation>
+    </message>
+    <message>
+        <source>Get a preset made for your laptop&apos;s speakers</source>
+        <translation>Ambil preset yang dibuat untuk speaker laptopmu</translation>
+    </message>
+    <message>
         <source>Export</source>
         <translation>Ekspor</translation>
+    </message>
+    <message>
+        <source>Headphones</source>
+        <translation>Headphone</translation>
+    </message>
+    <message>
+        <source>Find your model in AutoEQ</source>
+        <translation>Cari modelmu di AutoEQ</translation>
+    </message>
+    <message>
+        <source>Find the preset made for your laptop</source>
+        <translation>Cari preset yang dibuat untuk laptopmu</translation>
     </message>
     <message>
         <source>Save the current sound as a ParametricEQ file</source>
@@ -716,6 +736,18 @@
         <translation>Tampilan</translation>
     </message>
     <message>
+        <source>Language</source>
+        <translation>Bahasa</translation>
+    </message>
+    <message>
+        <source>Suzune restarts to change it, so the sound pauses for a moment.</source>
+        <translation>Suzune dimulai ulang untuk menggantinya, jadi suara terhenti sebentar.</translation>
+    </message>
+    <message>
+        <source>Same as the system</source>
+        <translation>Ikuti sistem</translation>
+    </message>
+    <message>
         <source>Font</source>
         <translation>Fon</translation>
     </message>
@@ -896,6 +928,10 @@
         <translation>Cari headphone-mu di AutoEQ untuk koreksi yang diukur dari model yang sama, atau mulai dari preset.</translation>
     </message>
     <message>
+        <source>Find your laptop</source>
+        <translation>Cari laptopmu</translation>
+    </message>
+    <message>
         <source>Now: %1</source>
         <translation>Sekarang: %1</translation>
     </message>
@@ -954,6 +990,22 @@
     <message>
         <source>Save the name and description</source>
         <translation>Simpan nama dan keterangan</translation>
+    </message>
+    <message>
+        <source>Your laptop</source>
+        <translation>Laptopmu</translation>
+    </message>
+    <message>
+        <source>Other laptops</source>
+        <translation>Laptop lain</translation>
+    </message>
+    <message>
+        <source>Laptop model, e.g. ThinkPad T480</source>
+        <translation>Model laptop, mis. ThinkPad T480</translation>
+    </message>
+    <message>
+        <source>Your laptop wasn&apos;t recognized: search for its model. These presets are for the built-in speakers, so unplug your headphones first.</source>
+        <translation>Laptopmu tidak dikenali: cari modelnya. Preset ini untuk speaker bawaan, jadi cabut dulu headphone-mu.</translation>
     </message>
     <message>
         <source>Back up settings and presets</source>
@@ -1338,6 +1390,10 @@
     <message>
         <source>Import an EQ file</source>
         <translation>Impor file EQ</translation>
+    </message>
+    <message>
+        <source>These presets are for the built-in speakers, so unplug your headphones first.</source>
+        <translation>Preset ini untuk speaker bawaan, jadi cabut dulu headphone-mu.</translation>
     </message>
     <message>
         <source>Delete this preset for good</source>

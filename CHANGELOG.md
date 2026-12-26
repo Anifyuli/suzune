@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.5.0 · 26 December 2026
+
+### New
+- **Presets for laptop speakers**: Suzune recognizes your laptop and offers the presets made for it, from [suzune-presets](https://github.com/Anifyuli/suzune-presets). Other models are a search away
+- **Language**: choose it in Settings, or keep the system's
+- `suzune --verbose` prints what Suzune is doing, for bug reports
+- Arch Linux package
+
+### Changed
+- The Presets page has a clear place for headphones and one for laptop speakers
+- An imported preset keeps its description
+
+### Fixed
+- No more "Failed to register with host portal" message at the start
+
 ## 0.4.3 · 26 December 2026
 
 ### Fixed

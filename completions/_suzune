@@ -16,6 +16,7 @@ _suzune() {
     local -a commands
     commands=(
         '--headless:run the equalizer without a window'
+        '--verbose:also print what Suzune is doing'
         'status:show output device, preset and filters'
         'on:enable the equalizer'
         'off:disable the equalizer'
@@ -52,10 +53,11 @@ _suzune() {
         compare) (( CURRENT == 3 )) && _values value on off ;;
         config)
             if (( CURRENT == 3 )); then
-                _values setting loudness crossfeed balance softclip autostart tray visualizer visualizer-style mode font theme accent
+                _values setting loudness crossfeed balance softclip autostart tray visualizer visualizer-style mode font theme accent language
             elif (( CURRENT == 4 )); then
                 case $words[3] in
                     crossfeed|softclip|autostart|tray|visualizer) _values value on off ;;
+                    language) _values language system en id ja zh_CN zh_HK zh_TW ;;
                     visualizer-style) _values style bars peaks mirror dots line wave ;;
                     mode) _values mode simple advanced ;;
                     font) _values font roboto system ;;

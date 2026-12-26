@@ -23,6 +23,8 @@
 #include <thread>
 #include <vector>
 
+Q_LOGGING_CATEGORY(lcSuzune, "suzune", QtInfoMsg)
+
 // The default stays on the real output, so nothing "switches" at login; Streams moves
 // the apps into the EQ. Only an output picked in Settings needs to become the default.
 static void ensureDefault(const QString &target)
@@ -209,9 +211,11 @@ public:
 
         // Child dies with us, so a crash never leaves a dangling sink.
         proc.setChildProcessModifier([] { prctl(PR_SET_PDEATHSIG, SIGTERM); });
+        if (lcSuzune().isDebugEnabled()) proc.setProcessChannelMode(QProcess::ForwardedErrorChannel);
+        qCDebug(lcSuzune) << "starting: pipewire -c" << path;
         proc.start("pipewire", {"-c", path});
-        if (!proc.waitForStarted()) return false;
-        if (!pw->waitForNode(kSink, 2000)) { stop(); return false; }
+        if (!proc.waitForStarted()) { qCWarning(lcSuzune) << "could not start pipewire:" << proc.errorString(); return false; }
+        if (!pw->waitForNode(kSink, 2000)) { qCWarning(lcSuzune, "the EQ output did not appear"); stop(); return false; }
         route();
         return true;
     }

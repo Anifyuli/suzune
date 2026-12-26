@@ -7,16 +7,18 @@ function __suzune_sinks
     suzune devices 2>/dev/null | string match -r '\S+$'
 end
 
-set -l cmds --headless status on off config compare devices presets load next prev undo redo save delete rename describe import export backup restore preamp band tone output quit help
+set -l cmds --headless --verbose status on off config compare devices presets load next prev undo redo save delete rename describe import export backup restore preamp band tone output quit help
 complete -c suzune -f
 complete -c suzune -n "not __fish_seen_subcommand_from $cmds" -l headless -d 'Run the equalizer without a window'
+complete -c suzune -n "not __fish_seen_subcommand_from $cmds" -l verbose -d 'Also print what Suzune is doing'
 complete -c suzune -n "not __fish_seen_subcommand_from $cmds" -a status -d 'Show output device, preset and filters'
 complete -c suzune -n "not __fish_seen_subcommand_from $cmds" -a on -d 'Enable the equalizer'
 complete -c suzune -n "not __fish_seen_subcommand_from $cmds" -a off -d 'Disable the equalizer'
 complete -c suzune -n "not __fish_seen_subcommand_from $cmds" -a config -d 'List, show or change settings'
-complete -c suzune -n "__fish_seen_subcommand_from config; and test (count (commandline -opc)) -eq 2" -a "loudness crossfeed balance softclip autostart tray visualizer visualizer-style mode font theme accent"
+complete -c suzune -n "__fish_seen_subcommand_from config; and test (count (commandline -opc)) -eq 2" -a "loudness crossfeed balance softclip autostart tray visualizer visualizer-style mode font theme accent language"
 complete -c suzune -n "__fish_seen_subcommand_from config; and __fish_seen_subcommand_from crossfeed softclip autostart tray visualizer; and test (count (commandline -opc)) -eq 3" -a "on off"
 complete -c suzune -n "__fish_seen_subcommand_from config; and __fish_seen_subcommand_from visualizer-style; and test (count (commandline -opc)) -eq 3" -a "bars peaks mirror dots line wave"
+complete -c suzune -n "__fish_seen_subcommand_from config; and __fish_seen_subcommand_from language; and test (count (commandline -opc)) -eq 3" -a "system en id ja zh_CN zh_HK zh_TW"
 complete -c suzune -n "__fish_seen_subcommand_from config; and __fish_seen_subcommand_from loudness; and test (count (commandline -opc)) -eq 3" -a "off subtle normal strong"
 complete -c suzune -n "__fish_seen_subcommand_from config; and __fish_seen_subcommand_from mode; and test (count (commandline -opc)) -eq 3" -a "simple advanced"
 complete -c suzune -n "__fish_seen_subcommand_from config; and __fish_seen_subcommand_from font; and test (count (commandline -opc)) -eq 3" -a "roboto system"

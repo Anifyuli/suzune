@@ -576,6 +576,46 @@ ApplicationWindow {
     // Every labelled button on a page: one shape, one icon size. "tonal" for what the page is
     // for (save, add), "outline" for the rest, "danger" for what can't be undone. Dialogs use
     // flat text buttons.
+    // A wide button with a title and a line under it, and a magnifier: it opens a search.
+    component FindCard: Button {
+        id: find
+        property string subtitle
+        Layout.fillWidth: true
+        Layout.fillHeight: true // as tall as its neighbour
+        padding: 16
+        topInset: 0; bottomInset: 0
+        Accessible.description: subtitle
+        contentItem: RowLayout {
+            spacing: 16
+            IconImage {
+                source: find.icon.source
+                sourceSize: Qt.size(win.sp(28), win.sp(28))
+                color: win.m3.primary
+            }
+            ColumnLayout {
+                spacing: 2
+                Label { text: find.text; font.pixelSize: win.sp(16); font.weight: Font.Medium; Layout.fillWidth: true; elide: Text.ElideRight }
+                Label { text: find.subtitle; color: win.m3.surfaceVariantInk; font.pixelSize: win.sp(12); Layout.fillWidth: true; wrapMode: Text.WordWrap }
+            }
+            IconImage {
+                source: "data/icons/search.svg"
+                sourceSize: Qt.size(win.sp(20), win.sp(20))
+                color: win.m3.surfaceVariantInk
+            }
+        }
+        background: Rectangle {
+            radius: 16
+            color: win.m3.surfaceContainerHigh
+            border.width: find.visualFocus ? 2 : 0
+            border.color: win.m3.primary
+            Rectangle { // hover, press
+                anchors.fill: parent
+                radius: parent.radius
+                color: win.alpha(win.m3.surfaceInk, find.down ? 0.12 : find.hovered ? 0.08 : 0)
+            }
+        }
+    }
+
     component ActionButton: Button {
         id: action
         property string tip
@@ -1725,23 +1765,39 @@ ApplicationWindow {
     }
 
     component PresetsPage: Page {
-        Flow { // wraps in a narrow window or a long language
+        GridLayout { // the two places to find a preset, side by side if they fit
             Layout.fillWidth: true
-            spacing: 8
+            columns: width > win.sp(520) ? 2 : 1
+            uniformCellWidths: true
+            columnSpacing: 8; rowSpacing: 8
+            FindCard {
+                icon.source: "data/icons/headphones.svg"
+                text: qsTr("Headphones")
+                subtitle: qsTr("Find your model in AutoEQ")
+                onClicked: autoeqDialog.open()
+            }
+            FindCard {
+                icon.source: "data/icons/laptop.svg"
+                text: qsTr("Laptop speakers")
+                subtitle: qsTr("Find the preset made for your laptop")
+                onClicked: laptopDialog.open()
+            }
+        }
+
+        GridLayout {
+            Layout.fillWidth: true
+            columns: width > win.sp(520) ? 3 : 1
+            uniformCellWidths: true
+            columnSpacing: 8; rowSpacing: 8
             ActionButton {
+                Layout.fillWidth: true
                 text: qsTr("Save as…")
                 tip: qsTr("Save the current sound as a new preset")
                 icon.source: "data/icons/Add_Icon.svg"
                 onClicked: { nameField.text = eq.isBuiltin(eq.preset) ? "" : eq.preset; saveDialog.open() }
             }
             ActionButton {
-                kind: "outline"
-                text: qsTr("Search AutoEQ")
-                icon.source: "data/icons/search.svg"
-                onClicked: autoeqDialog.open()
-                tip: qsTr("Search AutoEQ for your headphones and import their correction")
-            }
-            ActionButton {
+                Layout.fillWidth: true
                 kind: "outline"
                 text: qsTr("Import file…")
                 tip: qsTr("Import an EQ file")
@@ -1749,6 +1805,7 @@ ApplicationWindow {
                 onClicked: importDialog.open()
             }
             ActionButton {
+                Layout.fillWidth: true
                 kind: "outline"
                 text: qsTr("Export")
                 tip: qsTr("Save the current sound as a ParametricEQ file")
@@ -2186,6 +2243,21 @@ ApplicationWindow {
                 anchors.fill: parent
                 spacing: 20
                 SettingRow {
+                    title: qsTr("Language")
+                    subtitle: qsTr("Suzune restarts to change it, so the sound pauses for a moment.")
+                    ComboBox {
+                        width: win.sp(320)
+                        font.pixelSize: win.sp(16)
+                        textRole: "label"
+                        valueRole: "code"
+                        model: [{label: qsTr("Same as the system"), code: "system"}, {label: "English", code: "en"},
+                                {label: "Bahasa Indonesia", code: "id"}, {label: "日本語", code: "ja"}, {label: "简体中文", code: "zh_CN"},
+                                {label: "繁體中文", code: "zh_HK"}, {label: "繁體中文（台灣）", code: "zh_TW"}]
+                        currentIndex: Math.max(0, model.findIndex(l => l.code === shell.language))
+                        onActivated: shell.language = currentValue
+                    }
+                }
+                SettingRow {
                     title: qsTr("Font")
                     subtitle: shell.systemFont ? qsTr("Using your system font (%1).").arg(shell.systemFontFamily)
                                                : qsTr("Roboto, the Material default.")
@@ -2591,8 +2663,15 @@ ApplicationWindow {
                         visible: !guide.speaker
                         text: qsTr("Search AutoEQ")
                         tip: qsTr("Search AutoEQ for your headphones and import their correction")
-                        icon.source: "data/icons/search.svg"
+                        icon.source: "data/icons/headphones.svg"
                         onClicked: autoeqDialog.open()
+                    }
+                    ActionButton {
+                        visible: guide.speaker
+                        text: qsTr("Find your laptop")
+                        tip: qsTr("Get a preset made for your laptop's speakers")
+                        icon.source: "data/icons/laptop.svg"
+                        onClicked: laptopDialog.open()
                     }
                     Repeater {
                         model: guide.speaker ? ["Laptop Speakers", "Small Speakers", "Movies", "Flat"] : ["Warm", "Bass Booster", "Vocal Booster", "Flat"]
@@ -2740,19 +2819,22 @@ ApplicationWindow {
         onAccepted: { if (seenBox.checked) hints.importHelpSeen = true; importDialog.open() }
     }
 
-    // Find headphones in the AutoEQ repository and import their ParametricEQ in one click.
-    ModalDialog {
-        id: autoeqDialog
-        title: qsTr("Find your headphones")
+    // Search a preset repository and import from it in one click.
+    component SearchDialog: ModalDialog {
+        id: search
+        required property var repo
+        property alias placeholder: searchField.placeholderText
+        property string hint
+        property string sourceText: "%1"
         anchors.centerIn: parent
         width: Math.min(win.sp(520), win.width - 48)
         height: Math.min(560, win.height - 48)
-        onOpened: { searchField.forceActiveFocus(); searchField.selectAll() }
+        onOpened: { searchField.forceActiveFocus(); searchField.selectAll(); repo.search(searchField.text) }
         Connections {
-            target: autoeq
+            target: search.repo
             function onImported(preset, ok) {
                 if (!ok) return // the error shows in the dialog
-                autoeqDialog.close()
+                search.close()
                 win.toast(qsTr("Imported as \"%1\"").arg(preset))
             }
         }
@@ -2762,49 +2844,61 @@ ApplicationWindow {
             TextField {
                 id: searchField
                 Layout.fillWidth: true
-                placeholderText: qsTr("Headphone or earphone model, e.g. HD 650")
                 font.pixelSize: win.sp(16)
                 Accessible.name: placeholderText
                 onTextChanged: searchDelay.restart()
-                Timer { id: searchDelay; interval: 250; onTriggered: autoeq.search(searchField.text) }
+                Timer { id: searchDelay; interval: 250; onTriggered: search.repo.search(searchField.text) }
             }
             Label {
                 Layout.fillWidth: true
                 wrapMode: Text.WordWrap
                 visible: text !== ""
-                color: autoeq.error ? win.m3.error : win.m3.surfaceVariantInk
+                color: search.repo.error ? win.m3.error : win.m3.surfaceVariantInk
                 font.pixelSize: win.sp(12)
-                text: autoeq.error ? autoeq.error
-                     : autoeq.busy ? qsTr("Loading…")
-                     : searchField.text.trim() === "" ? qsTr("From the AutoEQ repository on GitHub, with its default target. autoeq.app has more targets: download from there and choose the file instead.")
-                     : autoeq.results.length === 0 ? qsTr("Nothing found. Try fewer words, or only the model number.")
+                text: search.repo.error ? search.repo.error
+                     : search.repo.busy ? qsTr("Loading…")
+                     : searchField.text.trim() === "" ? search.hint
+                     : search.repo.results.length === 0 ? qsTr("Nothing found. Try fewer words, or only the model number.")
                      : ""
             }
             ListView {
-                id: results
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 clip: true
-                model: autoeq.results
+                model: search.repo.results
                 ScrollBar.vertical: ThinBar {}
                 boundsBehavior: Flickable.StopAtBounds
                 delegate: ItemDelegate {
                     required property var modelData
                     width: ListView.view.width
-                    enabled: !autoeq.busy
+                    enabled: !search.repo.busy
                     focusPolicy: Qt.StrongFocus
-                    onClicked: autoeq.importEntry(modelData.index)
+                    onClicked: modelData.index < 0 ? searchField.text = modelData.name : search.repo.importEntry(modelData.index)
                     Accessible.name: modelData.name
-                    Accessible.description: qsTr("by %1").arg(modelData.source)
+                    Accessible.description: search.sourceText.arg(modelData.source)
                     contentItem: ColumnLayout {
                         spacing: 0
+                        SectionLabel {
+                            visible: !!modelData.heading
+                            text: modelData.heading === "own" ? qsTr("Your laptop") : qsTr("Other laptops")
+                            Layout.bottomMargin: 8
+                        }
                         Label { text: modelData.name; font.pixelSize: win.sp(14); Layout.fillWidth: true; elide: Text.ElideRight }
-                        Label { text: qsTr("by %1").arg(modelData.source); color: win.m3.surfaceVariantInk; font.pixelSize: win.sp(12); Layout.fillWidth: true; elide: Text.ElideRight }
+                        Label { visible: modelData.source !== ""; text: search.sourceText.arg(modelData.source); color: win.m3.surfaceVariantInk; font.pixelSize: win.sp(12); Layout.fillWidth: true; elide: Text.ElideRight }
                     }
                 }
-                BusyIndicator { anchors.centerIn: parent; running: autoeq.busy; visible: running }
+                BusyIndicator { anchors.centerIn: parent; running: search.repo.busy; visible: running }
             }
         }
+    }
+
+    SearchDialog {
+        id: autoeqDialog
+        repo: autoeq
+        title: qsTr("Find your headphones")
+        placeholder: qsTr("Headphone or earphone model, e.g. HD 650")
+        hint: qsTr("From the AutoEQ repository on GitHub, with its default target. autoeq.app has more targets: download from there and choose the file instead.")
+        sourceText: qsTr("by %1")
         footer: DialogButtonBox {
             TextButton {
                 text: qsTr("Choose file…")
@@ -2812,6 +2906,23 @@ ApplicationWindow {
                 DialogButtonBox.buttonRole: DialogButtonBox.HelpRole
                 onClicked: { autoeqDialog.close(); hints.importHelpSeen ? importDialog.open() : importHelp.open() }
             }
+            TextButton {
+                text: qsTr("Cancel")
+                tip: qsTr("Close without changing anything")
+                DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
+            }
+        }
+    }
+
+    // Speaker presets from github.com/Anifyuli/suzune-presets; opens on this very laptop's.
+    SearchDialog {
+        id: laptopDialog
+        repo: laptops
+        title: qsTr("Find your laptop")
+        placeholder: qsTr("Laptop model, e.g. ThinkPad T480")
+        hint: laptops.results.some(r => r.heading === "own") ? qsTr("These presets are for the built-in speakers, so unplug your headphones first.")
+                                         : qsTr("Your laptop wasn't recognized: search for its model. These presets are for the built-in speakers, so unplug your headphones first.")
+        footer: DialogButtonBox {
             TextButton {
                 text: qsTr("Cancel")
                 tip: qsTr("Close without changing anything")
