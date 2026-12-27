@@ -121,16 +121,22 @@ Download it from [Releases](https://github.com/Anifyuli/suzune/releases/latest).
 
 ### Flatpak (experimental)
 
-> [!WARNING]
-> The Flatpak is an experiment: it isn't on Flathub yet, and it doesn't update by itself.
-> If your distro has a package above, use that one.
-
-Download the `.flatpak` file from [Releases](https://github.com/Anifyuli/suzune/releases/latest), then:
+Suzune is on [FlatPark](https://flatpark.org/apps/io.github.anifyuli.suzune), a community Flatpak repository. Updates come with your other Flatpak apps:
 
 ```sh
-flatpak install --user ./Suzune_Simpletune-*-experimental.flatpak
+flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+flatpak remote-add --if-not-exists flatpark https://dl.flatpark.org/flatpark.flatpakrepo
+flatpak install flatpark io.github.anifyuli.suzune
 flatpak run io.github.anifyuli.suzune
 ```
+
+Once the FlatPark repository is added, you can also find Suzune in Discover or GNOME Software.
+
+> [!NOTE]
+> The Flatpak is still experimental, and it isn't on Flathub. If your distro has a package above, use that one.
+
+Without FlatPark: download the `.flatpak` file from [Releases](https://github.com/Anifyuli/suzune/releases/latest) and run
+`flatpak install --user ./Suzune_Simpletune-*-experimental.flatpak`. That one doesn't update by itself.
 
 What is different there:
 
