@@ -1,6 +1,9 @@
 #include "spectrum.h"
+#include "backend.h"
 #include "eq.h"
+#include "pulse.h"
 #include <pulse/simple.h>
+#include <QCoreApplication>
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -11,7 +14,9 @@ Spectrum::Spectrum(QObject *parent) : QObject(parent)
 {
     timer_.setInterval(33); // ~30 fps
     connect(&timer_, &QTimer::timeout, this, &Spectrum::tick);
+    connect(&Pulse::get(), &Pulse::inputsChanged, this, [this] { updatePlaying(); });
     worker_ = std::thread(&Spectrum::capture, this);
+    updatePlaying();
 }
 
 Spectrum::~Spectrum()
@@ -22,10 +27,9 @@ Spectrum::~Spectrum()
 
 void Spectrum::setActive(bool on)
 {
-    if (on == active_) return;
-    active_ = on;
-    running_ = on; // no capture while hidden: saves CPU and lets the sink suspend
-    if (on) timer_.start(); // when off, tick() lets the bars fall, then stops
+    if (on == wanted_) return;
+    wanted_ = on;
+    sync();
     emit activeChanged();
 }
 
@@ -36,6 +40,29 @@ void Spectrum::setSink(const QString &sink)
     if (src == source_) return;
     source_ = src;
     reconnect_ = true;
+}
+
+void Spectrum::updatePlaying()
+{
+    const QString own = QString::number(QCoreApplication::applicationPid());
+    bool playing = false;
+    for (const InputInfo &in : Pulse::get().inputs()) {
+        const QString node = in.props.value("node.name");
+        if (in.paused) continue;
+        if (node.startsWith(kSink) || in.props["application.process.id"] == own) continue;
+        playing = true;
+        break;
+    }
+    if (playing == playing_) return;
+    playing_ = playing;
+    sync();
+}
+
+void Spectrum::sync()
+{
+    const bool run = wanted_ && playing_;
+    running_ = run; // no capture while hidden or silent: lets the sound card idle
+    if (run) timer_.start(); // when off, tick() lets the bars fall, then stops
 }
 
 void Spectrum::capture()
@@ -74,7 +101,7 @@ void Spectrum::tick()
 {
     std::vector<std::complex<double>> x(kSize);
     float raw = 0;
-    if (active_) {
+    if (running_) {
         std::lock_guard l(m_);
         raw = rawPeak_;
         rawPeak_ = 0;
@@ -115,5 +142,5 @@ void Spectrum::tick()
     else if (clipHold_ > 0) --clipHold_;
     any = any || peak_ > -89 || clipHold_ > 0;
     emit barsChanged();
-    if (!active_ && !any) timer_.stop();
+    if (!running_ && !any) timer_.stop();
 }

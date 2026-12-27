@@ -23,7 +23,7 @@ public:
     explicit Spectrum(QObject *parent = nullptr);
     ~Spectrum() override;
 
-    bool active() const { return active_; }
+    bool active() const { return wanted_; }
     void setActive(bool on);
     QList<qreal> bars() const { return bars_; }
     qreal peak() const { return peak_; }
@@ -38,6 +38,8 @@ signals:
 private:
     void capture();
     void tick();
+    void sync();
+    void updatePlaying();
 
     static constexpr int kSize = 2048, kBars = 64, kRate = 48000;
     std::thread worker_;
@@ -49,7 +51,8 @@ private:
     float rawPeak_ = 0; // max |sample| since the last tick, either channel
     qreal peak_ = -90;
     int clipHold_ = 0; // ticks left to show the clip light
-    bool active_ = false;
+    bool wanted_ = false;  // the UI wants it (window visible / page showing it)
+    bool playing_ = false; // a real app is playing through the sink
     QList<qreal> bars_ = QList<qreal>(kBars, 0.0);
     QTimer timer_;
 };

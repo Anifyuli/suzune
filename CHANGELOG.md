@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+- The spectrum only listens while an app is playing, so the sound card can idle when silent
+
 ## 0.5.1 · 27 December 2026
 
 ### Changed
