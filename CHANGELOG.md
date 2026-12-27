@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.1 · 27 December 2026
 
 ### Changed
 - Searching for a DAC or dongle under Headphones now explains to search for the headphones plugged into it
