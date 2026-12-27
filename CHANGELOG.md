@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.3 · 27 December 2026
+
+### Fixed
+- AppImage: file managers show Suzune's icon instead of a generic file icon: .DirIcon was missing
+
 ## 0.5.2 · 27 December 2026
 
 ### Changed

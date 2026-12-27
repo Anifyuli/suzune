@@ -60,6 +60,8 @@ jobs:
           icons=AppDir/usr/plugins/iconengines
           mkdir -p "$icons"
           cp "$QT_ROOT_DIR/plugins/iconengines/libqsvgicon.so" "$icons/"
+          # appimagetool creates .DirIcon (the icon file managers show) from <Icon>.png in the AppDir root.
+          cp AppDir/usr/share/icons/hicolor/256x256/apps/suzune.png AppDir/suzune.png
           LINUXDEPLOY_OUTPUT_VERSION="$version" ./linuxdeploy-x86_64.AppImage --appdir AppDir --plugin qt --output appimage \
             --deploy-deps-only "$egl" --deploy-deps-only "$icons" \
             -d AppDir/usr/share/applications/suzune.desktop \

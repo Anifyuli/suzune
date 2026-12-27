@@ -1,5 +1,5 @@
 Name:           suzune
-Version:        0.5.2
+Version:        0.5.3
 Release:        1%{?snap}%{?dist}
 Summary:        Simple output equalizer for PipeWire and PulseAudio
 # Code GPL-3.0-or-later; bundled Material icons Apache-2.0; bundled Roboto font OFL-1.1
@@ -59,6 +59,7 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/suzune.desktop
 %{_datadir}/applications/suzune.desktop
 %{_datadir}/metainfo/io.github.anifyuli.suzune.metainfo.xml
 %{_datadir}/icons/hicolor/scalable/apps/suzune.svg
+%{_datadir}/icons/hicolor/256x256/apps/suzune.png
 %{_datadir}/icons/hicolor/symbolic/apps/suzune-symbolic.svg
 %{_datadir}/bash-completion/completions/suzune
 %dir %{_datadir}/zsh
@@ -69,6 +70,9 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/suzune.desktop
 %{_datadir}/fish/vendor_completions.d/suzune.fish
 
 %changelog
+* Sun Dec 27 2026 Anifyuli - 0.5.3-1
+- AppImage: file managers show Suzune's icon instead of a generic file icon: .DirIcon was missing
+
 * Sun Dec 27 2026 Anifyuli - 0.5.2-1
 - The visualizer only listens while an app is playing, so the sound card can sleep while the window is open
 

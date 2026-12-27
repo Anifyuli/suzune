@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(suzune-simpletune VERSION 0.5.2 LANGUAGES CXX)
+project(suzune-simpletune VERSION 0.5.3 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -41,6 +41,7 @@ install(TARGETS suzune-softclip suzune-pipewire LIBRARY DESTINATION ${CMAKE_INST
 install(FILES data/suzune.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
 install(FILES data/io.github.anifyuli.suzune.metainfo.xml DESTINATION ${CMAKE_INSTALL_DATADIR}/metainfo)
 install(FILES data/suzune.svg DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
+install(FILES data/suzune.png DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/256x256/apps)
 install(FILES data/icons/suzune-symbolic.svg DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/symbolic/apps)
 install(FILES completions/suzune.bash DESTINATION ${CMAKE_INSTALL_DATADIR}/bash-completion/completions RENAME suzune)
 install(FILES completions/_suzune DESTINATION ${CMAKE_INSTALL_DATADIR}/zsh/site-functions)
