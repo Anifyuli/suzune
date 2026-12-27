@@ -1,9 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.5.2 · 27 December 2026
 
 ### Changed
-- The spectrum only listens while an app is playing, so the sound card can idle when silent
+- The visualizer only listens while an app is playing, so the sound card can sleep while the window is open
 
 ## 0.5.1 · 27 December 2026
 

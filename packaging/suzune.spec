@@ -1,5 +1,5 @@
 Name:           suzune
-Version:        0.5.1
+Version:        0.5.2
 Release:        1%{?snap}%{?dist}
 Summary:        Simple output equalizer for PipeWire and PulseAudio
 # Code GPL-3.0-or-later; bundled Material icons Apache-2.0; bundled Roboto font OFL-1.1
@@ -69,6 +69,9 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/suzune.desktop
 %{_datadir}/fish/vendor_completions.d/suzune.fish
 
 %changelog
+* Sun Dec 27 2026 Anifyuli - 0.5.2-1
+- The visualizer only listens while an app is playing, so the sound card can sleep while the window is open
+
 * Sun Dec 27 2026 Anifyuli - 0.5.1-1
 - The Original / With EQ button looks right while the EQ is off; DAC hint in the headphone search
 

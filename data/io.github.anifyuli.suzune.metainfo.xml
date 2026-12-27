@@ -162,6 +162,9 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.5.2" date="2026-12-27">
+      <description><p>The visualizer only listens while an app is playing, so the sound card can sleep while the window is open.</p></description>
+    </release>
     <release version="0.5.1" date="2026-12-27">
       <description><p>The Original / With EQ button no longer shows a darker patch while the equalizer is off, and searching for a DAC explains to search for the headphones plugged into it.</p></description>
     </release>
