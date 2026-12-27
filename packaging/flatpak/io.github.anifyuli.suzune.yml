@@ -1,4 +1,4 @@
-# Experimental. Build and install for your user:
+# Build and install for your user:
 #   flatpak-builder --user --install --force-clean --install-deps-from=flathub flatpak-build packaging/flatpak/io.github.anifyuli.suzune.yml
 #
 # The runtime has no `pipewire` program, so Suzune uses its PulseAudio engine here

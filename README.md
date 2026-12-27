@@ -65,7 +65,7 @@ presets, a graphic EQ and tone controls, remembered per output device.
 | 🍥 [Debian 13+, Ubuntu 26.04+](#debian-13-and-ubuntu-2604) | OBS | ✅ |
 | 🏔️ [Arch Linux](#arch-linux) | Package on Releases | ❌ |
 | 📦 [Any other distro](#any-other-distro-appimage) | AppImage | ❌ |
-| 🧪 [Flatpak](#flatpak-experimental) (experimental) | FlatPark | ✅ |
+| 🧩 [Flatpak](#flatpak) | FlatPark | ✅ |
 
 > [!TIP]
 > A line that starts with `$` is run as your normal user: type or copy what comes **after** the `$`.
@@ -137,7 +137,9 @@ $ ./Suzune_Simpletune-*-x86_64.AppImage
 > On PipeWire, Suzune runs the `pipewire` program from your system for its filters
 > (package `pipewire-bin` or `pipewire`; nearly always installed already).
 
-### Flatpak (experimental)
+<a name="flatpak-experimental"></a>
+
+### Flatpak
 
 Suzune is on [FlatPark](https://flatpark.org/apps/io.github.anifyuli.suzune), a community Flatpak repository. Updates come with your other Flatpak apps:
 
@@ -165,12 +167,12 @@ No `sudo` here: Flatpak asks for a password in its own window or prompt when it 
 Once the FlatPark repository is added, you can also find Suzune in Discover or GNOME Software.
 
 > [!NOTE]
-> The Flatpak is still experimental, and it isn't on Flathub. If your distro has a package above, use that one.
+> If your distro has a package above, use that one: it has less delay and shows more app icons.
 
 Without FlatPark: download the `.flatpak` file from [Releases](https://github.com/Anifyuli/suzune/releases/latest), then run this. It doesn't update by itself.
 
 ```console
-$ flatpak install --user ./Suzune_Simpletune-*-experimental.flatpak
+$ flatpak install --user ./Suzune_Simpletune-*-x86_64.flatpak
 ```
 
 What is different in the Flatpak:
