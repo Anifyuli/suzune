@@ -1344,6 +1344,10 @@
         <translation>Dari repositori AutoEQ di GitHub, dengan target bawaannya. autoeq.app punya lebih banyak target: unduh dari sana lalu pilih filenya.</translation>
     </message>
     <message>
+        <source>Using a DAC or dongle? Search for the headphones plugged into it.</source>
+        <translation>Memakai DAC atau dongle? Cari headphone yang dicolok ke sana.</translation>
+    </message>
+    <message>
         <source>Nothing found. Try fewer words, or only the model number.</source>
         <translation>Tidak ditemukan. Coba dengan lebih sedikit kata, atau nomor modelnya saja.</translation>
     </message>

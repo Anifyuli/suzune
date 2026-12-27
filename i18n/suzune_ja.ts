@@ -1344,6 +1344,10 @@
         <translation>GitHub の AutoEQ リポジトリから、標準のターゲットで取得します。autoeq.app ではほかのターゲットも選べます：そこでダウンロードしてファイルを選んでください。</translation>
     </message>
     <message>
+        <source>Using a DAC or dongle? Search for the headphones plugged into it.</source>
+        <translation>DAC やドングルをお使いですか？そこにつないだヘッドホンを検索してください。</translation>
+    </message>
+    <message>
         <source>Nothing found. Try fewer words, or only the model number.</source>
         <translation>見つかりません。語数を減らすか、型番だけで試してください。</translation>
     </message>

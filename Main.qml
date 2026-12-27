@@ -804,6 +804,7 @@ ApplicationWindow {
     component Compare: Segmented {
         enabled: eq.enabled
         opacity: enabled ? 1 : 0.5
+        layer.enabled: !enabled // fade it as one picture, or the overlapping shapes show
         fill: true
         options: [qsTr("Original"), qsTr("With EQ")]
         tips: [qsTr("The sound without Suzune, just as loud, for a fair comparison (Ctrl+E)"),
@@ -2825,6 +2826,7 @@ ApplicationWindow {
         required property var repo
         property alias placeholder: searchField.placeholderText
         property string hint
+        property string emptyHint // added when nothing is found
         property string sourceText: "%1"
         anchors.centerIn: parent
         width: Math.min(win.sp(520), win.width - 48)
@@ -2858,7 +2860,7 @@ ApplicationWindow {
                 text: search.repo.error ? search.repo.error
                      : search.repo.busy ? qsTr("Loading…")
                      : searchField.text.trim() === "" ? search.hint
-                     : search.repo.results.length === 0 ? qsTr("Nothing found. Try fewer words, or only the model number.")
+                     : search.repo.results.length === 0 ? qsTr("Nothing found. Try fewer words, or only the model number.") + (search.emptyHint && "\n" + search.emptyHint)
                      : ""
             }
             ListView {
@@ -2898,6 +2900,7 @@ ApplicationWindow {
         title: qsTr("Find your headphones")
         placeholder: qsTr("Headphone or earphone model, e.g. HD 650")
         hint: qsTr("From the AutoEQ repository on GitHub, with its default target. autoeq.app has more targets: download from there and choose the file instead.")
+        emptyHint: qsTr("Using a DAC or dongle? Search for the headphones plugged into it.")
         sourceText: qsTr("by %1")
         footer: DialogButtonBox {
             TextButton {

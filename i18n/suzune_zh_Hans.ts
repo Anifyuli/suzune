@@ -1344,6 +1344,10 @@
         <translation>来自 GitHub 上的 AutoEQ 仓库，使用默认目标曲线。autoeq.app 提供更多目标曲线：可在那里下载，然后改为选择文件。</translation>
     </message>
     <message>
+        <source>Using a DAC or dongle? Search for the headphones plugged into it.</source>
+        <translation>在用 DAC 或小尾巴？请搜索接在上面的耳机。</translation>
+    </message>
+    <message>
         <source>Nothing found. Try fewer words, or only the model number.</source>
         <translation>未找到。请减少关键词，或只输入型号。</translation>
     </message>

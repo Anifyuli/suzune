@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+- Searching for a DAC or dongle under Headphones now explains to search for the headphones plugged into it
+
+### Fixed
+- The Original / With EQ button no longer shows a darker patch while the equalizer is off
+
 ## 0.5.0 · 26 December 2026
 
 ### New
