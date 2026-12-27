@@ -124,7 +124,9 @@ Download it from [Releases](https://github.com/Anifyuli/suzune/releases/latest).
 Suzune is on [FlatPark](https://flatpark.org/apps/io.github.anifyuli.suzune), a community Flatpak repository. Updates come with your other Flatpak apps:
 
 ```sh
+# Flathub has the runtime Suzune needs (skip this if you already use Flathub)
 flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+# FlatPark has Suzune itself
 flatpak remote-add --if-not-exists flatpark https://dl.flatpark.org/flatpark.flatpakrepo
 flatpak install flatpark io.github.anifyuli.suzune
 flatpak run io.github.anifyuli.suzune
