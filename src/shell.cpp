@@ -50,7 +50,7 @@ static QIcon themed(std::initializer_list<const char *> names, const char *bundl
 // Monochrome tray icon. Installed, it comes from the icon theme by name, so the panel
 // recolours it to match. Where the desktop has no such icon (AppImage, build dir), the
 // bundled copy is drawn to suit its light or dark scheme instead.
-static QIcon trayIcon(bool dark)
+static QIcon trayIcon(bool dark) // callers assume dark when unknown: most panels are
 {
     // The desktop only sees a Flatpak's icons that carry its id.
     const QString name = qEnvironmentVariable("FLATPAK_ID", "suzune") + "-symbolic";
@@ -90,7 +90,7 @@ static QByteArray programId(bool settled)
 Shell::Shell(Controller *eq, QObject *parent) : QObject(parent), eq_(eq), startedFrom_(programId(false))
 {
     qApp->installEventFilter(this);
-    icon_.setIcon(trayIcon(desktopDark()));
+    icon_.setIcon(trayIcon(desktopDark(true)));
     connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged, this, &Shell::schemeChanged);
     // Outside KDE, the AppImage's Qt doesn't know the scheme: ask the desktop itself.
     static const QString portal = "org.freedesktop.portal.Desktop", path = "/org/freedesktop/portal/desktop",
@@ -135,16 +135,16 @@ void Shell::portalSetting(const QString &group, const QString &key, const QDBusV
     schemeChanged();
 }
 
-bool Shell::desktopDark() const
+bool Shell::desktopDark(bool unknown) const
 {
     const Qt::ColorScheme s = QGuiApplication::styleHints()->colorScheme();
     if (s != Qt::ColorScheme::Unknown) return s == Qt::ColorScheme::Dark;
-    return portalScheme_ == 1 || portalScheme_ == -1; // GNOME's light style is "no preference"
+    return portalScheme_ == -1 ? unknown : portalScheme_ == 1; // GNOME's light style is "no preference"
 }
 
 void Shell::schemeChanged()
 {
-    icon_.setIcon(trayIcon(desktopDark()));
+    icon_.setIcon(trayIcon(desktopDark(true)));
     emit changed();
 }
 

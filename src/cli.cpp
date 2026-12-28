@@ -105,7 +105,7 @@ const QList<Setting> &settings()
         {"visualizer-style", {"bars", "peaks", "mirror", "dots", "line", "wave"}, "appearance/visualizerStyle", "bars"},
         {"mode", {"simple", "advanced"}, "advanced", "simple"},
         {"font", {"roboto", "system"}, "systemFont", "roboto"},
-        {"theme", {"dark", "light", "system", "desktop"}, "appearance/theme", "dark"},
+        {"theme", {"dark", "light", "system", "desktop"}, "appearance/theme", "system"},
         {"language", Shell::languages(), "language", "system"},
         {"accent", {}, "appearance/accent", "#8BD8A8"}, // #rrggbb or "system"
     };

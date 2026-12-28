@@ -20,7 +20,7 @@ class Shell : public QObject {
     Q_PROPERTY(QString systemFontFamily READ systemFontFamily NOTIFY changed)
     // The desktop's font size and font DPI against the common default (10 pt at 96 DPI).
     Q_PROPERTY(qreal fontScale READ fontScale NOTIFY changed)
-    // The desktop's scheme: dark, unless it says light.
+    // The desktop's scheme: light, unless it says dark.
     Q_PROPERTY(bool desktopDark READ desktopDark NOTIFY changed)
     // The program file was replaced (a package update) while this instance kept running.
     Q_PROPERTY(bool updated READ updated NOTIFY changed)
@@ -49,7 +49,7 @@ public:
     void setSystemFont(bool on);
     QString systemFontFamily() const;
     qreal fontScale() const;
-    bool desktopDark() const;
+    bool desktopDark(bool unknown = false) const; // unknown: the answer where the desktop says nothing
     QVariantList techStack() const;
     bool updated() const;
     static QString program(); // the file to start Suzune with: the AppImage, when run from one

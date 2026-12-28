@@ -26,7 +26,7 @@ ApplicationWindow {
     Settings {
         id: look
         category: "appearance"
-        property string theme: "dark"     // dark | light | system | desktop (its whole colour scheme)
+        property string theme: "system"   // dark | light | system | desktop (its whole colour scheme)
         property string accent: "#8BD8A8" // a colour, or "system" for the desktop's accent
         property string visualizerStyle: "bars" // bars | peaks | mirror | dots | line | wave
     }
