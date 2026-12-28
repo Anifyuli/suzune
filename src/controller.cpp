@@ -50,36 +50,37 @@ static const QList<QPair<QString, std::array<double, 6>>> kBuiltins = {
     {"Video Call", {-6, -3, 0, 2, 3, -2}},     // voices clear, hum and hiss down
 };
 
-// One line under each built-in on the Presets page: what it's good for.
+// One line under each built-in on the Presets page: what it's good for. The names are
+// marked here for presetTitle(); everywhere else the English one identifies the preset.
 static const QHash<QString, const char *> kHints = {
-    {"Flat", QT_TRANSLATE_NOOP("Controller", "No change: the sound as it is")},
-    {"Acoustic", QT_TRANSLATE_NOOP("Controller", "Guitars and unplugged music")},
-    {"Bass Booster", QT_TRANSLATE_NOOP("Controller", "More bass")},
-    {"Bass Reducer", QT_TRANSLATE_NOOP("Controller", "Less bass")},
-    {"Classical", QT_TRANSLATE_NOOP("Controller", "Orchestras and classical")},
-    {"Dance", QT_TRANSLATE_NOOP("Controller", "Punchy beats")},
-    {"Deep", QT_TRANSLATE_NOOP("Controller", "Dark, full sound")},
-    {"Electronic", QT_TRANSLATE_NOOP("Controller", "EDM and electronic")},
-    {"Hip-Hop", QT_TRANSLATE_NOOP("Controller", "Hip-hop and rap")},
-    {"Jazz", QT_TRANSLATE_NOOP("Controller", "Jazz")},
-    {"Latin", QT_TRANSLATE_NOOP("Controller", "Latin music")},
-    {"Loudness", QT_TRANSLATE_NOOP("Controller", "Fuller sound at low volume")},
-    {"Lounge", QT_TRANSLATE_NOOP("Controller", "Laid-back background music")},
-    {"Piano", QT_TRANSLATE_NOOP("Controller", "Piano and keys")},
-    {"Pop", QT_TRANSLATE_NOOP("Controller", "Pop and vocals up front")},
-    {"R&B", QT_TRANSLATE_NOOP("Controller", "R&B and soul")},
-    {"Rock", QT_TRANSLATE_NOOP("Controller", "Rock and guitars")},
-    {"Small Speakers", QT_TRANSLATE_NOOP("Controller", "Small or portable speakers")},
-    {"Spoken Word", QT_TRANSLATE_NOOP("Controller", "Podcasts and audiobooks")},
-    {"Treble Booster", QT_TRANSLATE_NOOP("Controller", "More detail and sparkle")},
-    {"Treble Reducer", QT_TRANSLATE_NOOP("Controller", "Less harsh, less hiss")},
-    {"Vocal Booster", QT_TRANSLATE_NOOP("Controller", "Voices up front")},
-    {"Laptop Speakers", QT_TRANSLATE_NOOP("Controller", "Built-in laptop speakers")},
-    {"Movies", QT_TRANSLATE_NOOP("Controller", "Films and series: rumble and clear dialogue")},
-    {"Gaming", QT_TRANSLATE_NOOP("Controller", "Games: footsteps and cues stand out")},
-    {"Late Night", QT_TRANSLATE_NOOP("Controller", "Quiet hours: soft bass, clear voices")},
-    {"Warm", QT_TRANSLATE_NOOP("Controller", "Relaxed, easy on the ears")},
-    {"Video Call", QT_TRANSLATE_NOOP("Controller", "Meetings and calls")},
+    {QT_TRANSLATE_NOOP("Controller", "Flat"), QT_TRANSLATE_NOOP("Controller", "No change: the sound as it is")},
+    {QT_TRANSLATE_NOOP("Controller", "Acoustic"), QT_TRANSLATE_NOOP("Controller", "Guitars and unplugged music")},
+    {QT_TRANSLATE_NOOP("Controller", "Bass Booster"), QT_TRANSLATE_NOOP("Controller", "More bass")},
+    {QT_TRANSLATE_NOOP("Controller", "Bass Reducer"), QT_TRANSLATE_NOOP("Controller", "Less bass")},
+    {QT_TRANSLATE_NOOP("Controller", "Classical"), QT_TRANSLATE_NOOP("Controller", "Orchestras and classical")},
+    {QT_TRANSLATE_NOOP("Controller", "Dance"), QT_TRANSLATE_NOOP("Controller", "Punchy beats")},
+    {QT_TRANSLATE_NOOP("Controller", "Deep"), QT_TRANSLATE_NOOP("Controller", "Dark, full sound")},
+    {QT_TRANSLATE_NOOP("Controller", "Electronic"), QT_TRANSLATE_NOOP("Controller", "EDM and electronic")},
+    {QT_TRANSLATE_NOOP("Controller", "Hip-Hop"), QT_TRANSLATE_NOOP("Controller", "Hip-hop and rap")},
+    {QT_TRANSLATE_NOOP("Controller", "Jazz"), QT_TRANSLATE_NOOP("Controller", "Jazz")},
+    {QT_TRANSLATE_NOOP("Controller", "Latin"), QT_TRANSLATE_NOOP("Controller", "Latin music")},
+    {QT_TRANSLATE_NOOP("Controller", "Loudness"), QT_TRANSLATE_NOOP("Controller", "Fuller sound at low volume")},
+    {QT_TRANSLATE_NOOP("Controller", "Lounge"), QT_TRANSLATE_NOOP("Controller", "Laid-back background music")},
+    {QT_TRANSLATE_NOOP("Controller", "Piano"), QT_TRANSLATE_NOOP("Controller", "Piano and keys")},
+    {QT_TRANSLATE_NOOP("Controller", "Pop"), QT_TRANSLATE_NOOP("Controller", "Pop and vocals up front")},
+    {QT_TRANSLATE_NOOP("Controller", "R&B"), QT_TRANSLATE_NOOP("Controller", "R&B and soul")},
+    {QT_TRANSLATE_NOOP("Controller", "Rock"), QT_TRANSLATE_NOOP("Controller", "Rock and guitars")},
+    {QT_TRANSLATE_NOOP("Controller", "Small Speakers"), QT_TRANSLATE_NOOP("Controller", "Small or portable speakers")},
+    {QT_TRANSLATE_NOOP("Controller", "Spoken Word"), QT_TRANSLATE_NOOP("Controller", "Podcasts and audiobooks")},
+    {QT_TRANSLATE_NOOP("Controller", "Treble Booster"), QT_TRANSLATE_NOOP("Controller", "More detail and sparkle")},
+    {QT_TRANSLATE_NOOP("Controller", "Treble Reducer"), QT_TRANSLATE_NOOP("Controller", "Less harsh, less hiss")},
+    {QT_TRANSLATE_NOOP("Controller", "Vocal Booster"), QT_TRANSLATE_NOOP("Controller", "Voices up front")},
+    {QT_TRANSLATE_NOOP("Controller", "Laptop Speakers"), QT_TRANSLATE_NOOP("Controller", "Built-in laptop speakers")},
+    {QT_TRANSLATE_NOOP("Controller", "Movies"), QT_TRANSLATE_NOOP("Controller", "Films and series: rumble and clear dialogue")},
+    {QT_TRANSLATE_NOOP("Controller", "Gaming"), QT_TRANSLATE_NOOP("Controller", "Games: footsteps and cues stand out")},
+    {QT_TRANSLATE_NOOP("Controller", "Late Night"), QT_TRANSLATE_NOOP("Controller", "Quiet hours: soft bass, clear voices")},
+    {QT_TRANSLATE_NOOP("Controller", "Warm"), QT_TRANSLATE_NOOP("Controller", "Relaxed, easy on the ears")},
+    {QT_TRANSLATE_NOOP("Controller", "Video Call"), QT_TRANSLATE_NOOP("Controller", "Meetings and calls")},
 };
 
 static Preset builtin(const std::array<double, 6> &db)
@@ -588,6 +589,11 @@ bool Controller::setPresetNote(const QString &name, const QString &raw)
     if (!save(f.fileName(), text)) return false;
     emit presetsChanged();
     return true;
+}
+
+QString Controller::presetTitle(const QString &name) const
+{
+    return isBuiltin(name) ? tr(name.toUtf8().constData()) : name;
 }
 
 QString Controller::presetHint(const QString &name, bool translated) const

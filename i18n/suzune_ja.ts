@@ -19,36 +19,72 @@
         <translation>変更なし：そのままの音</translation>
     </message>
     <message>
+        <source>Flat</source>
+        <translation>フラット</translation>
+    </message>
+    <message>
         <source>Guitars and unplugged music</source>
         <translation>ギターとアコースティック音楽</translation>
+    </message>
+    <message>
+        <source>Acoustic</source>
+        <translation>アコースティック</translation>
     </message>
     <message>
         <source>More bass</source>
         <translation>低音を強く</translation>
     </message>
     <message>
+        <source>Bass Booster</source>
+        <translation>低音ブースト</translation>
+    </message>
+    <message>
         <source>Less bass</source>
         <translation>低音を控えめに</translation>
+    </message>
+    <message>
+        <source>Bass Reducer</source>
+        <translation>低音カット</translation>
     </message>
     <message>
         <source>Orchestras and classical</source>
         <translation>オーケストラとクラシック</translation>
     </message>
     <message>
+        <source>Classical</source>
+        <translation>クラシック</translation>
+    </message>
+    <message>
         <source>Punchy beats</source>
         <translation>パンチの効いたビート</translation>
+    </message>
+    <message>
+        <source>Dance</source>
+        <translation>ダンス</translation>
     </message>
     <message>
         <source>Dark, full sound</source>
         <translation>深みのある豊かな音</translation>
     </message>
     <message>
+        <source>Deep</source>
+        <translation>ディープ</translation>
+    </message>
+    <message>
         <source>EDM and electronic</source>
         <translation>EDM・エレクトロニック</translation>
     </message>
     <message>
+        <source>Electronic</source>
+        <translation>エレクトロニック</translation>
+    </message>
+    <message>
         <source>Hip-hop and rap</source>
         <translation>ヒップホップ・ラップ</translation>
+    </message>
+    <message>
+        <source>Hip-Hop</source>
+        <translation>ヒップホップ</translation>
     </message>
     <message>
         <source>Jazz</source>
@@ -59,72 +95,144 @@
         <translation>ラテン音楽</translation>
     </message>
     <message>
+        <source>Latin</source>
+        <translation>ラテン</translation>
+    </message>
+    <message>
         <source>Fuller sound at low volume</source>
         <translation>小音量でも豊かな音</translation>
+    </message>
+    <message>
+        <source>Loudness</source>
+        <translation>ラウドネス</translation>
     </message>
     <message>
         <source>Laid-back background music</source>
         <translation>くつろげる BGM</translation>
     </message>
     <message>
+        <source>Lounge</source>
+        <translation>ラウンジ</translation>
+    </message>
+    <message>
         <source>Piano and keys</source>
         <translation>ピアノと鍵盤楽器</translation>
+    </message>
+    <message>
+        <source>Piano</source>
+        <translation>ピアノ</translation>
     </message>
     <message>
         <source>Pop and vocals up front</source>
         <translation>ポップス、ボーカルを前に</translation>
     </message>
     <message>
+        <source>Pop</source>
+        <translation>ポップ</translation>
+    </message>
+    <message>
         <source>R&amp;B and soul</source>
         <translation>R&amp;B・ソウル</translation>
+    </message>
+    <message>
+        <source>R&amp;B</source>
+        <translation>R&amp;B</translation>
     </message>
     <message>
         <source>Rock and guitars</source>
         <translation>ロックとギター</translation>
     </message>
     <message>
+        <source>Rock</source>
+        <translation>ロック</translation>
+    </message>
+    <message>
         <source>Small or portable speakers</source>
         <translation>小型・ポータブルスピーカー</translation>
+    </message>
+    <message>
+        <source>Small Speakers</source>
+        <translation>小型スピーカー</translation>
     </message>
     <message>
         <source>Podcasts and audiobooks</source>
         <translation>ポッドキャストとオーディオブック</translation>
     </message>
     <message>
+        <source>Spoken Word</source>
+        <translation>朗読・トーク</translation>
+    </message>
+    <message>
         <source>More detail and sparkle</source>
         <translation>より細やかで華やかに</translation>
+    </message>
+    <message>
+        <source>Treble Booster</source>
+        <translation>高音ブースト</translation>
     </message>
     <message>
         <source>Less harsh, less hiss</source>
         <translation>刺さりとヒスノイズを抑える</translation>
     </message>
     <message>
+        <source>Treble Reducer</source>
+        <translation>高音カット</translation>
+    </message>
+    <message>
         <source>Voices up front</source>
         <translation>声を前に</translation>
+    </message>
+    <message>
+        <source>Vocal Booster</source>
+        <translation>ボーカルブースト</translation>
     </message>
     <message>
         <source>Built-in laptop speakers</source>
         <translation>ノート PC の内蔵スピーカー</translation>
     </message>
     <message>
+        <source>Laptop Speakers</source>
+        <translation>ノート PC スピーカー</translation>
+    </message>
+    <message>
         <source>Films and series: rumble and clear dialogue</source>
         <translation>映画・ドラマ：迫力の低音と明瞭なセリフ</translation>
+    </message>
+    <message>
+        <source>Movies</source>
+        <translation>映画</translation>
     </message>
     <message>
         <source>Games: footsteps and cues stand out</source>
         <translation>ゲーム：足音や効果音を聞き取りやすく</translation>
     </message>
     <message>
+        <source>Gaming</source>
+        <translation>ゲーム</translation>
+    </message>
+    <message>
         <source>Quiet hours: soft bass, clear voices</source>
         <translation>夜間：やわらかな低音、はっきりした声</translation>
+    </message>
+    <message>
+        <source>Late Night</source>
+        <translation>深夜</translation>
     </message>
     <message>
         <source>Relaxed, easy on the ears</source>
         <translation>穏やかで耳にやさしい</translation>
     </message>
     <message>
+        <source>Warm</source>
+        <translation>ウォーム</translation>
+    </message>
+    <message>
         <source>Meetings and calls</source>
         <translation>会議と通話</translation>
+    </message>
+    <message>
+        <source>Video Call</source>
+        <translation>ビデオ通話</translation>
     </message>
 </context>
 <context>

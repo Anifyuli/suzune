@@ -19,36 +19,72 @@
         <translation>Tanpa perubahan: suara apa adanya</translation>
     </message>
     <message>
+        <source>Flat</source>
+        <translation>Datar</translation>
+    </message>
+    <message>
         <source>Guitars and unplugged music</source>
         <translation>Gitar dan musik akustik</translation>
+    </message>
+    <message>
+        <source>Acoustic</source>
+        <translation>Akustik</translation>
     </message>
     <message>
         <source>More bass</source>
         <translation>Bass lebih banyak</translation>
     </message>
     <message>
+        <source>Bass Booster</source>
+        <translation>Penguat Bass</translation>
+    </message>
+    <message>
         <source>Less bass</source>
         <translation>Bass lebih sedikit</translation>
+    </message>
+    <message>
+        <source>Bass Reducer</source>
+        <translation>Peredam Bass</translation>
     </message>
     <message>
         <source>Orchestras and classical</source>
         <translation>Orkestra dan musik klasik</translation>
     </message>
     <message>
+        <source>Classical</source>
+        <translation>Klasik</translation>
+    </message>
+    <message>
         <source>Punchy beats</source>
         <translation>Ketukan yang menghentak</translation>
+    </message>
+    <message>
+        <source>Dance</source>
+        <translation>Dansa</translation>
     </message>
     <message>
         <source>Dark, full sound</source>
         <translation>Suara gelap dan penuh</translation>
     </message>
     <message>
+        <source>Deep</source>
+        <translation>Dalam</translation>
+    </message>
+    <message>
         <source>EDM and electronic</source>
         <translation>EDM dan musik elektronik</translation>
     </message>
     <message>
+        <source>Electronic</source>
+        <translation>Elektronik</translation>
+    </message>
+    <message>
         <source>Hip-hop and rap</source>
         <translation>Hip-hop dan rap</translation>
+    </message>
+    <message>
+        <source>Hip-Hop</source>
+        <translation>Hip-Hop</translation>
     </message>
     <message>
         <source>Jazz</source>
@@ -59,72 +95,144 @@
         <translation>Musik Latin</translation>
     </message>
     <message>
+        <source>Latin</source>
+        <translation>Latin</translation>
+    </message>
+    <message>
         <source>Fuller sound at low volume</source>
         <translation>Suara lebih penuh di volume rendah</translation>
+    </message>
+    <message>
+        <source>Loudness</source>
+        <translation>Loudness</translation>
     </message>
     <message>
         <source>Laid-back background music</source>
         <translation>Musik latar yang santai</translation>
     </message>
     <message>
+        <source>Lounge</source>
+        <translation>Lounge</translation>
+    </message>
+    <message>
         <source>Piano and keys</source>
         <translation>Piano dan keyboard</translation>
+    </message>
+    <message>
+        <source>Piano</source>
+        <translation>Piano</translation>
     </message>
     <message>
         <source>Pop and vocals up front</source>
         <translation>Pop, vokal di depan</translation>
     </message>
     <message>
+        <source>Pop</source>
+        <translation>Pop</translation>
+    </message>
+    <message>
         <source>R&amp;B and soul</source>
         <translation>R&amp;B dan soul</translation>
+    </message>
+    <message>
+        <source>R&amp;B</source>
+        <translation>R&amp;B</translation>
     </message>
     <message>
         <source>Rock and guitars</source>
         <translation>Rock dan gitar</translation>
     </message>
     <message>
+        <source>Rock</source>
+        <translation>Rock</translation>
+    </message>
+    <message>
         <source>Small or portable speakers</source>
         <translation>Speaker kecil atau portabel</translation>
+    </message>
+    <message>
+        <source>Small Speakers</source>
+        <translation>Speaker Kecil</translation>
     </message>
     <message>
         <source>Podcasts and audiobooks</source>
         <translation>Podcast dan buku audio</translation>
     </message>
     <message>
+        <source>Spoken Word</source>
+        <translation>Suara Lisan</translation>
+    </message>
+    <message>
         <source>More detail and sparkle</source>
         <translation>Lebih detail dan berkilau</translation>
+    </message>
+    <message>
+        <source>Treble Booster</source>
+        <translation>Penguat Treble</translation>
     </message>
     <message>
         <source>Less harsh, less hiss</source>
         <translation>Tidak terlalu tajam, desis berkurang</translation>
     </message>
     <message>
+        <source>Treble Reducer</source>
+        <translation>Peredam Treble</translation>
+    </message>
+    <message>
         <source>Voices up front</source>
         <translation>Suara vokal di depan</translation>
+    </message>
+    <message>
+        <source>Vocal Booster</source>
+        <translation>Penguat Vokal</translation>
     </message>
     <message>
         <source>Built-in laptop speakers</source>
         <translation>Speaker bawaan laptop</translation>
     </message>
     <message>
+        <source>Laptop Speakers</source>
+        <translation>Speaker Laptop</translation>
+    </message>
+    <message>
         <source>Films and series: rumble and clear dialogue</source>
         <translation>Film dan serial: gemuruh dan dialog yang jelas</translation>
+    </message>
+    <message>
+        <source>Movies</source>
+        <translation>Film</translation>
     </message>
     <message>
         <source>Games: footsteps and cues stand out</source>
         <translation>Game: langkah kaki dan isyarat terdengar jelas</translation>
     </message>
     <message>
+        <source>Gaming</source>
+        <translation>Gim</translation>
+    </message>
+    <message>
         <source>Quiet hours: soft bass, clear voices</source>
         <translation>Jam tenang: bass lembut, suara jelas</translation>
+    </message>
+    <message>
+        <source>Late Night</source>
+        <translation>Larut Malam</translation>
     </message>
     <message>
         <source>Relaxed, easy on the ears</source>
         <translation>Santai, nyaman di telinga</translation>
     </message>
     <message>
+        <source>Warm</source>
+        <translation>Hangat</translation>
+    </message>
+    <message>
         <source>Meetings and calls</source>
         <translation>Rapat dan panggilan</translation>
+    </message>
+    <message>
+        <source>Video Call</source>
+        <translation>Panggilan Video</translation>
     </message>
 </context>
 <context>

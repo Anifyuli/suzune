@@ -105,6 +105,7 @@ public:
     Q_INVOKABLE bool deletePreset(const QString &name);
     Q_INVOKABLE bool renamePreset(const QString &from, const QString &to); // false: bad name, or taken
     Q_INVOKABLE bool isBuiltin(const QString &name) const;
+    Q_INVOKABLE QString presetTitle(const QString &name) const; // the name to show: a built-in's is translated
     Q_INVOKABLE QString presetHint(const QString &name, bool translated = true) const; // what a built-in is for, or the user's own note
     Q_INVOKABLE bool setPresetNote(const QString &name, const QString &note); // user presets
     Q_INVOKABLE void setPinned(const QString &name, bool pinned);

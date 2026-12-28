@@ -19,36 +19,72 @@
         <translation>不做改变：保持原声</translation>
     </message>
     <message>
+        <source>Flat</source>
+        <translation>平直</translation>
+    </message>
+    <message>
         <source>Guitars and unplugged music</source>
         <translation>吉他与不插电音乐</translation>
+    </message>
+    <message>
+        <source>Acoustic</source>
+        <translation>原声</translation>
     </message>
     <message>
         <source>More bass</source>
         <translation>增强低音</translation>
     </message>
     <message>
+        <source>Bass Booster</source>
+        <translation>低音增强</translation>
+    </message>
+    <message>
         <source>Less bass</source>
         <translation>减弱低音</translation>
+    </message>
+    <message>
+        <source>Bass Reducer</source>
+        <translation>低音减弱</translation>
     </message>
     <message>
         <source>Orchestras and classical</source>
         <translation>管弦乐与古典音乐</translation>
     </message>
     <message>
+        <source>Classical</source>
+        <translation>古典</translation>
+    </message>
+    <message>
         <source>Punchy beats</source>
         <translation>强劲节拍</translation>
+    </message>
+    <message>
+        <source>Dance</source>
+        <translation>舞曲</translation>
     </message>
     <message>
         <source>Dark, full sound</source>
         <translation>深沉饱满的声音</translation>
     </message>
     <message>
+        <source>Deep</source>
+        <translation>深沉</translation>
+    </message>
+    <message>
         <source>EDM and electronic</source>
         <translation>EDM 与电子音乐</translation>
     </message>
     <message>
+        <source>Electronic</source>
+        <translation>电子</translation>
+    </message>
+    <message>
         <source>Hip-hop and rap</source>
         <translation>嘻哈与说唱</translation>
+    </message>
+    <message>
+        <source>Hip-Hop</source>
+        <translation>嘻哈</translation>
     </message>
     <message>
         <source>Jazz</source>
@@ -59,72 +95,144 @@
         <translation>拉丁音乐</translation>
     </message>
     <message>
+        <source>Latin</source>
+        <translation>拉丁</translation>
+    </message>
+    <message>
         <source>Fuller sound at low volume</source>
         <translation>低音量下声音更饱满</translation>
+    </message>
+    <message>
+        <source>Loudness</source>
+        <translation>响度补偿</translation>
     </message>
     <message>
         <source>Laid-back background music</source>
         <translation>轻松的背景音乐</translation>
     </message>
     <message>
+        <source>Lounge</source>
+        <translation>沙发音乐</translation>
+    </message>
+    <message>
         <source>Piano and keys</source>
         <translation>钢琴与键盘</translation>
+    </message>
+    <message>
+        <source>Piano</source>
+        <translation>钢琴</translation>
     </message>
     <message>
         <source>Pop and vocals up front</source>
         <translation>流行乐，人声靠前</translation>
     </message>
     <message>
+        <source>Pop</source>
+        <translation>流行</translation>
+    </message>
+    <message>
         <source>R&amp;B and soul</source>
         <translation>R&amp;B 与灵魂乐</translation>
+    </message>
+    <message>
+        <source>R&amp;B</source>
+        <translation>R&amp;B</translation>
     </message>
     <message>
         <source>Rock and guitars</source>
         <translation>摇滚与吉他</translation>
     </message>
     <message>
+        <source>Rock</source>
+        <translation>摇滚</translation>
+    </message>
+    <message>
         <source>Small or portable speakers</source>
         <translation>小型或便携音箱</translation>
+    </message>
+    <message>
+        <source>Small Speakers</source>
+        <translation>小型音箱</translation>
     </message>
     <message>
         <source>Podcasts and audiobooks</source>
         <translation>播客与有声书</translation>
     </message>
     <message>
+        <source>Spoken Word</source>
+        <translation>语音</translation>
+    </message>
+    <message>
         <source>More detail and sparkle</source>
         <translation>更多细节与光泽</translation>
+    </message>
+    <message>
+        <source>Treble Booster</source>
+        <translation>高音增强</translation>
     </message>
     <message>
         <source>Less harsh, less hiss</source>
         <translation>减少刺耳与嘶声</translation>
     </message>
     <message>
+        <source>Treble Reducer</source>
+        <translation>高音减弱</translation>
+    </message>
+    <message>
         <source>Voices up front</source>
         <translation>人声靠前</translation>
+    </message>
+    <message>
+        <source>Vocal Booster</source>
+        <translation>人声增强</translation>
     </message>
     <message>
         <source>Built-in laptop speakers</source>
         <translation>笔记本内置扬声器</translation>
     </message>
     <message>
+        <source>Laptop Speakers</source>
+        <translation>笔记本扬声器</translation>
+    </message>
+    <message>
         <source>Films and series: rumble and clear dialogue</source>
         <translation>电影和剧集：震撼低频与清晰对白</translation>
+    </message>
+    <message>
+        <source>Movies</source>
+        <translation>电影</translation>
     </message>
     <message>
         <source>Games: footsteps and cues stand out</source>
         <translation>游戏：脚步声与提示音更突出</translation>
     </message>
     <message>
+        <source>Gaming</source>
+        <translation>游戏</translation>
+    </message>
+    <message>
         <source>Quiet hours: soft bass, clear voices</source>
         <translation>夜间：柔和低音，清晰人声</translation>
+    </message>
+    <message>
+        <source>Late Night</source>
+        <translation>深夜</translation>
     </message>
     <message>
         <source>Relaxed, easy on the ears</source>
         <translation>放松，听感舒适</translation>
     </message>
     <message>
+        <source>Warm</source>
+        <translation>温暖</translation>
+    </message>
+    <message>
         <source>Meetings and calls</source>
         <translation>会议与通话</translation>
+    </message>
+    <message>
+        <source>Video Call</source>
+        <translation>视频通话</translation>
     </message>
 </context>
 <context>

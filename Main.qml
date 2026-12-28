@@ -245,7 +245,7 @@ ApplicationWindow {
                     Layout.alignment: Qt.AlignVCenter
                 }
                 Label {
-                    text: eq.preset + (eq.modified ? qsTr(" (modified)") : "")
+                    text: eq.presetTitle(eq.preset) + (eq.modified ? qsTr(" (modified)") : "")
                     font.pixelSize: win.sp(14)
                     font.weight: Font.Medium
                     color: win.m3.surfaceInk
@@ -1439,7 +1439,7 @@ ApplicationWindow {
                     // (sliders, tone, filters, preamp). If that preset is gone, just flatten the sliders.
                     enabled: eq.modified
                     onClicked: { if (!eq.loadPreset(eq.preset)) for (const k of graphic.keys) eq.setTone(k, 0) }
-                    tip: qsTr("Undo your changes: back to \"%1\" as saved").arg(eq.preset)
+                    tip: qsTr("Undo your changes: back to \"%1\" as saved").arg(eq.presetTitle(eq.preset))
                 }
             }
 
@@ -1467,8 +1467,8 @@ ApplicationWindow {
                         readonly property bool controlsShow: Object.keys(eq.tone).some(k => k !== "auto_preamp" && /gain|^g\d/.test(k) && eq.tone[k] !== 0)
                         readonly property string filters: eq.bands.length === 1 ? qsTr("1 filter") : qsTr("%1 filters").arg(eq.bands.length)
                         text: controlsShow
-                              ? qsTr("The sliders and knobs show \"%1\". %2 in Advanced keep the narrow details they can't draw, so it sounds exactly as designed.").arg(eq.preset).arg(filters)
-                              : qsTr("\"%1\" is shaped by %2, shown in the curve above. The sliders and knobs start at 0 and fine-tune on top of them.").arg(eq.preset).arg(filters)
+                              ? qsTr("The sliders and knobs show \"%1\". %2 in Advanced keep the narrow details they can't draw, so it sounds exactly as designed.").arg(eq.presetTitle(eq.preset)).arg(filters)
+                              : qsTr("\"%1\" is shaped by %2, shown in the curve above. The sliders and knobs start at 0 and fine-tune on top of them.").arg(eq.presetTitle(eq.preset)).arg(filters)
                     }
                     TextButton {
                         text: qsTr("Show filters")
@@ -1495,7 +1495,7 @@ ApplicationWindow {
                     text: qsTr("Reset")
                     enabled: keys.some(k => eq.tone[k] !== saved[k])
                     onClicked: { for (const k of keys) eq.setTone(k, saved[k]) }
-                    tip: qsTr("Undo your tone changes: back to \"%1\" as saved").arg(eq.preset)
+                    tip: qsTr("Undo your tone changes: back to \"%1\" as saved").arg(eq.presetTitle(eq.preset))
                 }
                 Segmented {
                     options: [qsTr("Simple"), qsTr("Advanced")]
@@ -1877,6 +1877,7 @@ ApplicationWindow {
                             required property string modelData
                             readonly property bool active: modelData === eq.preset
                             readonly property bool builtin: eq.isBuiltin(modelData)
+                            readonly property string name: eq.presetTitle(modelData)
                             Layout.fillWidth: true
                             implicitHeight: win.sp(128)
                             topPadding: 14
@@ -1886,11 +1887,11 @@ ApplicationWindow {
                             rightPadding: builtin ? win.sp(48) + 4 : win.sp(84) + 4 // room for pin (+ delete)
                             focusPolicy: Qt.StrongFocus
                             onClicked: eq.loadPreset(modelData)
-                            Accessible.name: modelData
+                            Accessible.name: name
                             Accessible.description: about.text
                             ToolTip.visible: hovered && (title.truncated || about.truncated) // what doesn't fit
                             ToolTip.delay: win.tipDelay
-                            ToolTip.text: modelData + "\n" + about.text
+                            ToolTip.text: name + "\n" + about.text
                             Accessible.checkable: true
                             Accessible.checked: active
                             background: Rectangle {
@@ -1913,7 +1914,7 @@ ApplicationWindow {
                                     spacing: 2
                                     Label {
                                         id: title
-                                        text: row.modelData
+                                        text: row.name
                                         color: row.active ? win.m3.secondaryContainerInk : win.m3.surfaceInk
                                         font.pixelSize: win.sp(16)
                                         Layout.fillWidth: true
@@ -1951,7 +1952,7 @@ ApplicationWindow {
                                 opacity: row.isPinned || row.hovered || hovered ? 1 : 0.45
                                 onClicked: eq.setPinned(row.modelData, !row.isPinned)
                                 tip: row.isPinned ? qsTr("Unpin") : qsTr("Pin to top")
-                                Accessible.description: row.modelData
+                                Accessible.description: row.name
                             }
                             IconButton {
                                 visible: !row.builtin
@@ -1963,7 +1964,7 @@ ApplicationWindow {
                                 icon.width: win.sp(18); icon.height: win.sp(18)
                                 icon.color: win.m3.surfaceVariantInk
                                 tip: qsTr("Edit or delete")
-                                Accessible.description: row.modelData
+                                Accessible.description: row.name
                                 onClicked: presetMenu.open()
                                 Menu {
                                     id: presetMenu
@@ -2190,7 +2191,7 @@ ApplicationWindow {
                         required property var modelData
                         title: modelData.label
                         subtitle: (modelData.current ? qsTr("In use") : modelData.connected ? qsTr("Connected") : qsTr("Not connected"))
-                                  + (modelData.modified ? qsTr(" · %1 with your changes").arg(modelData.preset) : "")
+                                  + (modelData.modified ? qsTr(" · %1 with your changes").arg(eq.presetTitle(modelData.preset)) : "")
                         Row {
                             spacing: 4
                             ComboBox {
@@ -2200,7 +2201,7 @@ ApplicationWindow {
                                 Accessible.description: modelData.label
                                 model: eq.presets
                                 currentIndex: eq.presets.indexOf(modelData.preset)
-                                displayText: currentIndex < 0 ? modelData.preset : currentText
+                                displayText: eq.presetTitle(modelData.preset)
                                 onActivated: (i) => eq.setDevicePreset(modelData.group, eq.presets[i])
                                 popup.width: win.sp(340)
                                 // Name plus what a built-in is for, as on the Presets page.
@@ -2209,11 +2210,11 @@ ApplicationWindow {
                                     required property int index
                                     width: ListView.view ? ListView.view.width : win.sp(340)
                                     highlighted: ListView.isCurrentItem
-                                    Accessible.name: modelData
+                                    Accessible.name: eq.presetTitle(modelData)
                                     Accessible.description: (eq.presets, eq.presetHint(modelData))
                                     contentItem: ColumnLayout {
                                         spacing: 0
-                                        Label { text: modelData; font.pixelSize: win.sp(14); Layout.fillWidth: true; elide: Text.ElideRight }
+                                        Label { text: eq.presetTitle(modelData); font.pixelSize: win.sp(14); Layout.fillWidth: true; elide: Text.ElideRight }
                                         Label {
                                             text: (eq.presets, eq.presetHint(modelData)) || qsTr("Your preset")
                                             color: win.m3.surfaceVariantInk
@@ -2681,13 +2682,13 @@ ApplicationWindow {
                         ActionButton {
                             required property string modelData
                             kind: eq.preset === modelData ? "tonal" : "outline"
-                            text: modelData
+                            text: eq.presetTitle(modelData)
                             tip: eq.presetHint(modelData)
                             onClicked: eq.loadPreset(modelData)
                         }
                     }
                 }
-                GuideText { text: qsTr("Now: %1").arg(eq.preset); color: win.m3.primary }
+                GuideText { text: qsTr("Now: %1").arg(eq.presetTitle(eq.preset)); color: win.m3.primary }
                 Item { Layout.fillHeight: true }
             }
             ColumnLayout {
