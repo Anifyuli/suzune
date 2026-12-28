@@ -62,21 +62,24 @@ jobs:
           cp "$QT_ROOT_DIR/plugins/iconengines/libqsvgicon.so" "$icons/"
           # appimagetool creates .DirIcon (the icon file managers show) from <Icon>.png in the AppDir root.
           cp AppDir/usr/share/icons/hicolor/256x256/apps/suzune.png AppDir/suzune.png
+          # Lets AppImageUpdate and the like find the newest release; also writes the .zsync file.
+          export LDAI_UPDATE_INFORMATION="gh-releases-zsync|Anifyuli|suzune|latest|Suzune_Simpletune-*-x86_64.AppImage.zsync"
           LINUXDEPLOY_OUTPUT_VERSION="$version" ./linuxdeploy-x86_64.AppImage --appdir AppDir --plugin qt --output appimage \
             --deploy-deps-only "$egl" --deploy-deps-only "$icons" \
             -d AppDir/usr/share/applications/suzune.desktop \
             -i AppDir/usr/share/icons/hicolor/scalable/apps/suzune.svg
+          ls Suzune_Simpletune-*.AppImage.zsync # fail here rather than release without it
 
       - uses: actions/upload-artifact@v4
         with:
           name: suzune-appimage
-          path: "Suzune_Simpletune-*.AppImage"
+          path: "Suzune_Simpletune-*.AppImage*"
 
       - if: github.ref_type == 'tag'
         uses: softprops/action-gh-release@v2
         with:
           name: Suzune Simpletune ${{ github.ref_name }}
-          files: "Suzune_Simpletune-*.AppImage"
+          files: "Suzune_Simpletune-*.AppImage*"
 
   flatpak:
     # Only a download next to FlatPark's: a failure here doesn't hold back the release.
