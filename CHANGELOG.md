@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.4 · 28 December 2026
+
+### Fixed
+- Preset, app, and device descriptions wrap so they can be read instead of being cut off with an ellipsis
+- Preset descriptions are limited to 120 characters so they stay short and consistent
+
 ## 0.5.3 · 27 December 2026
 
 ### Fixed

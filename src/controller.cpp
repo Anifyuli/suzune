@@ -578,7 +578,7 @@ static QString noteOf(const QString &name)
 bool Controller::setPresetNote(const QString &name, const QString &raw)
 {
     if (isBuiltin(name) || !usableName(name)) return false;
-    const QString note = raw.simplified().left(200); // one line
+    const QString note = raw.simplified().left(120); // one line
     if (note == noteOf(name)) return true;
     QFile f(presetDir() + "/" + name + ".txt");
     if (!f.open(QIODevice::ReadOnly)) return false;

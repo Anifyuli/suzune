@@ -1,7 +1,7 @@
 # Maintainer: Anifyuli <anifyuli@users.noreply.github.com>
 # Not on the AUR. Releases carry the built package and this file with the checksum filled in.
 pkgname=suzune
-pkgver=0.5.3
+pkgver=0.5.4
 pkgrel=1
 pkgdesc="Simple output equalizer for PipeWire and PulseAudio"
 arch=('x86_64')

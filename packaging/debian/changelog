@@ -1,3 +1,10 @@
+suzune (0.5.4-1) unstable; urgency=medium
+
+  * Preset, app, and device descriptions wrap so they can be read instead of being cut off with an ellipsis
+  * Preset descriptions are limited to 120 characters so they stay short and consistent
+
+ -- Anifyuli <anifyuli@users.noreply.github.com>  Mon, 28 Dec 2026 09:51:39 +0700
+
 suzune (0.5.3-1) unstable; urgency=medium
 
   * AppImage: file managers show Suzune's icon instead of a generic file icon: .DirIcon was missing

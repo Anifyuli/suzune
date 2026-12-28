@@ -1928,7 +1928,8 @@ ApplicationWindow {
                                         color: win.m3.surfaceVariantInk
                                         font.pixelSize: win.sp(12)
                                         Layout.fillWidth: true
-                                        elide: Text.ElideRight
+                                        wrapMode: Text.WordWrap
+                                        maximumLineCount: 3
                                     }
                                 }
                               }
@@ -2039,7 +2040,7 @@ ApplicationWindow {
                             Layout.fillWidth: true
                             spacing: 2
                             Label { text: app.s.app ?? ""; font.pixelSize: win.sp(16); font.weight: Font.Medium; Layout.fillWidth: true; elide: Text.ElideRight }
-                            Label { text: app.s.title ?? ""; visible: text; font.pixelSize: win.sp(13); Layout.fillWidth: true; elide: Text.ElideRight }
+                            Label { text: app.s.title ?? ""; visible: text; font.pixelSize: win.sp(13); Layout.fillWidth: true; wrapMode: Text.WordWrap; maximumLineCount: 2 }
                             Label { text: app.s.info ?? ""; color: win.m3.surfaceVariantInk; font.pixelSize: win.sp(12) }
                         }
                         CheckBox {
@@ -2218,7 +2219,8 @@ ApplicationWindow {
                                             color: win.m3.surfaceVariantInk
                                             font.pixelSize: win.sp(12)
                                             Layout.fillWidth: true
-                                            elide: Text.ElideRight
+                                            wrapMode: Text.WordWrap
+                                            maximumLineCount: 2
                                         }
                                     }
                                 }
@@ -2745,7 +2747,7 @@ ApplicationWindow {
                 id: noteField
                 implicitWidth: win.sp(320)
                 font.pixelSize: win.sp(16)
-                maximumLength: 200
+                maximumLength: 120
                 placeholderText: qsTr("Description (optional)")
                 Accessible.name: placeholderText
                 onAccepted: if (renameDialog.usable) renameDialog.accept()
@@ -2886,7 +2888,7 @@ ApplicationWindow {
                             Layout.bottomMargin: 8
                         }
                         Label { text: modelData.name; font.pixelSize: win.sp(14); Layout.fillWidth: true; elide: Text.ElideRight }
-                        Label { visible: modelData.source !== ""; text: search.sourceText.arg(modelData.source); color: win.m3.surfaceVariantInk; font.pixelSize: win.sp(12); Layout.fillWidth: true; elide: Text.ElideRight }
+                        Label { visible: modelData.source !== ""; text: search.sourceText.arg(modelData.source); color: win.m3.surfaceVariantInk; font.pixelSize: win.sp(12); Layout.fillWidth: true; wrapMode: Text.WordWrap; maximumLineCount: 2 }
                     }
                 }
                 BusyIndicator { anchors.centerIn: parent; running: search.repo.busy; visible: running }
@@ -2983,7 +2985,8 @@ ApplicationWindow {
                     text: deleteDialog.target
                     font.pixelSize: win.sp(18)
                     font.weight: Font.Medium
-                    elide: Text.ElideRight
+                    wrapMode: Text.WordWrap
+                    maximumLineCount: 2
                 }
             }
             Label {

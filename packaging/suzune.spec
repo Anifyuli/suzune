@@ -1,5 +1,5 @@
 Name:           suzune
-Version:        0.5.3
+Version:        0.5.4
 Release:        1%{?snap}%{?dist}
 Summary:        Simple output equalizer for PipeWire and PulseAudio
 # Code GPL-3.0-or-later; bundled Material icons Apache-2.0; bundled Roboto font OFL-1.1
@@ -70,6 +70,10 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/suzune.desktop
 %{_datadir}/fish/vendor_completions.d/suzune.fish
 
 %changelog
+* Mon Dec 28 2026 Anifyuli - 0.5.4-1
+- Preset, app, and device descriptions wrap so they can be read instead of being cut off with an ellipsis
+- Preset descriptions are limited to 120 characters so they stay short and consistent
+
 * Sun Dec 27 2026 Anifyuli - 0.5.3-1
 - AppImage: file managers show Suzune's icon instead of a generic file icon: .DirIcon was missing
 
