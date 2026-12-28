@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.1 · 28 December 2026
+
+### Changed
+- The names of the built-in presets are translated, like their descriptions. The command line and settings keep the English names
+
 ## 0.6.0 · 28 December 2026
 
 ### New

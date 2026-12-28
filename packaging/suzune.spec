@@ -1,5 +1,5 @@
 Name:           suzune
-Version:        0.6.0
+Version:        0.6.1
 Release:        1%{?snap}%{?dist}
 Summary:        Simple output equalizer for PipeWire and PulseAudio
 # Code GPL-3.0-or-later; bundled Material icons Apache-2.0; bundled Roboto font OFL-1.1
@@ -70,6 +70,9 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/suzune.desktop
 %{_datadir}/fish/vendor_completions.d/suzune.fish
 
 %changelog
+* Mon Dec 28 2026 Anifyuli - 0.6.1-1
+- The names of the built-in presets are translated, like their descriptions. The command line and settings keep the English names
+
 * Mon Dec 28 2026 Anifyuli - 0.6.0-1
 - squig.link: search Super* Review's measurements of in-ears and over-ears under Headphones; Suzune works out the filters
 - The theme follows the desktop's light or dark setting by default. A theme you had before stays
