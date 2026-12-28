@@ -119,7 +119,7 @@ static int run(int argc, char *argv[], QByteArray &restart, bool &hidden)
     QObject::connect(&spectrum, &Spectrum::heard, &eq, &Controller::hear);
     Shell shell(&eq);
     Streams streams(&eq);
-    AutoEqSearch autoeq(&eq), laptops(&eq, AutoEqSearch::Laptops);
+    AutoEqSearch autoeq(&eq), laptops(&eq, AutoEqSearch::Laptops), squig(&eq, AutoEqSearch::Squig);
     // The window is most of what Suzune weighs, so it only lives while it's used: hidden in
     // the tray for a while, it goes with its engine, and show() builds it again.
     std::unique_ptr<QQmlApplicationEngine> engine;
@@ -163,6 +163,7 @@ static int run(int argc, char *argv[], QByteArray &restart, bool &hidden)
         ctx->setContextProperty("streams", &streams);
         ctx->setContextProperty("autoeq", &autoeq);
         ctx->setContextProperty("laptops", &laptops);
+        ctx->setContextProperty("squig", &squig);
         engine->addImageProvider("appicon", new AppIconProvider); // engine owns it
         QObject::connect(engine.get(), &QQmlApplicationEngine::objectCreationFailed, &app,
                          [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);

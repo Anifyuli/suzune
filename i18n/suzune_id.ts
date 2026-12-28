@@ -542,10 +542,6 @@
         <translation>Headphone</translation>
     </message>
     <message>
-        <source>Find your model in AutoEQ</source>
-        <translation>Cari modelmu di AutoEQ</translation>
-    </message>
-    <message>
         <source>Find the preset made for your laptop</source>
         <translation>Cari preset yang dibuat untuk laptopmu</translation>
     </message>
@@ -1000,6 +996,10 @@
         <translation>Laptop lain</translation>
     </message>
     <message>
+        <source>Measured by Super* Review on squig.link. Suzune works out the filters itself: in-ears towards the Harman 2019 target, over-ears towards a neutral one.</source>
+        <translation>Diukur oleh Super* Review di squig.link. Suzune menghitung sendiri filternya: in-ear ke target Harman 2019, over-ear ke target netral.</translation>
+    </message>
+    <message>
         <source>Laptop model, e.g. ThinkPad T480</source>
         <translation>Model laptop, mis. ThinkPad T480</translation>
     </message>
@@ -1046,6 +1046,10 @@
     <message>
         <source>Mirror</source>
         <translation>Cermin</translation>
+    </message>
+    <message>
+        <source>Find your model in AutoEQ or squig.link</source>
+        <translation>Cari modelmu di AutoEQ atau squig.link</translation>
     </message>
     <message>
         <source>Edit or delete</source>

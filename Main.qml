@@ -1774,7 +1774,7 @@ ApplicationWindow {
             FindCard {
                 icon.source: "data/icons/headphones.svg"
                 text: qsTr("Headphones")
-                subtitle: qsTr("Find your model in AutoEQ")
+                subtitle: qsTr("Find your model in AutoEQ or squig.link")
                 onClicked: autoeqDialog.open()
             }
             FindCard {
@@ -2830,6 +2830,9 @@ ApplicationWindow {
         property string hint
         property string emptyHint // added when nothing is found
         property string sourceText: "%1"
+        property var sites: [] // names to switch between, if there's more than one
+        property int site: 0
+        onRepoChanged: if (opened) repo.search(searchField.text)
         anchors.centerIn: parent
         width: Math.min(win.sp(520), win.width - 48)
         height: Math.min(560, win.height - 48)
@@ -2845,6 +2848,15 @@ ApplicationWindow {
         ColumnLayout {
             anchors.fill: parent
             spacing: 8
+            Segmented {
+                visible: search.sites.length > 1
+                Layout.fillWidth: true
+                Layout.bottomMargin: 8 // the field's label floats above it
+                fill: true
+                options: search.sites
+                current: search.site
+                onPicked: (i) => search.site = i
+            }
             TextField {
                 id: searchField
                 Layout.fillWidth: true
@@ -2898,10 +2910,12 @@ ApplicationWindow {
 
     SearchDialog {
         id: autoeqDialog
-        repo: autoeq
+        sites: ["AutoEQ", "squig.link"]
+        repo: site === 1 ? squig : autoeq
         title: qsTr("Find your headphones")
         placeholder: qsTr("Headphone or earphone model, e.g. HD 650")
-        hint: qsTr("From the AutoEQ repository on GitHub, with its default target. autoeq.app has more targets: download from there and choose the file instead.")
+        hint: site === 1 ? qsTr("Measured by Super* Review on squig.link. Suzune works out the filters itself: in-ears towards the Harman 2019 target, over-ears towards a neutral one.")
+                         : qsTr("From the AutoEQ repository on GitHub, with its default target. autoeq.app has more targets: download from there and choose the file instead.")
         emptyHint: qsTr("Using a DAC or dongle? Search for the headphones plugged into it.")
         sourceText: qsTr("by %1")
         footer: DialogButtonBox {

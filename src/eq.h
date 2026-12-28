@@ -70,6 +70,12 @@ QString toAutoEq(const Preset &p);
 // A convolver impulse response (.irs/.wav, mono or stereo) as filters: its tone curve,
 // averaged over both channels. No bands if unreadable or if it is a room/reverb.
 Preset fromImpulse(const QByteArray &wav);
+// (Hz, dB) points of a measurement or target file: REW exports, "20.3 102.9 29.1" lines.
+using Curve = QList<QPair<double, double>>;
+Curve parseCurve(const QString &text);
+// Filters that take headphones from their measurements (averaged) to a target curve.
+// calibration: the measuring rig's own error, taken off them. No bands if a curve is missing.
+Preset fromMeasurement(const QList<Curve> &measured, const Curve &target, const Curve &calibration = {});
 
 // RBJ cookbook biquad, normalized (a0 = 1). Same math PipeWire's bq_* use.
 struct Coefs { double b0, b1, b2, a1, a2; };

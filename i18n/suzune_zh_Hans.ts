@@ -542,10 +542,6 @@
         <translation>耳机</translation>
     </message>
     <message>
-        <source>Find your model in AutoEQ</source>
-        <translation>在 AutoEQ 中查找您的型号</translation>
-    </message>
-    <message>
         <source>Find the preset made for your laptop</source>
         <translation>查找专为您的笔记本制作的预设</translation>
     </message>
@@ -1000,6 +996,10 @@
         <translation>其他笔记本</translation>
     </message>
     <message>
+        <source>Measured by Super* Review on squig.link. Suzune works out the filters itself: in-ears towards the Harman 2019 target, over-ears towards a neutral one.</source>
+        <translation>由 Super* Review 测量，来自 squig.link。滤波器由 Suzune 自行计算：入耳式以 Harman 2019 为目标，头戴式以中性曲线为目标。</translation>
+    </message>
+    <message>
         <source>Laptop model, e.g. ThinkPad T480</source>
         <translation>笔记本型号，例如 ThinkPad T480</translation>
     </message>
@@ -1046,6 +1046,10 @@
     <message>
         <source>Mirror</source>
         <translation>镜像</translation>
+    </message>
+    <message>
+        <source>Find your model in AutoEQ or squig.link</source>
+        <translation>在 AutoEQ 或 squig.link 中查找您的型号</translation>
     </message>
     <message>
         <source>Edit or delete</source>

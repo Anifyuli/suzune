@@ -436,6 +436,48 @@ Preset fromImpulse(const QByteArray &wav)
     return p;
 }
 
+Curve parseCurve(const QString &text)
+{
+    static const QRegularExpression sep("[\\s,;]+");
+    Curve out;
+    for (const QString &line : text.split('\n')) {
+        const QStringList v = line.trimmed().split(sep);
+        if (v.size() < 2) continue;
+        bool okF, okDb;
+        const double f = v[0].toDouble(&okF), db = v[1].toDouble(&okDb);
+        if (okF && okDb && std::isfinite(f) && std::isfinite(db) && f > (out.isEmpty() ? 0 : out.last().first)) out << qMakePair(f, db);
+    }
+    return out;
+}
+
+Preset fromMeasurement(const QList<Curve> &measured, const Curve &target, const Curve &calibration)
+{
+    // Ear simulators and the fit on the ear say little up there: hold the correction instead.
+    constexpr double kTop = 10000, kMaxBoost = 6;
+    if (measured.isEmpty() || target.size() < 2) return {};
+    for (const Curve &c : measured) if (c.size() < 2) return {};
+    auto missing = [&](double f) {
+        double db = interpolate(target, f) + interpolate(calibration, f);
+        for (const Curve &c : measured) db -= interpolate(c, f) / double(measured.size());
+        return db;
+    };
+    auto mean = [&](double lo, double hi) { // over log frequency
+        double sum = 0;
+        for (int i = 0; i < 24; ++i) sum += missing(lo * std::pow(hi / lo, (i + 0.5) / 24));
+        return sum / 24;
+    };
+    const double level = mean(300, 3000); // how loud it was measured doesn't matter
+    Preset p = fitCurve([&](double f) {
+        f = std::min(f, kTop);
+        // 1/3 octave, one octave in the treble, where peaks move with the fit on the ear
+        const double half = f < 6000 ? 1 / 6.0 : 1 / 2.0;
+        return std::min(kMaxBoost, mean(f * std::exp2(-half), f * std::exp2(half)) - level);
+    });
+    p.preamp = 0;
+    p.preamp = -std::ceil(peakDb(p) * 10) / 10; // nothing clips
+    return p;
+}
+
 Preset forControls(const Preset &p)
 {
     if (!p.tone.isEmpty()) return p;

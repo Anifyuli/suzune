@@ -1,5 +1,9 @@
 #pragma once
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QList>
+#include <functional>
 #include <QNetworkAccessManager>
 #include <QObject>
 #include <QUrl>
@@ -26,6 +30,29 @@ inline QList<AutoEqEntry> parseAutoEqIndex(const QString &md)
         out << AutoEqEntry{m.captured(1), m.captured(2), m.captured(3).trimmed()};
     }
     return out;
+}
+
+// A squig.link phone_book.json as lines for parseAutoEqIndex(); folder: where its files are.
+// "file" and "suffix" are a string, or lists with one entry per variant.
+inline QString squigIndex(const QByteArray &json, const QString &folder, const QString &source)
+{
+    QString md;
+    const QJsonArray brands = QJsonDocument::fromJson(json.startsWith("\xEF\xBB\xBF") ? json.mid(3) : json).array();
+    for (const QJsonValue &b : brands) {
+        const QString brand = b["name"].toString();
+        if (brand.startsWith('_')) continue; // the site's own tools
+        for (const QJsonValue &p : b["phones"].toArray()) {
+            const QJsonArray files = p["file"].isArray() ? p["file"].toArray() : QJsonArray{p["file"]};
+            for (int i = 0; i < files.size(); ++i) {
+                const QString file = files[i].toString();
+                if (file.isEmpty()) continue;
+                md += QString("- [%1](./%2) by %3\n")
+                          .arg((brand + ' ' + p["name"].toString() + ' ' + p["suffix"][i].toString()).simplified(),
+                               folder + QString::fromLatin1(QUrl::toPercentEncoding(file)), source);
+            }
+        }
+    }
+    return md;
 }
 
 // Every word of the query must appear in the name; names that start with it come first.
@@ -71,7 +98,8 @@ inline QStringList someLaptops(const QList<AutoEqEntry> &all, const QStringList 
 }
 
 // Search a preset repository on GitHub and import a preset in one go: AutoEQ (headphones)
-// or suzune-presets (laptop speakers, whose "source" is the codec ID).
+// or suzune-presets (laptop speakers, whose "source" is the codec ID). squig.link has
+// measurements instead of presets: the filters are worked out here.
 // The index (AutoEQ's is ~1 MB) is cached; nothing is fetched until a search.
 class AutoEqSearch : public QObject {
     Q_OBJECT
@@ -80,7 +108,7 @@ class AutoEqSearch : public QObject {
     Q_PROPERTY(QVariantList results READ results NOTIFY changed) // {index, name, source}; laptops also {heading}, and index -1 for a model to search
 
 public:
-    enum Repo { Headphones, Laptops };
+    enum Repo { Headphones, Laptops, Squig };
     explicit AutoEqSearch(Controller *eq, Repo repo = Headphones, QObject *parent = nullptr);
     bool busy() const { return busy_; }
     QString error() const { return error_; }
@@ -94,6 +122,9 @@ signals:
 
 private:
     QString cacheFile() const;
+    // Bodies in the order of paths (relative to base_), empty where there's no such file;
+    // ok is false if any failed otherwise.
+    void fetch(const QStringList &paths, const std::function<void(const QList<QByteArray> &bodies, bool ok)> &done);
     void loadIndex();
     void setIndex(const QString &md);
     void fail(const QString &message);

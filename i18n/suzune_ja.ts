@@ -542,10 +542,6 @@
         <translation>ヘッドホン</translation>
     </message>
     <message>
-        <source>Find your model in AutoEQ</source>
-        <translation>AutoEQ で機種を探す</translation>
-    </message>
-    <message>
         <source>Find the preset made for your laptop</source>
         <translation>お使いのノートPC用プリセットを探す</translation>
     </message>
@@ -1000,6 +996,10 @@
         <translation>ほかのノートPC</translation>
     </message>
     <message>
+        <source>Measured by Super* Review on squig.link. Suzune works out the filters itself: in-ears towards the Harman 2019 target, over-ears towards a neutral one.</source>
+        <translation>Super* Review が squig.link で公開している測定データです。フィルターは Suzune が計算します。イヤホンは Harman 2019 ターゲット、ヘッドホンはニュートラルなターゲットに合わせます。</translation>
+    </message>
+    <message>
         <source>Laptop model, e.g. ThinkPad T480</source>
         <translation>ノートPCの機種名（例：ThinkPad T480）</translation>
     </message>
@@ -1046,6 +1046,10 @@
     <message>
         <source>Mirror</source>
         <translation>ミラー</translation>
+    </message>
+    <message>
+        <source>Find your model in AutoEQ or squig.link</source>
+        <translation>AutoEQ または squig.link で機種を探す</translation>
     </message>
     <message>
         <source>Edit or delete</source>

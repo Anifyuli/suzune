@@ -214,7 +214,10 @@ that the sliders can't draw stay as filters (in Advanced), so it sounds exactly 
 
 Other places with files in the same format:
 
-- **[squig.link](https://squig.link)** and the graph sites built on it: export the EQ from the equalizer panel as a parametric EQ text file.
+- **[squig.link](https://squig.link)**: **Presets → Headphones → squig.link** searches Super\* Review's measurements and
+  works out the filters: in-ears towards the Harman 2019 target, over-ears towards a neutral one (diffuse field, 10 dB tilt).
+  Boosts stop at 6 dB, and above 10 kHz the correction is held, since measurements say little there.
+  For other targets, or other reviewers' graph sites: export the EQ from the equalizer panel as a parametric EQ text file.
 - **[The AutoEQ repository](https://github.com/jaakkopasanen/AutoEq)**: the `… ParametricEQ.txt` file in your headphones' folder.
 
 ### Equalizer APO files and impulse responses

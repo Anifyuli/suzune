@@ -36,6 +36,38 @@ int main()
         assert(codecIds("Codec: Realtek ALC257\nVendor Id: 0x10ec0257\nSubsystem Id: 0x17aa5092\nRevision Id: 0x100001\n") == QStringList{"17aa:5092"});
     }
 
+    { // squig.link: phone book with one or several files per model, and filters from a measurement
+        const QByteArray book = "\xEF\xBB\xBF" R"x([{"name":"_EQ","phones":[{"name":"Sandbox","file":"x"}]},
+            {"name":"64 Audio","phones":[{"name":"Duo","file":"64 Audio Duo"},
+             {"name":"Aspire","file":["A 1","A 1 (deep)"],"suffix":["","(insert: deep)"]}]}])x";
+        const auto all = parseAutoEqIndex(squigIndex(book, "data/", "Someone (in-ear)"));
+        assert(all.size() == 3 && all[0].name == "64 Audio Duo" && all[0].path == "data/64%20Audio%20Duo" && all[0].source == "Someone (in-ear)");
+        assert(all[1].name == "64 Audio Aspire" && all[2].name == "64 Audio Aspire (insert: deep)" && all[2].path == "data/A%201%20%28deep%29");
+        assert(squigIndex("<html>", "data/", "x").isEmpty());
+
+        const Curve c = parseCurve("* REW\n* Freq(Hz)\tSPL(dB)\n20.5\t100.5\t29\r\n100, 90\n50 1\nnan 3\n");
+        assert((c == Curve{{20.5, 100.5}, {100, 90}}) && parseCurve("<!DOCTYPE html>").isEmpty());
+
+        Preset off; // what's wrong with the headphones
+        off.bands << Band{"LSC", 105, 5, 0.7} << Band{"PK", 3000, 4, 1};
+        Curve left, right, target, cal;
+        for (double f = 20; f < 20000; f *= 1.02) {
+            const double shape = 3 * std::sin(std::log(f)), rig = f < 1000 ? 1 : 0;
+            target << qMakePair(f, shape);
+            cal << qMakePair(f, rig);
+            left << qMakePair(f, 80 + shape + rig + responseDb(off, f) + 1);
+            right << qMakePair(f, 80 + shape + rig + responseDb(off, f) - 1);
+        }
+        const Preset fix = fromMeasurement({left, right}, target, cal);
+        const double level = responseDb(fix, 700) + responseDb(off, 700);
+        for (double f = 25; f < 9000; f *= 1.3) assert(near(responseDb(fix, f) + responseDb(off, f), level, 1.0));
+        for (double f = 20; f < 20000; f *= 1.1) assert(responseDb(fix, f) < 0.1); // nothing clips
+        for (auto &pt : left) if (pt.first < 60) pt.second -= 30;
+        const Preset weak = fromMeasurement({left}, target, cal);
+        assert(!weak.bands.isEmpty() && weak.preamp > -9); // a hole in the bass isn't filled at any price
+        assert(fromMeasurement({}, target).bands.isEmpty() && fromMeasurement({left}, {}).bands.isEmpty());
+    }
+
     // Real AutoEQ output style, plus EqualizerAPO aliases and an unsupported type.
     const Preset p = parseAutoEq(
         "Preamp: -6.2 dB\r\n"

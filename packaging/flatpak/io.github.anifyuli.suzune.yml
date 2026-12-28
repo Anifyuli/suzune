@@ -16,7 +16,7 @@ finish-args:
   - --socket=fallback-x11
   - --device=all # pipewire-pulse only lets a sandbox move other apps' sound with this (and it covers the GPU)
   - --socket=pulseaudio
-  - --share=network # AutoEQ search
+  - --share=network # AutoEQ and squig.link search
   - --talk-name=org.kde.StatusNotifierWatcher # tray icon
 modules:
   - name: suzune
