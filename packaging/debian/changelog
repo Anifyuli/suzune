@@ -1,3 +1,12 @@
+suzune (0.6.0-1) unstable; urgency=medium
+
+  * squig.link: search Super* Review's measurements of in-ears and over-ears under Headphones; Suzune works out the filters
+  * The theme follows the desktop's light or dark setting by default. A theme you had before stays
+  * AppImage: carries update information, so AppImageUpdate and similar tools can update it from this version on
+  * The tray icon shows the bell's slot with its two round holes
+
+ -- Anifyuli <anifyuli@users.noreply.github.com>  Mon, 28 Dec 2026 22:20:00 +0700
+
 suzune (0.5.4-1) unstable; urgency=medium
 
   * Preset, app, and device descriptions wrap so they can be read instead of being cut off with an ellipsis

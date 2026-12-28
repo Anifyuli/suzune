@@ -1,5 +1,5 @@
 Name:           suzune
-Version:        0.5.4
+Version:        0.6.0
 Release:        1%{?snap}%{?dist}
 Summary:        Simple output equalizer for PipeWire and PulseAudio
 # Code GPL-3.0-or-later; bundled Material icons Apache-2.0; bundled Roboto font OFL-1.1
@@ -70,6 +70,12 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/suzune.desktop
 %{_datadir}/fish/vendor_completions.d/suzune.fish
 
 %changelog
+* Mon Dec 28 2026 Anifyuli - 0.6.0-1
+- squig.link: search Super* Review's measurements of in-ears and over-ears under Headphones; Suzune works out the filters
+- The theme follows the desktop's light or dark setting by default. A theme you had before stays
+- AppImage: carries update information, so AppImageUpdate and similar tools can update it from this version on
+- The tray icon shows the bell's slot with its two round holes
+
 * Mon Dec 28 2026 Anifyuli - 0.5.4-1
 - Preset, app, and device descriptions wrap so they can be read instead of being cut off with an ellipsis
 - Preset descriptions are limited to 120 characters so they stay short and consistent

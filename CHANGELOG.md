@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.6.0 · 28 December 2026
+
+### New
+- **squig.link**: search Super* Review's measurements of in-ears and over-ears under Headphones; Suzune works out the filters
+
+### Changed
+- The theme follows the desktop's light or dark setting by default. A theme you had before stays
+- AppImage: carries update information, so AppImageUpdate and similar tools can update it from this version on
+- The tray icon shows the bell's slot with its two round holes
+
 ## 0.5.4 · 28 December 2026
 
 ### Fixed
