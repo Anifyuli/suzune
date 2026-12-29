@@ -14,7 +14,8 @@ presets, a graphic EQ and tone controls, remembered per output device.
 [![AppImage](https://github.com/Anifyuli/suzune/actions/workflows/appimage.yml/badge.svg)](https://github.com/Anifyuli/suzune/actions/workflows/appimage.yml)
 [![Copr](https://copr.fedorainfracloud.org/coprs/anifyuliansyah/suzune/package/suzune/status_image/last_build.png)](https://copr.fedorainfracloud.org/coprs/anifyuliansyah/suzune/)
 [![OBS](https://build.opensuse.org/projects/home:shukaku/packages/suzune/badge.svg?type=default)](https://build.opensuse.org/package/show/home:shukaku/suzune)
-[![FlatPark](https://img.shields.io/badge/Flatpak-FlatPark-4a90d9?logo=flatpak&logoColor=white)](https://flatpark.org/apps/io.github.anifyuli.suzune)
+
+<p><a href="https://flatpark.org/apps/io.github.anifyuli.suzune/"><img src="https://flatpark.org/badges/get-it-on-flatpark.svg" alt="Get it on FlatPark" height="48"></a></p>
 
 **[Install](#-install)** · **[Laptop speakers](#-presets-for-laptop-speakers)** · **[Headphones](#-import-a-preset-for-your-headphones)** · **[Command line](#-command-line)** · **[Build](#-build)**
 
