@@ -162,6 +162,9 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.6.2" date="2027-01-01">
+      <description><p>Settings and About: an icon in front of every section, to find it at a glance.</p></description>
+    </release>
     <release version="0.6.1" date="2026-12-28">
       <description><p>The names of the built-in presets are translated, like their descriptions.</p></description>
     </release>

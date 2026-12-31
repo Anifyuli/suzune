@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.2 · 1 January 2027
+
+### Changed
+- Settings and About: an icon in front of every section, to find it at a glance
+
 ## 0.6.1 · 28 December 2026
 
 ### Changed

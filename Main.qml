@@ -690,12 +690,22 @@ ApplicationWindow {
     }
 
     component SectionLabel: Label {
+        id: section
+        property string iconName // on Settings and About, to find a section at a glance
         Accessible.role: Accessible.Heading
         Layout.topMargin: 8
         Layout.leftMargin: 4
+        leftPadding: iconName ? win.sp(22) + 10 : 0
         color: win.m3.primary
-        font.pixelSize: win.sp(14)
+        font.pixelSize: win.sp(iconName ? 16 : 14)
         font.weight: Font.Medium
+        IconImage {
+            visible: section.iconName !== ""
+            anchors.verticalCenter: parent.verticalCenter
+            source: section.iconName ? "data/icons/" + section.iconName + ".svg" : ""
+            sourceSize: Qt.size(win.sp(22), win.sp(22))
+            color: section.color
+        }
     }
 
     // M3 list item: headline, supporting text, trailing control.
@@ -2085,7 +2095,7 @@ ApplicationWindow {
     }
 
     component SettingsPage: Page {
-        SectionLabel { text: qsTr("Equalizer") }
+        SectionLabel { iconName: "tune"; text: qsTr("Equalizer") }
         Card {
             ColumnLayout {
                 anchors.fill: parent
@@ -2173,7 +2183,7 @@ ApplicationWindow {
         }
 
         // Like EasyEffects' autoload: each output keeps its own preset, switched automatically.
-        SectionLabel { text: qsTr("Preset per output") }
+        SectionLabel { iconName: "speaker"; text: qsTr("Preset per output") }
         Card {
             ColumnLayout {
                 anchors.fill: parent
@@ -2241,7 +2251,7 @@ ApplicationWindow {
             }
         }
 
-        SectionLabel { text: qsTr("Appearance") }
+        SectionLabel { iconName: "palette"; text: qsTr("Appearance") }
         Card {
             ColumnLayout {
                 anchors.fill: parent
@@ -2402,7 +2412,7 @@ ApplicationWindow {
             }
         }
 
-        SectionLabel { text: qsTr("Application") }
+        SectionLabel { iconName: "desktop_windows"; text: qsTr("Application") }
         Card {
             ColumnLayout {
                 anchors.fill: parent
@@ -2541,7 +2551,7 @@ ApplicationWindow {
             }
         }
 
-        SectionLabel { text: qsTr("System") }
+        SectionLabel { iconName: "hard_drive"; text: qsTr("System") }
         Card {
             ColumnLayout {
                 anchors.fill: parent
@@ -2566,7 +2576,7 @@ ApplicationWindow {
             }
         }
 
-        SectionLabel { text: qsTr("Credits") }
+        SectionLabel { iconName: "star"; text: qsTr("Credits") }
         Card {
             ColumnLayout {
                 anchors.fill: parent
